@@ -42,12 +42,16 @@ export function GrowthScreen({ lesson, save, prevStage, grew, solved, wrongs, on
 
   useEffect(() => {
     setBurst(1);
+    // A cheer and a short tune when the lesson ends.
+    sfx.lessonEnd();
     if (grewNow) {
       sfx.grow();
-      const t = window.setTimeout(() => sfx.fanfare(), 520);
+    }
+    // When the world is finished, a short melody plays as the next world opens.
+    if (worldJustDone) {
+      const t = window.setTimeout(() => sfx.worldOpen(), 1700);
       return () => window.clearTimeout(t);
     }
-    sfx.fanfare();
     return undefined;
     // Run once when the growth screen opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps

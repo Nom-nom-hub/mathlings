@@ -1,0 +1,117 @@
+import type { CSSProperties } from 'react';
+import { PETS, type PetId } from '../game/pet-data';
+import { activePetId, ownedPets, petCountLabel } from '../game/pets';
+import type { SaveState } from '../game/storage';
+import { sfx } from '../game/audio';
+import { BackButton, LockIcon, MuteButton, StarIcon } from './Controls';
+import { PetArt } from './PetArt';
+
+type Props = {
+  save: SaveState;
+  onBack: () => void;
+  onChoose: (petId: PetId | null) => void;
+  onToggleMute: () => void;
+};
+
+/** The Pet Book: every Mathling to collect, the ones she has and the locked silhouettes still to win. */
+export function PetBookScreen({ save, onBack, onChoose, onToggleMute }: Props) {
+  const owned = ownedPets(save);
+  const active = activePetId(save);
+
+  const pick = (id: PetId | null) => {
+    if (id) sfx.petCall(id);
+    else sfx.tap();
+    onChoose(id);
+  };
+
+  return (
+    <div className="petbook-screen r3-book">
+      <header className="topbar">
+        <BackButton onClick={onBack} label="Back to map" />
+        <div className="lesson-chip r3-book__chip">
+          <StarIcon size={20} />
+          <span>Pet Book</span>
+        </div>
+        <div className="topbar__spacer" />
+        <MuteButton muted={save.muted} onToggle={onToggleMute} />
+      </header>
+
+      <main className="r3-book__main">
+        <div className="r3-book__head">
+          <div>
+            <h1 className="r3-book__title">My Mathlings</h1>
+            <p className="r3-book__sub">Tap a pet to walk beside Pip on the map. Fill the book to win them all!</p>
+          </div>
+          <div className="r3-book__count" data-count={owned.length} aria-label={petCountLabel(save)}>
+            {petCountLabel(save)}
+          </div>
+        </div>
+
+        {active && (
+          <button type="button" className="r3-book__pipeline" onClick={() => pick(null)} data-action="walk-pip-only">
+            Walk with Pip only
+          </button>
+        )}
+
+        <div className="r3-book__grid">
+          {PETS.map((pet) => {
+            const has = owned.includes(pet.id);
+            const isActive = active === pet.id;
+            const style = {
+              '--pc': pet.color,
+              '--pcd': pet.colorDark,
+              '--pa': pet.accent,
+            } as CSSProperties;
+
+            if (!has) {
+              return (
+                <div key={pet.id} className="r3-petcard r3-petcard--locked" style={style} data-pet={pet.id} data-owned="no">
+                  <div className="r3-petcard__stage">
+                    <div className="r3-petcard__sil">
+                      <PetArt id={pet.id} className="r3-pet" />
+                    </div>
+                    <span className="r3-petcard__lock" aria-hidden="true">
+                      <LockIcon size={26} />
+                    </span>
+                  </div>
+                  <div className="r3-petcard__name">? ? ?</div>
+                  <div className="r3-petcard__hint">{pet.milestone.hint}</div>
+                  <span className="r3-petcard__lockword">Locked</span>
+                </div>
+              );
+            }
+
+            return (
+              <button
+                key={pet.id}
+                type="button"
+                className={`r3-petcard r3-petcard--owned ${isActive ? 'r3-petcard--active' : ''}`}
+                style={style}
+                data-pet={pet.id}
+                data-owned="yes"
+                aria-pressed={isActive}
+                aria-label={`${pet.name} the ${pet.species}. ${isActive ? 'Walking with you.' : 'Tap to walk with you.'}`}
+                onClick={() => pick(pet.id)}
+              >
+                <div className="r3-petcard__stage">
+                  <PetArt id={pet.id} className="r3-pet" />
+                  {isActive && (
+                    <span className="r3-petcard__badge" aria-hidden="true">
+                      <StarIcon size={22} />
+                    </span>
+                  )}
+                </div>
+                <div className="r3-petcard__name">{pet.name}</div>
+                <div className="r3-petcard__species">
+                  {pet.species} · {pet.personality}
+                </div>
+                <div className="r3-petcard__line">“{pet.line}”</div>
+                <span className={`r3-petcard__pick ${isActive ? 'is-on' : ''}`}>{isActive ? 'Walking with me!' : 'Walk with me'}</span>
+              </button>
+            );
+          })}
+        </div>
+      </main>
+    </div>
+  );
+}

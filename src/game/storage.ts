@@ -1,4 +1,5 @@
 import { LESSONS, WORLDS } from './curriculum';
+import { PETS, isPetId, type PetId } from './pet-data';
 import type { LessonId, WorldId } from './types';
 
 export const SAVE_KEY = 'mathlings.save.v1';
@@ -14,6 +15,10 @@ export type SaveState = {
   lessons: Record<LessonId, LessonProgress>;
   muted: boolean;
   createdAt: number;
+  /** Hatched pets, in the order they were won. */
+  pets: PetId[];
+  /** The pet walking beside Pip on the map right now. */
+  activePet: PetId | null;
 };
 
 export type StorageLike = Pick<Storage, 'getItem' | 'setItem'>;
@@ -33,7 +38,16 @@ export function createDefaultSave(now: number = Date.now()): SaveState {
     lessons: emptyLessons(),
     muted: false,
     createdAt: now,
+    pets: [],
+    activePet: null,
   };
+}
+
+/** Keep only real pet ids, with no repeats. */
+function cleanPets(value: unknown): PetId[] {
+  if (!Array.isArray(value)) return [];
+  const found = value.filter((v): v is PetId => isPetId(v));
+  return PETS.filter((p) => found.includes(p.id)).map((p) => p.id);
 }
 
 /** Read the save. A missing or broken save gives a fresh game, never a crash. */
@@ -61,12 +75,17 @@ export function loadSave(storage: StorageLike | null, now: number = Date.now()):
         };
       }
     }
+    const pets = cleanPets((parsed as { pets?: unknown }).pets);
+    const active = (parsed as { activePet?: unknown }).activePet;
+    const activePet = isPetId(active) && pets.includes(active) ? active : null;
     return {
       version: 1,
       name: typeof parsed.name === 'string' && parsed.name.trim() ? parsed.name.trim().slice(0, 16) : 'Pip',
       lessons,
       muted: parsed.muted === true,
       createdAt: typeof parsed.createdAt === 'number' ? parsed.createdAt : now,
+      pets,
+      activePet,
     };
   } catch {
     return fresh;

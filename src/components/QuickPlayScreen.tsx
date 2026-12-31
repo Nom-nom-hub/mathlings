@@ -114,7 +114,7 @@ export function QuickPlayScreen({ save, onYum, onExit, onToggleMute }: Props) {
     const outcome = quickSubmit(state, given, nextRng());
 
     if (outcome.result === 'correct') {
-      sfx.correct();
+      sfx.correct(outcome.next.streak);
       timers.current.push(window.setTimeout(() => sfx.feed(), 150));
       setState(outcome.next);
       setFeedback({ problem, given });
@@ -131,6 +131,7 @@ export function QuickPlayScreen({ save, onYum, onExit, onToggleMute }: Props) {
     }
 
     sfx.wrong();
+    sfx.pipTalk();
     setState(outcome.next);
     setHelp(outcome.help);
     setHelpStep(0);
@@ -166,11 +167,13 @@ export function QuickPlayScreen({ save, onYum, onExit, onToggleMute }: Props) {
     if (!help) return;
     if (helpStep < help.steps.length - 1) {
       sfx.tap();
+      sfx.pipTalk();
       setHelpStep((s) => s + 1);
       return;
     }
     sfx.pop();
     setState(quickNext(state, nextRng()));
+    window.setTimeout(() => sfx.pipTalk(), 220);
     setHelp(null);
     setHelpStep(0);
     setTyped('');

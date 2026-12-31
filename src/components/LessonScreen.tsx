@@ -14,6 +14,7 @@ import { Confetti } from './Confetti';
 import { BackButton, LessonGlyph, MuteButton, StarIcon } from './Controls';
 import { GrowthScreen } from './GrowthScreen';
 import { HelpCard } from './LessonHelp';
+import { InteractivePlay, supportsHandsOn } from './InteractivePlay';
 import { BackspaceIcon, PRAISE, fullReveal, isSentencePrompt, longPromptStyle } from './LessonParts';
 import { TeachView } from './LessonTeach';
 import { Mathling, type MathlingPose } from './Mathling';
@@ -60,6 +61,7 @@ export function LessonScreen({
   const [hintShown, setHintShown] = useState(false);
   const [burst, setBurst] = useState(0);
   const [praiseIndex, setPraiseIndex] = useState(0);
+  const streakRef = useRef(0);
   const timers = useRef<number[]>([]);
 
   // The growth stage when this attempt started. Captured once so finishing the lesson cannot change it.
@@ -71,6 +73,11 @@ export function LessonScreen({
   }, []);
 
   useEffect(() => clearTimers, [clearTimers]);
+
+  // Hands-on widgets report the number the picture shows; it fills the answer slot.
+  const setHandsAnswer = useCallback((v: number | null) => {
+    setTyped(v === null ? '' : String(v));
+  }, []);
 
   /* ---------------- lesson flow ---------------- */
 
@@ -98,7 +105,8 @@ export function LessonScreen({
     const outcome = submitAnswer(session, given, nextRng());
 
     if (outcome.result === 'correct') {
-      sfx.correct();
+      streakRef.current += 1;
+      sfx.correct(streakRef.current);
       timers.current.push(window.setTimeout(() => sfx.feed(), 150));
       setSession(outcome.next);
       setFeedback({ problem, correct: true, given });
@@ -123,7 +131,9 @@ export function LessonScreen({
       return;
     }
 
+    streakRef.current = 0;
     sfx.wrong();
+    sfx.pipTalk();
     setSession(outcome.next);
     setFeedback({ problem, correct: false, given });
     setHelpStep(0);
@@ -133,7 +143,7 @@ export function LessonScreen({
     (digit: string) => {
       if (feedback || session.awaiting !== 'answer' || session.phase === 'done') return;
       setTyped((prev) => {
-        if (prev.length >= 2) return prev;
+        if (prev.length >= 3) return prev;
         return prev + digit;
       });
       sfx.pick();
@@ -161,6 +171,7 @@ export function LessonScreen({
     if (session.awaiting !== 'help' || !session.help) return;
     if (helpStep < session.help.steps.length - 1) {
       sfx.tap();
+      sfx.pipTalk();
       setHelpStep((s) => s + 1);
       return;
     }
@@ -205,19 +216,21 @@ export function LessonScreen({
     return () => window.removeEventListener('keydown', onKey);
   }, [advanceHelp, pressBackspace, pressCheck, pressDigit, session.awaiting, step.name]);
 
-  /* ---------------- sounds when the growth screen opens ---------------- */
+  /* ---------------- Pip talks when a new problem or a new help step appears ---------------- */
+
+  const talkKey = `${session.current.id}-${session.awaiting}-${helpStep}`;
+  useEffect(() => {
+    if (step.name !== 'practice') return;
+    if (session.awaiting === 'answer') sfx.pipTalk();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [talkKey, step.name]);
+
+  /* ---------------- the growth screen plays the lesson-end tune itself ---------------- */
 
   useEffect(() => {
     if (step.name !== 'growth') return;
     setBurst((b) => b + 1);
-    if (!wasCompletedBefore) {
-      sfx.grow();
-      const t = window.setTimeout(() => sfx.fanfare(), 520);
-      return () => window.clearTimeout(t);
-    }
-    sfx.fanfare();
-    return undefined;
-  }, [step.name, wasCompletedBefore]);
+  }, [step.name]);
 
   /* ---------------- growth screen ---------------- */
 
@@ -263,6 +276,8 @@ export function LessonScreen({
   const isChallenge = session.phase === 'challenge' && !session.onFollowUp;
   const locked = !!feedback || session.awaiting !== 'answer';
   const showVisual = !isChallenge || hintShown || !!feedback;
+  // Hands-on drag and tap play replaces the static picture on guided and follow-up problems.
+  const handsOn = !isChallenge && supportsHandsOn(shown) && !answeredRight;
   const pose: MathlingPose = answeredRight ? 'happy' : helpMode ? 'kind' : 'think';
   const buddyStage = Math.max(prevStage, completedCount(save));
 
@@ -340,8 +355,10 @@ export function LessonScreen({
                 </span>
               </div>
 
-              <div className="problem-visual">
-                {showVisual ? (
+              <div className={`problem-visual ${handsOn ? 'problem-visual--hands' : ''}`}>
+                {handsOn ? (
+                  <InteractivePlay key={`${shown.id}-${session.onFollowUp ? 'f' : 'g'}`} problem={shown} disabled={locked} onAnswer={setHandsAnswer} />
+                ) : showVisual ? (
                   <ProblemVisual problem={shown} reveal={answeredRight ? fullReveal(shown) : 0} />
                 ) : (
                   <div className="problem-visual__hidden">

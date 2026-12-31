@@ -1,5 +1,7 @@
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { WORLDS } from '../game/curriculum';
+import { PET_BY_ID, type PetId } from '../game/pet-data';
+import { activePetId, pendingEggs, petCountLabel } from '../game/pets';
 import {
   allDone,
   completedWorlds,
@@ -9,9 +11,12 @@ import {
   type SaveState,
 } from '../game/storage';
 import { feedScale, stageForWorlds, stageInfo, totalYummies } from '../game/growth';
+import { sfx } from '../game/audio';
 import type { WorldId } from '../game/types';
 import { Mathling } from './Mathling';
 import { MapScene } from './MapScene';
+import { PetArt } from './PetArt';
+import { Egg } from './Egg';
 import { WorldScene } from './worldArt';
 import { BerryIcon, BoltIcon, LockIcon, MuteButton, StarIcon } from './Controls';
 
@@ -19,6 +24,8 @@ type Props = {
   save: SaveState;
   onOpenWorld: (worldId: WorldId) => void;
   onQuickPlay: () => void;
+  onOpenPetBook: () => void;
+  onTapEgg: (petId: PetId) => void;
   onToggleMute: () => void;
 };
 
@@ -37,7 +44,11 @@ function TinyPlay() {
   );
 }
 
-export function MapScreen({ save, onOpenWorld, onQuickPlay, onToggleMute }: Props) {
+export function MapScreen({ save, onOpenWorld, onQuickPlay, onOpenPetBook, onTapEgg, onToggleMute }: Props) {
+  const [petLine, setPetLine] = useState<string | null>(null);
+  const eggs = pendingEggs(save);
+  const buddy = activePetId(save);
+  const buddyPet = buddy ? PET_BY_ID[buddy] : null;
   const done = allDone(save);
   const worldsDone = completedWorlds(save);
   const stage = stageForWorlds(worldsDone);
@@ -49,7 +60,11 @@ export function MapScreen({ save, onOpenWorld, onQuickPlay, onToggleMute }: Prop
   const current = WORLDS[currentIndex];
 
   let speech: string;
-  if (done) {
+  if (petLine) {
+    speech = petLine;
+  } else if (eggs.length > 0) {
+    speech = 'Ooh! An egg is wobbling! Tap it to see who is inside!';
+  } else if (done) {
     speech = 'You did it! All 6 worlds are open. Let us play Quick Play!';
   } else if (worldsDone === 0 && currentIndex === 0) {
     speech = "Hi! I'm Pip. Pick a world to start!";
@@ -90,6 +105,16 @@ export function MapScreen({ save, onOpenWorld, onQuickPlay, onToggleMute }: Prop
           <MuteButton muted={save.muted} onToggle={onToggleMute} />
         </div>
       </header>
+
+      <button type="button" className="r3-petbook-btn" onClick={onOpenPetBook} data-action="pet-book" aria-label={`Pet Book. ${petCountLabel(save)}.`}>
+        <span className="r3-petbook-btn__art">
+          {buddy ? <PetArt id={buddy} className="r3-petbook-btn__pet" /> : <Egg pet={PET_BY_ID.taffy} className="r3-petbook-btn__pet" />}
+        </span>
+        <span className="r3-petbook-btn__text">
+          <span className="r3-petbook-btn__label">Pet Book</span>
+          <span className="r3-petbook-btn__count">{petCountLabel(save)}</span>
+        </span>
+      </button>
 
       <div className="r2-map__plaque">
         <span className="world-plaque__tag">World Map</span>
@@ -152,7 +177,7 @@ export function MapScreen({ save, onOpenWorld, onQuickPlay, onToggleMute }: Prop
           style={{ '--wx': 33 + currentIndex * 10 } as CSSProperties}
         >
           <div className="bubble bubble--small r2-walker__bubble">
-            <strong className="bubble__name">{info.title}</strong>
+            <strong className="bubble__name">{petLine && buddyPet ? buddyPet.name : info.title}</strong>
             <span>{speech}</span>
           </div>
           <div className="r2-walker__art">
@@ -163,7 +188,48 @@ export function MapScreen({ save, onOpenWorld, onQuickPlay, onToggleMute }: Prop
               title={`${info.title}, your Mathling`}
             />
           </div>
+          {buddy && buddyPet && (
+            <button
+              type="button"
+              className="r3-walker-pet"
+              onClick={() => {
+                sfx.petCall(buddy);
+                setPetLine(buddyPet.line);
+              }}
+              data-action="map-pet"
+              aria-label={`${buddyPet.name} the ${buddyPet.species}. Tap to say hello.`}
+            >
+              <PetArt id={buddy} className="r3-walker-pet__art" />
+            </button>
+          )}
         </div>
+
+        {eggs.length > 0 && (
+          <div className="r3-eggs" aria-label="Pet eggs to hatch">
+            {eggs.map((id, i) => {
+              const pet = PET_BY_ID[id];
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  className="r3-egg"
+                  style={{ '--i': i } as CSSProperties}
+                  onClick={() => onTapEgg(id)}
+                  data-action="map-egg"
+                  data-pet={id}
+                  aria-label="A wobbling pet egg! Tap to hatch it."
+                >
+                  <Egg pet={pet} crack={0} className="r3-egg__img" />
+                  <span className="r3-egg__spark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                      <path d="M12 2 l2.6 6.2 6.2 2.6 -6.2 2.6 -2.6 6.2 -2.6 -6.2 -6.2 -2.6 6.2 -2.6 Z" fill="#FFE066" stroke="#E0A800" strokeWidth="1.6" strokeLinejoin="round" />
+                    </svg>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         <button type="button" className="btn r2-quick r2-quick--map" onClick={onQuickPlay} data-action="quick-play">
           <span className="r2-quick__icon">

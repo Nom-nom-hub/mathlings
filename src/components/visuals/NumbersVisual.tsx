@@ -75,41 +75,45 @@ export function SeqVisual({ problem, reveal }: VisualProps) {
 
 export function PlaceRods({ problem, reveal, tensProblem = false }: VisualProps & { tensProblem?: boolean }) {
   const { a, b, answer, id } = problem;
-  const rodW = 13;
-  const rodH = 66;
-  const rodGap = 9;
-  const cubeS = 14;
-  const cubeGap = 4;
+  // Big, readable tens rods (amber, 10 beads) and ones cubes (teal) with clear labels.
+  const rodW = 22;
+  const rodH = 104;
+  const rodGap = 12;
+  const cubeS = 26;
+  const cubeGap = 6;
 
   if (tensProblem) {
     // "How many tens in 40?" : a is a multiple of 10, answer = a / 10.
     const count = answer;
     const totalW = count * (rodW + rodGap) - rodGap;
     const x0 = 320 - totalW / 2;
+    const on = reveal >= 1;
+    const boxW = totalW + 36;
     return (
-      <svg viewBox="0 0 640 222" className="visual-svg" role="img" aria-label={`Tens rods showing ${a}`}>
-        <Pill cx={320} cy={30} w={220} h={40} fill="#FFFDF5" stroke="#FFB627" textClass="svg-label--mid">
+      <svg viewBox="0 0 640 252" className="visual-svg" role="img" aria-label={`Tens rods showing ${a}`}>
+        <Pill cx={320} cy={30} w={300} h={44} fill="#FFFDF5" stroke="#FFB627" textClass="svg-label--mid">
           {reveal >= 2 ? `${count} tens = ${a}` : `Count the tens`}
         </Pill>
+        <rect x={320 - boxW / 2} y={62} width={boxW} height={rodH + 30} rx="18" fill="#FFF7E8" stroke={on ? '#FFB627' : '#F0D5AC'} strokeWidth={on ? 5 : 3} />
         {Array.from({ length: count }, (_, i) => {
           const x = x0 + i * (rodW + rodGap);
-          const on = reveal >= 1;
           return (
             <g key={`${id}-rod-${i}`}>
+              <Rod x={x} y={72} w={rodW} h={rodH} color={on ? '#FFC46B' : '#FFE0AE'} edge={on ? '#C98A00' : '#DBBE96'} />
               {on && (
-                <g key={`${id}-lbl-${i}`} className="pop-in">
-                  <text x={x + rodW / 2} y={168} textAnchor="middle" className="svg-label--small" fill="#8A5A00">
-                    {(i + 1) * 10}
-                  </text>
-                </g>
+                <text key={`${id}-lbl-${i}`} x={x + rodW / 2} y={72 + rodH + 21} textAnchor="middle" className="svg-label--small" fill="#8A5A00" fontSize="19">
+                  {(i + 1) * 10}
+                </text>
               )}
-              <Rod x={x} y={70} w={rodW} h={rodH} color={on ? '#FFC46B' : '#FFE0AE'} edge={on ? '#C98A00' : '#DBBE96'} />
             </g>
           );
         })}
+        <Pill cx={92} cy={98} w={116} h={34} fill="#FFE08A" stroke="#E0A800" textClass="svg-label--small">
+          Tens
+        </Pill>
         {reveal >= 3 && (
           <g key={`${id}-pill`} className="pop-in">
-            <Pill cx={320} cy={196} w={360} h={42} fill="#D5F5ED" stroke="#8FDDCD" textClass="svg-label--mid">
+            <Pill cx={320} cy={224} w={380} h={44} fill="#D5F5ED" stroke="#8FDDCD" textClass="svg-label--mid">
               {`There are ${answer} tens in ${a}`}
             </Pill>
           </g>
@@ -120,23 +124,34 @@ export function PlaceRods({ problem, reveal, tensProblem = false }: VisualProps 
 
   const rodsW = a * (rodW + rodGap) - rodGap;
   const cubesW = b * (cubeS + cubeGap) - cubeGap;
-  const startX = Math.max(24, 320 - (rodsW + 26 + cubesW) / 2);
-  const rodsX = startX;
-  const cubesX = startX + rodsW + 26;
-  const baseY = 146;
+  const cardPad = 18;
+  const gap = 34;
+  const groupW = a > 0 && b > 0 ? rodsW + 2 * cardPad + gap + cubesW + 2 * cardPad : (a > 0 ? rodsW + 2 * cardPad : cubesW + 2 * cardPad);
+  const startX = Math.max(14, 320 - groupW / 2);
+  const rodsCardX = startX;
+  const cubesCardX = a > 0 && b > 0 ? startX + rodsW + 2 * cardPad + gap : startX;
+  const cardY = 60;
+  const cardH = rodH + 28;
+  const baseY = cardY + cardH - 14;
+  const rodsX = rodsCardX + cardPad;
+  const cubesX = cubesCardX + cardPad;
   const tensOn = reveal >= 1;
   const onesOn = reveal >= 2;
 
   return (
-    <svg viewBox="0 0 640 236" className="visual-svg" role="img" aria-label={`${a} tens and ${b} ones`}>
-      <rect x={rodsX - 12} y={baseY - rodH - 12} width={rodsW + 24} height={rodH + 24} rx="18" fill="#FFF7E8" stroke={tensOn ? '#FFB627' : '#F0D5AC'} strokeWidth={tensOn ? 5 : 3} />
-      <rect x={cubesX - 12} y={baseY - rodH - 12} width={cubesW + 24} height={rodH + 24} rx="18" fill="#EDFAF6" stroke={onesOn ? '#1FB5A0' : '#B9E8DD'} strokeWidth={onesOn ? 5 : 3} />
+    <svg viewBox="0 0 640 276" className="visual-svg" role="img" aria-label={`${a} tens and ${b} ones`}>
+      {a > 0 && (
+        <rect x={rodsCardX} y={cardY} width={rodsW + 2 * cardPad} height={cardH} rx="20" fill="#FFF7E8" stroke={tensOn ? '#FFB627' : '#F0D5AC'} strokeWidth={tensOn ? 6 : 3.5} />
+      )}
+      {b > 0 && (
+        <rect x={cubesCardX} y={cardY} width={cubesW + 2 * cardPad} height={cardH} rx="20" fill="#EDFAF6" stroke={onesOn ? '#1FB5A0' : '#B9E8DD'} strokeWidth={onesOn ? 6 : 3.5} />
+      )}
 
       <Pill
         cx={320}
-        cy={34}
-        w={330}
-        h={40}
+        cy={30}
+        w={360}
+        h={44}
         fill={tensOn ? '#FFE08A' : '#FFFDF5'}
         stroke={tensOn ? '#E0A800' : '#FFB627'}
         textClass="svg-label--mid"
@@ -151,9 +166,20 @@ export function PlaceRods({ problem, reveal, tensProblem = false }: VisualProps 
         <Cube key={`${id}-c-${i}`} x={cubesX + i * (cubeS + cubeGap)} y={baseY - cubeS} s={cubeS} color={onesOn ? '#58D6C0' : '#BEEFE7'} edge={onesOn ? '#0E7C6B' : '#8FDDCD'} />
       ))}
 
+      {a > 0 && (
+        <Pill cx={rodsCardX + (rodsW + 2 * cardPad) / 2} cy={cardY + cardH + 26} w={128} h={38} fill="#FFE08A" stroke="#E0A800" textClass="svg-label--mid">
+          {`Tens`}
+        </Pill>
+      )}
+      {b > 0 && (
+        <Pill cx={cubesCardX + (cubesW + 2 * cardPad) / 2} cy={cardY + cardH + 26} w={128} h={38} fill="#D5F5ED" stroke="#57C7B2" textClass="svg-label--mid">
+          {`Ones`}
+        </Pill>
+      )}
+
       {reveal >= 3 && (
         <g key={`${id}-pill`} className="pop-in">
-          <Pill cx={320} cy={206} w={330} h={42} fill="#FFFDF5" stroke="#FFB627" textClass="svg-label--mid">
+          <Pill cx={320} cy={cardY + cardH + 78} w={380} h={44} fill="#FFFDF5" stroke="#FFB627" textClass="svg-label--mid">
             {`${10 * a} + ${b} = ${answer}`}
           </Pill>
         </g>
