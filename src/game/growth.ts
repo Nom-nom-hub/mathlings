@@ -19,8 +19,14 @@ export const STAGES: StageInfo[] = [
   { stage: 5, title: 'Star Pip', note: 'Pip earned a golden star and is all grown up!' },
 ];
 
-export function stageForCompleted(completedCount: number): number {
-  return Math.max(0, Math.min(MAX_STAGE, Math.round(completedCount)));
+/** Growth steps follow finished worlds: finish 1 world -> stage 1, ..., 5 or more worlds -> stage 5. */
+export function stageForCompleted(completedWorlds: number): number {
+  return Math.max(0, Math.min(MAX_STAGE, Math.round(completedWorlds)));
+}
+
+/** Same as stageForCompleted, with a clearer name. */
+export function stageForWorlds(completedWorlds: number): number {
+  return stageForCompleted(completedWorlds);
 }
 
 export function stageInfo(stage: number): StageInfo {
@@ -35,4 +41,10 @@ export function nextStageNote(stage: number): string | null {
 
 export function totalYummies(lessons: Partial<Record<LessonId, { yummies: number }>>): number {
   return LESSONS.reduce((sum, l) => sum + (lessons[l.id]?.yummies ?? 0), 0);
+}
+
+/** How much bigger Pip looks from the yummies it has eaten. Small and capped, 0..0.16. */
+export function feedScale(totalYummiesFed: number): number {
+  const n = Number.isFinite(totalYummiesFed) ? Math.max(0, totalYummiesFed) : 0;
+  return Math.min(0.16, n * 0.0035);
 }

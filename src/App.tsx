@@ -13,11 +13,17 @@ import {
   type SaveState,
   type StorageLike,
 } from './game/storage';
-import type { LessonId } from './game/types';
+import type { LessonId, WorldId } from './game/types';
 import { LessonScreen } from './components/LessonScreen';
 import { MapScreen } from './components/MapScreen';
+import { WorldScreen } from './components/WorldScreen';
+import { QuickPlayScreen } from './components/QuickPlayScreen';
 
-type Route = { name: 'map' } | { name: 'lesson'; lessonId: LessonId; run: number; wasCompletedBefore: boolean };
+type Route =
+  | { name: 'map' }
+  | { name: 'world'; worldId: WorldId }
+  | { name: 'lesson'; lessonId: LessonId; run: number; wasCompletedBefore: boolean }
+  | { name: 'quickplay' };
 
 export default function App() {
   const storageRef = useRef<StorageLike | null | undefined>(undefined);
@@ -46,6 +52,12 @@ export default function App() {
     [save],
   );
 
+  const openWorld = useCallback((worldId: WorldId) => {
+    setRoute({ name: 'world', worldId });
+  }, []);
+
+  const openQuickPlay = useCallback(() => setRoute({ name: 'quickplay' }), []);
+
   const backToMap = useCallback(() => setRoute({ name: 'map' }), []);
 
   const handleYum = useCallback((lessonId: LessonId) => {
@@ -71,7 +83,33 @@ export default function App() {
   }, []);
 
   if (route.name === 'map') {
-    return <MapScreen save={save} onPlay={openLesson} onToggleMute={toggleMute} />;
+    return <MapScreen save={save} onOpenWorld={openWorld} onQuickPlay={openQuickPlay} onToggleMute={toggleMute} />;
+  }
+
+  if (route.name === 'world') {
+    return (
+      <WorldScreen
+        key={route.worldId}
+        worldId={route.worldId}
+        save={save}
+        onBack={backToMap}
+        onPlay={openLesson}
+        onQuickPlay={openQuickPlay}
+        onToggleMute={toggleMute}
+      />
+    );
+  }
+
+  if (route.name === 'quickplay') {
+    return (
+      <QuickPlayScreen
+        key="quickplay"
+        save={save}
+        onYum={handleYum}
+        onExit={backToMap}
+        onToggleMute={toggleMute}
+      />
+    );
   }
 
   const lesson = getLesson(route.lessonId);

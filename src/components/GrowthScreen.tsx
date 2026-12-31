@@ -1,8 +1,14 @@
 import { useEffect, useState } from 'react';
-import { LESSONS } from '../game/curriculum';
+import { LESSONS, WORLDS } from '../game/curriculum';
 import type { Lesson } from '../game/types';
 import { stageInfo } from '../game/growth';
-import { completedCount, type SaveState } from '../game/storage';
+import {
+  allDone,
+  completedWorlds,
+  isWorldCompleted,
+  nextLessonId,
+  type SaveState,
+} from '../game/storage';
 import { sfx } from '../game/audio';
 import { Confetti } from './Confetti';
 import { BackButton, MuteButton, StarIcon } from './Controls';
@@ -21,16 +27,22 @@ type Props = {
 };
 
 export function GrowthScreen({ lesson, save, prevStage, grew, solved, wrongs, onBack, onNext, onToggleMute }: Props) {
+  // Stage comes from finished worlds: finishing the last lesson of a world grows Pip.
+  void prevStage;
   const [burst, setBurst] = useState(0);
-  const stage = grew ? prevStage + 1 : prevStage;
+  const worldsDone = completedWorlds(save);
+  const stage = Math.max(0, Math.min(5, worldsDone));
+  const worldJustDone = grew && isWorldCompleted(save, lesson.worldId);
+  const grewNow = worldJustDone;
+  const beforeStage = grewNow ? Math.max(0, stage - 1) : stage;
   const info = stageInfo(stage);
-  const done = completedCount(save);
-  const worldDone = done >= LESSONS.length;
-  const nextLesson = LESSONS.find((l) => !save.lessons[l.id].completed && l.index > lesson.index) ?? LESSONS.find((l) => !save.lessons[l.id].completed);
+  const world = WORLDS.find((w) => w.id === lesson.worldId);
+  const done = allDone(save);
+  const nextLesson = done ? null : LESSONS.find((l) => l.id === nextLessonId(save)) ?? null;
 
   useEffect(() => {
     setBurst(1);
-    if (grew) {
+    if (grewNow) {
       sfx.grow();
       const t = window.setTimeout(() => sfx.fanfare(), 520);
       return () => window.clearTimeout(t);
@@ -55,11 +67,11 @@ export function GrowthScreen({ lesson, save, prevStage, grew, solved, wrongs, on
 
       <main className="growth">
         <div className="growth__stage">
-          {grew && (
+          {grewNow && (
             <>
-              <div className="growth__before" aria-label={`Before: ${stageInfo(prevStage).title}`}>
-                <Mathling stage={prevStage} pose="idle" />
-                <span className="growth__cap">{stageInfo(prevStage).title}</span>
+              <div className="growth__before" aria-label={`Before: ${stageInfo(beforeStage).title}`}>
+                <Mathling stage={beforeStage} pose="idle" />
+                <span className="growth__cap">{stageInfo(beforeStage).title}</span>
               </div>
               <svg className="growth__arrow" viewBox="0 0 80 40" width="76" height="38" aria-hidden="true">
                 <path d="M6 20 H62 M48 8 L64 20 L48 32" fill="none" stroke="#FFB627" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
@@ -74,8 +86,16 @@ export function GrowthScreen({ lesson, save, prevStage, grew, solved, wrongs, on
 
         <div className="growth__card pop-in">
           <span className="tag tag--gold">{lesson.title}</span>
-          <h2 className="growth__title">{grew ? `Pip grew into ${info.title}!` : 'Great practice!'}</h2>
-          <p className="growth__note">{grew ? info.note : `Pip was already big for this lesson. You fed Pip ${solved} more yummies!`}</p>
+          <h2 className="growth__title">
+            {grewNow ? `Pip grew into ${info.title}!` : `Great job! ${world ? world.name : 'World'} keeps going.`}
+          </h2>
+          <p className="growth__note">
+            {grewNow
+              ? info.note
+              : worldJustDone
+                ? `You fed Pip ${solved} more yummies!`
+                : `You fed Pip ${solved} more yummies. Finish the world to help Pip grow!`}
+          </p>
 
           <div className="growth__stats">
             <div className="stat">
@@ -88,9 +108,9 @@ export function GrowthScreen({ lesson, save, prevStage, grew, solved, wrongs, on
             </div>
             <div className="stat">
               <span className="stat__num">
-                {done}/{LESSONS.length}
+                {worldsDone}/{WORLDS.length}
               </span>
-              <span className="stat__label">lessons done</span>
+              <span className="stat__label">worlds done</span>
             </div>
           </div>
 
@@ -98,8 +118,8 @@ export function GrowthScreen({ lesson, save, prevStage, grew, solved, wrongs, on
             <button type="button" className="btn btn--ghost" onClick={onBack}>
               Back to map
             </button>
-            <button type="button" className="btn btn--primary" onClick={worldDone || !nextLesson ? onBack : onNext}>
-              {worldDone || !nextLesson ? 'Celebrate on the map' : `Next: ${nextLesson.short}`}
+            <button type="button" className="btn btn--primary" onClick={done || !nextLesson ? onBack : onNext}>
+              {done || !nextLesson ? 'Celebrate on the map' : `Next: ${nextLesson.short}`}
             </button>
           </div>
         </div>

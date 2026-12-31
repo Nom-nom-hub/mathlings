@@ -1,5 +1,5 @@
-import { LESSONS } from './curriculum';
-import type { LessonId } from './types';
+import { LESSONS, WORLDS } from './curriculum';
+import type { LessonId, WorldId } from './types';
 
 export const SAVE_KEY = 'mathlings.save.v1';
 
@@ -92,7 +92,7 @@ export function browserStorage(): StorageLike | null {
 }
 
 export function addYummies(state: SaveState, lessonId: LessonId, count: number): SaveState {
-  const prev = state.lessons[lessonId];
+  const prev = state.lessons[lessonId] ?? { completed: false, yummies: 0 };
   return {
     ...state,
     lessons: {
@@ -103,7 +103,7 @@ export function addYummies(state: SaveState, lessonId: LessonId, count: number):
 }
 
 export function completeLesson(state: SaveState, lessonId: LessonId): SaveState {
-  const prev = state.lessons[lessonId];
+  const prev = state.lessons[lessonId] ?? { completed: false, yummies: 0 };
   if (prev.completed) return state;
   return {
     ...state,
@@ -119,27 +119,75 @@ export function setMuted(state: SaveState, muted: boolean): SaveState {
 }
 
 export function completedCount(state: SaveState): number {
-  return LESSONS.reduce((n, l) => n + (state.lessons[l.id].completed ? 1 : 0), 0);
-}
-
-export function isLessonUnlocked(state: SaveState, lessonId: LessonId): boolean {
-  const index = LESSONS.findIndex((l) => l.id === lessonId);
-  if (index <= 0) return true;
-  return state.lessons[LESSONS[index - 1].id].completed;
+  return LESSONS.reduce((n, l) => n + (state.lessons[l.id]?.completed ? 1 : 0), 0);
 }
 
 export function isLessonCompleted(state: SaveState, lessonId: LessonId): boolean {
-  return state.lessons[lessonId].completed;
+  return state.lessons[lessonId]?.completed === true;
 }
 
-/** The lesson the big Play button should open. After the whole world, replay lesson 1. */
+export function isWorldCompleted(state: SaveState, worldId: WorldId): boolean {
+  const world = WORLDS.find((w) => w.id === worldId);
+  if (!world) return false;
+  return world.lessons.every((l) => state.lessons[l.id]?.completed === true);
+}
+
+export function completedWorlds(state: SaveState): number {
+  return WORLDS.reduce((n, w) => n + (isWorldCompleted(state, w.id) ? 1 : 0), 0);
+}
+
+/** The first world is always open. Every later world opens when the world before it is finished. */
+export function isWorldUnlocked(state: SaveState, worldId: WorldId): boolean {
+  const index = WORLDS.findIndex((w) => w.id === worldId);
+  if (index < 0) return false;
+  if (index === 0) return true;
+  return isWorldCompleted(state, WORLDS[index - 1].id);
+}
+
+/** A lesson is open when its world is open and the lesson before it in the same world is done. */
+export function isLessonUnlockedInWorld(state: SaveState, lessonId: LessonId): boolean {
+  const lesson = LESSONS.find((l) => l.id === lessonId);
+  if (!lesson) return false;
+  const world = WORLDS.find((w) => w.id === lesson.worldId);
+  if (!world || !isWorldUnlocked(state, world.id)) return false;
+  const index = world.lessons.findIndex((l) => l.id === lessonId);
+  if (index <= 0) return true;
+  return state.lessons[world.lessons[index - 1].id]?.completed === true;
+}
+
+/** Kept from round 1: same rule as isLessonUnlockedInWorld. */
+export function isLessonUnlocked(state: SaveState, lessonId: LessonId): boolean {
+  return isLessonUnlockedInWorld(state, lessonId);
+}
+
+/** First lesson in a world that is open and not done yet. Null when the world is finished or locked. */
+export function nextLessonInWorld(state: SaveState, worldId: WorldId): LessonId | null {
+  const world = WORLDS.find((w) => w.id === worldId);
+  if (!world) return null;
+  for (const lesson of world.lessons) {
+    if (isLessonUnlockedInWorld(state, lesson.id) && !isLessonCompleted(state, lesson.id)) {
+      return lesson.id;
+    }
+  }
+  return null;
+}
+
+/** First world that is open and not finished yet. */
+export function nextWorldId(state: SaveState): WorldId | null {
+  for (const world of WORLDS) {
+    if (isWorldUnlocked(state, world.id) && !isWorldCompleted(state, world.id)) return world.id;
+  }
+  return null;
+}
+
+/** The lesson the big Play button should open. After the whole game, replay lesson 1. */
 export function nextLessonId(state: SaveState): LessonId {
   for (const lesson of LESSONS) {
-    if (!state.lessons[lesson.id].completed && isLessonUnlocked(state, lesson.id)) return lesson.id;
+    if (!state.lessons[lesson.id]?.completed && isLessonUnlockedInWorld(state, lesson.id)) return lesson.id;
   }
   return LESSONS[0].id;
 }
 
 export function allDone(state: SaveState): boolean {
-  return LESSONS.every((l) => state.lessons[l.id].completed);
+  return LESSONS.every((l) => state.lessons[l.id]?.completed === true);
 }

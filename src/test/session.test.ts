@@ -11,8 +11,13 @@ import {
 } from '../game/session';
 import { checkAnswer, isValidProblem } from '../game/problems';
 import type { LessonId } from '../game/types';
+import { WORLDS } from '../game/curriculum';
 
-const IDS: LessonId[] = ['count-on', 'make-ten', 'add-within-20', 'count-back', 'mix'];
+const IDS: LessonId[] = WORLDS.flatMap((w) => w.lessons.map((l) => l.id));
+
+it('covers all 30 lessons', () => {
+  expect(IDS).toHaveLength(30);
+});
 
 function answerRight(session: LessonSession, seed: number) {
   return submitAnswer(session, session.current.answer, mulberry32(seed));

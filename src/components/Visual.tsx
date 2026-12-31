@@ -1,5 +1,16 @@
 import type { Problem } from '../game/types';
 import { MINUS } from '../game/problems';
+import { AddSub100Visual } from './visuals/BigVisual';
+import { FracCompareVisual, FracVisual } from './visuals/FractionsVisual';
+import { DivGroupVisual, DivVisual, MulMissingVisual, MulVisual } from './visuals/MulDivVisual';
+import {
+  CompareVisual,
+  HundredsVisual,
+  PlaceBuild100,
+  PlaceRods,
+  PlaceTens,
+  SeqVisual,
+} from './visuals/NumbersVisual';
 
 export type VisualProps = {
   problem: Problem;
@@ -398,22 +409,61 @@ export function MixVisual({ problem, reveal }: VisualProps) {
   );
 }
 
-/** The right picture for the lesson. */
+/** The right picture for the problem. */
 export function ProblemVisual({ problem, reveal, className = '' }: VisualProps & { className?: string }) {
   let inner: React.ReactNode;
-  switch (problem.lessonId) {
-    case 'count-on':
-      inner = <CountOnVisual problem={problem} reveal={reveal} />;
+  switch (problem.kind) {
+    case 'add':
+      inner =
+        problem.lessonId === 'make-ten' || problem.lessonId === 'add-within-20' ? (
+          <TenFrameVisual problem={problem} reveal={reveal} />
+        ) : (
+          <CountOnVisual problem={problem} reveal={reveal} />
+        );
       break;
-    case 'make-ten':
-    case 'add-within-20':
-      inner = <TenFrameVisual problem={problem} reveal={reveal} />;
-      break;
-    case 'count-back':
+    case 'sub':
       inner = <CountBackVisual problem={problem} reveal={reveal} />;
       break;
-    case 'mix':
+    case 'addsub':
+    case 'subadd':
       inner = <MixVisual problem={problem} reveal={reveal} />;
+      break;
+    case 'seq':
+      inner = <SeqVisual problem={problem} reveal={reveal} />;
+      break;
+    case 'place':
+      if (problem.variant === 'tens') inner = <PlaceRods problem={problem} reveal={reveal} tensProblem />;
+      else if (problem.variant === 'build10') inner = <PlaceTens problem={problem} reveal={reveal} />;
+      else if (problem.variant === 'build100') inner = <PlaceBuild100 problem={problem} reveal={reveal} />;
+      else inner = <PlaceRods problem={problem} reveal={reveal} />;
+      break;
+    case 'compare':
+      inner = <CompareVisual problem={problem} reveal={reveal} />;
+      break;
+    case 'mul':
+      inner = <MulVisual problem={problem} reveal={reveal} />;
+      break;
+    case 'div':
+      inner = <DivVisual problem={problem} reveal={reveal} />;
+      break;
+    case 'divgroup':
+      inner = <DivGroupVisual problem={problem} reveal={reveal} />;
+      break;
+    case 'mulmissing':
+      inner = <MulMissingVisual problem={problem} reveal={reveal} />;
+      break;
+    case 'frac':
+      inner = <FracVisual problem={problem} reveal={reveal} />;
+      break;
+    case 'fraccompare':
+      inner = <FracCompareVisual problem={problem} reveal={reveal} />;
+      break;
+    case 'add100':
+    case 'sub100':
+      inner = <AddSub100Visual problem={problem} reveal={reveal} />;
+      break;
+    case 'hundreds':
+      inner = <HundredsVisual problem={problem} reveal={reveal} />;
       break;
   }
   return <div className={`visual ${className}`}>{inner}</div>;

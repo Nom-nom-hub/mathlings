@@ -1,8 +1,35 @@
-export type LessonId = 'count-on' | 'make-ten' | 'add-within-20' | 'count-back' | 'mix';
+export type WorldId = 'candy' | 'garden' | 'orchard' | 'picnic' | 'bakery' | 'mountain';
+
+export type WorldIcon = 'candy' | 'garden' | 'orchard' | 'picnic' | 'bakery' | 'mountain';
+
+/** 30 lesson ids. World 1 keeps the round 1 ids. */
+export type LessonId = string;
 
 export type Step = 1 | 2 | 3;
 
-export type ProblemKind = 'add' | 'sub' | 'addsub' | 'subadd';
+export type ProblemKind =
+  // round 1
+  | 'add'
+  | 'sub'
+  | 'addsub'
+  | 'subadd'
+  // world 2: numbers to 100
+  | 'seq'
+  | 'place'
+  | 'compare'
+  // world 3: multiplication
+  | 'mul'
+  // world 4: division
+  | 'div'
+  | 'divgroup'
+  | 'mulmissing'
+  // world 5: fractions
+  | 'frac'
+  | 'fraccompare'
+  // world 6: big numbers
+  | 'add100'
+  | 'sub100'
+  | 'hundreds';
 
 export type Problem = {
   id: string;
@@ -12,17 +39,19 @@ export type Problem = {
   b: number;
   c: number;
   step: Step;
-  /** The display sentence, for example "8 + 3". */
+  /** The display sentence, for example "8 + 3" or "Half of 8". */
   prompt: string;
   /** Always produced by calcAnswer at generation time. */
   answer: number;
+  /** Which flavour of the kind, for example 'rods', 'half', 'times'. */
+  variant?: string;
   /** True for the hand-made tiny follow-up asked after a slip on a step 1 problem. */
   tiny?: boolean;
 };
 
 export type HelpStep = {
   text: string;
-  /** How much of the picture to show. */
+  /** How much of the picture to show. 0 plain, 1 first step, 2 second step, 3 full answer. */
   reveal: number;
 };
 
@@ -45,10 +74,25 @@ export type TeachSlide = {
   hint?: string;
 };
 
-export type LessonIcon = 'count-on' | 'ten' | 'plus' | 'back' | 'mix';
+export type LessonIcon =
+  | 'count-on'
+  | 'ten'
+  | 'plus'
+  | 'back'
+  | 'mix'
+  | 'skip'
+  | 'compare'
+  | 'groups'
+  | 'times'
+  | 'share'
+  | 'groups-of'
+  | 'frac'
+  | 'hundreds'
+  | 'plus100';
 
 export type Lesson = {
   id: LessonId;
+  worldId: WorldId;
   index: number;
   title: string;
   short: string;
@@ -59,4 +103,17 @@ export type Lesson = {
   teach: TeachSlide[];
   guidedCount: number;
   challengeCount: number;
+};
+
+export type World = {
+  id: WorldId;
+  index: number;
+  name: string;
+  subtitle: string;
+  blurb: string;
+  color: string;
+  colorDark: string;
+  accent: string;
+  icon: WorldIcon;
+  lessons: Lesson[];
 };

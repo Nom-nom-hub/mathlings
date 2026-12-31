@@ -7,6 +7,8 @@ type Props = {
   pose?: MathlingPose;
   className?: string;
   title?: string;
+  /** How much extra growth from yummies, 0..0.16. Makes Pip a little bigger. */
+  feed?: number;
 };
 
 function starPath(cx: number, cy: number, outer: number, inner: number, points = 5): string {
@@ -27,14 +29,15 @@ function sparklePath(cx: number, cy: number, r: number): string {
 /**
  * Pip, the Mathling. One hand-built SVG, grown by stage 0..5 and posed by mood.
  */
-export function Mathling({ stage, pose = 'idle', className = '', title }: Props) {
+export function Mathling({ stage, pose = 'idle', className = '', title, feed = 0 }: Props) {
   const uid = useId().replace(/:/g, '');
   const s = Math.max(0, Math.min(5, stage));
   const rx = 61 + s * 3.2;
   const ry = 57 + s *2.8;
   const cy = 176;
   const top = cy - ry;
-  const scale = 0.84 + s * 0.045;
+  const feedScale = Math.max(0, Math.min(0.2, feed));
+  const scale = (0.84 + s * 0.045) * (1 + feedScale);
 
   const bodyGrad = `body-${uid}`;
   const bellyGrad = `belly-${uid}`;

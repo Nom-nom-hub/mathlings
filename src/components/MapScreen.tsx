@@ -1,62 +1,74 @@
 import type { CSSProperties } from 'react';
-import { LESSONS, WORLD } from '../game/curriculum';
-import { allDone, completedCount, isLessonCompleted, isLessonUnlocked, nextLessonId, type SaveState } from '../game/storage';
-import { stageForCompleted, stageInfo, totalYummies } from '../game/growth';
-import type { LessonId } from '../game/types';
+import { WORLDS } from '../game/curriculum';
+import {
+  allDone,
+  completedWorlds,
+  isWorldCompleted,
+  isWorldUnlocked,
+  nextWorldId,
+  type SaveState,
+} from '../game/storage';
+import { feedScale, stageForWorlds, stageInfo, totalYummies } from '../game/growth';
+import type { WorldId } from '../game/types';
 import { Mathling } from './Mathling';
 import { MapScene } from './MapScene';
-import { BerryIcon, LessonGlyph, LockIcon, MuteButton, StarIcon } from './Controls';
+import { WorldScene } from './worldArt';
+import { BerryIcon, BoltIcon, LockIcon, MuteButton, StarIcon } from './Controls';
 
 type Props = {
   save: SaveState;
-  onPlay: (lessonId: LessonId) => void;
+  onOpenWorld: (worldId: WorldId) => void;
+  onQuickPlay: () => void;
   onToggleMute: () => void;
 };
 
-function PlayIcon() {
+/** Desktop journey path through the 6 world stops (percent coordinates). */
+const PATH_DESKTOP =
+  'M 12 58 C 17 41, 21 31, 27 31 C 34 31, 37 58, 43 58 C 49 58, 52 31, 58 31 C 65 31, 68 58, 74 58 C 80 58, 83 31, 89 31';
+/** Phone journey path zigzagging down two columns. */
+const PATH_PHONE =
+  'M 24 22 C 36 27, 64 27, 76 32 C 86 36, 14 38, 24 42 C 36 47, 64 47, 76 52 C 86 56, 14 58, 24 62 C 36 67, 64 67, 76 72';
+
+function TinyPlay() {
   return (
-    <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">
-      <path d="M9 5.5 L26 16 L9 26.5 Z" fill="currentColor" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" />
+    <svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true">
+      <path d="M10 6 L25 16 L10 26 Z" fill="currentColor" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" />
     </svg>
   );
 }
 
-const PATH_DESKTOP = 'M 15 37 C 20 31, 25 24, 32 24 C 39 24, 42 36, 48 38 C 54 40, 59 24, 65 24 C 72 24, 76 34, 82 38';
-const PATH_PHONE = 'M 20 28 C 30 31, 41 37, 50 37 S 70 28, 80 28 C 90 31, 76 51, 64 55 C 53 57, 41 55, 29 55';
-
-export function MapScreen({ save, onPlay, onToggleMute }: Props) {
-  const completed = completedCount(save);
-  const stage = stageForCompleted(completed);
-  const info = stageInfo(stage);
-  const nextId = nextLessonId(save);
-  const nextLesson = LESSONS.find((l) => l.id === nextId)!;
+export function MapScreen({ save, onOpenWorld, onQuickPlay, onToggleMute }: Props) {
   const done = allDone(save);
+  const worldsDone = completedWorlds(save);
+  const stage = stageForWorlds(worldsDone);
+  const info = stageInfo(stage);
   const yummies = totalYummies(save.lessons);
+  const feed = feedScale(yummies);
+  const nextWorld = nextWorldId(save);
+  const currentIndex = nextWorld ? WORLDS.findIndex((w) => w.id === nextWorld) : WORLDS.length - 1;
+  const current = WORLDS[currentIndex];
 
   let speech: string;
   if (done) {
-    speech = 'You did it! Candy Cove is full of yummies. Tap Play to visit again!';
-  } else if (completed === 0) {
-    speech = "Hi! I'm Pip. Tap Play to feed me numbers!";
+    speech = 'You did it! All 6 worlds are open. Let us play Quick Play!';
+  } else if (worldsDone === 0 && currentIndex === 0) {
+    speech = "Hi! I'm Pip. Pick a world to start!";
   } else {
-    speech = `Yum! More numbers make me grow. Let's play!`;
+    speech = `Yum! ${current.name} is next. Come on!`;
   }
 
   return (
-    <div className="map-screen">
+    <div className="map-screen r2-map">
       <MapScene />
 
-      <svg className="map-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        {[PATH_DESKTOP, PATH_PHONE].map((d, i) => {
-          const cls = i === 0 ? 'path-desktop' : 'path-phone';
-          return (
-            <g key={i} className={cls}>
-              <path d={d} className="map-path__edge" />
-              <path d={d} className="map-path__road" />
-              <path d={d} className="map-path__dots" />
-            </g>
-          );
-        })}
+      <svg className="map-path r2-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        {[PATH_DESKTOP, PATH_PHONE].map((d, i) => (
+          <g key={i} className={i === 0 ? 'path-desktop' : 'path-phone'}>
+            <path d={d} className="map-path__edge r2-path__edge" />
+            <path d={d} className="map-path__road r2-path__road" />
+            <path d={d} className="map-path__dots r2-path__dots" />
+          </g>
+        ))}
       </svg>
 
       <header className="topbar topbar--map">
@@ -65,6 +77,12 @@ export function MapScreen({ save, onPlay, onToggleMute }: Props) {
           <span className="brand__word">Mathlings</span>
         </div>
         <div className="topbar__right">
+          <div className="chip chip--yum r2-chip-worlds" title="Worlds finished" aria-label={`${worldsDone} of ${WORLDS.length} worlds done`}>
+            <StarIcon size={20} />
+            <span>
+              {worldsDone}/{WORLDS.length}
+            </span>
+          </div>
           <div className="chip chip--yum" title="Yummies fed to Pip" aria-label={`${yummies} yummies`}>
             <BerryIcon size={20} tone="gold" />
             <span>{yummies}</span>
@@ -73,74 +91,89 @@ export function MapScreen({ save, onPlay, onToggleMute }: Props) {
         </div>
       </header>
 
-      <div className="world-plaque">
-        <span className="world-plaque__tag">World 1</span>
-        <h1 className="world-plaque__title">{WORLD.name}</h1>
-        <p className="world-plaque__sub">{WORLD.subtitle}</p>
+      <div className="r2-map__plaque">
+        <span className="world-plaque__tag">World Map</span>
+        <h1 className="r2-map__title">Pick a World</h1>
+        <p className="r2-map__sub">6 worlds. 30 lessons. One big journey!</p>
       </div>
 
-      <main className="map-stage">
-        {LESSONS.map((lesson, i) => {
-          const locked = !isLessonUnlocked(save, lesson.id);
-          const isDone = isLessonCompleted(save, lesson.id);
-          const isNext = !done && lesson.id === nextId;
-          const state = locked ? 'locked' : isDone ? 'done' : 'open';
+      <main className="map-stage r2-map__stage">
+        {WORLDS.map((world, i) => {
+          const unlocked = isWorldUnlocked(save, world.id);
+          const isDone = isWorldCompleted(save, world.id);
+          const isNow = !done && world.id === nextWorld;
+          const state = isDone ? 'done' : unlocked ? 'open' : 'locked';
           const style = {
-            '--node-color': lesson.color,
-            '--node-dark': lesson.colorDark,
+            '--wc': world.color,
+            '--wcd': world.colorDark,
+            '--wa': world.accent,
           } as CSSProperties;
           return (
             <button
-              key={lesson.id}
+              key={world.id}
               type="button"
-              className={`map-node map-node--${state} node--${i + 1} ${isNext ? 'map-node--next' : ''}`}
+              className={`r2-stop r2-stop--${i + 1} r2-stop--${state} ${isNow ? 'r2-stop--now' : ''}`}
               style={style}
-              disabled={locked}
-              onClick={() => onPlay(lesson.id)}
-              data-lesson={lesson.id}
+              disabled={!unlocked}
+              onClick={() => onOpenWorld(world.id)}
+              data-world={world.id}
               aria-label={
-                locked
-                  ? `Lesson ${i + 1}: ${lesson.title}. Locked.`
-                  : `Lesson ${i + 1}: ${lesson.title}${isDone ? '. Done. Play again.' : '. Play.'}`
+                !unlocked
+                  ? `World ${i + 1}. Locked.`
+                  : `World ${i + 1}: ${world.name}${isDone ? '. Done. Play again.' : '. Play.'}`
               }
             >
-              {isNext && <span className="map-node__here">Start here</span>}
-              <span className="map-node__disc">
-                {locked ? <LockIcon size={26} /> : <LessonGlyph icon={lesson.icon} size={i === 0 ? 36 : 36} />}
+              <span className="r2-stop__diorama">
+                <WorldScene icon={world.icon} className="r2-stop__scene" />
+                {!unlocked && (
+                  <span className="r2-stop__lock">
+                    <LockIcon size={36} />
+                  </span>
+                )}
               </span>
-              <span className="map-node__num">{i + 1}</span>
+              <span className="r2-stop__num">{i + 1}</span>
               {isDone && (
-                <span className="map-node__star">
-                  <StarIcon size={30} />
+                <span className="r2-stop__star">
+                  <StarIcon size={32} />
                 </span>
               )}
-              <span className="map-node__label">{lesson.short}</span>
+              {isNow && (
+                <span className="r2-stop__flag">
+                  <TinyPlay />
+                </span>
+              )}
+              {unlocked && <span className="r2-stop__label">{world.name}</span>}
             </button>
           );
         })}
 
-        <section className="hero" aria-label="Your Mathling">
-          <div className="hero__buddy">
-            <Mathling stage={stage} pose={done ? 'happy' : completed > 0 ? 'happy' : 'idle'} title={`${info.title}, your Mathling`} />
+        <div
+          className={`r2-walker ${done ? 'r2-walker--done' : ''}`}
+          style={{ '--wx': 33 + currentIndex * 10 } as CSSProperties}
+        >
+          <div className="bubble bubble--small r2-walker__bubble">
+            <strong className="bubble__name">{info.title}</strong>
+            <span>{speech}</span>
           </div>
-          <div className="hero__panel">
-            <div className="bubble bubble--map">
-              <strong className="bubble__name">{info.title}</strong>
-              <span>{speech}</span>
-            </div>
-            <button type="button" className="btn btn--play" onClick={() => onPlay(nextId)} aria-label={`Play ${nextLesson.title}`}>
-              <span className="btn--play__icon">
-                <PlayIcon />
-              </span>
-              <span className="btn--play__text">
-                <span className="btn--play__label">{done ? 'Play Again' : 'Play'}</span>
-                <span className="btn--play__sub">
-                  {nextLesson.index + 1}. {nextLesson.short}
-                </span>
-              </span>
-            </button>
+          <div className="r2-walker__art">
+            <Mathling
+              stage={stage}
+              pose={done || currentIndex > 0 ? 'happy' : 'idle'}
+              feed={feed}
+              title={`${info.title}, your Mathling`}
+            />
           </div>
-        </section>
+        </div>
+
+        <button type="button" className="btn r2-quick r2-quick--map" onClick={onQuickPlay} data-action="quick-play">
+          <span className="r2-quick__icon">
+            <BoltIcon size={34} />
+          </span>
+          <span className="r2-quick__text">
+            <span className="r2-quick__label">Quick Play</span>
+            <span className="r2-quick__sub">Endless mix · keep going!</span>
+          </span>
+        </button>
       </main>
     </div>
   );
