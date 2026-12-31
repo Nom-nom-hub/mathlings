@@ -1,0 +1,145 @@
+import { LESSONS } from './curriculum';
+import type { LessonId } from './types';
+
+export const SAVE_KEY = 'mathlings.save.v1';
+
+export type LessonProgress = {
+  completed: boolean;
+  yummies: number;
+};
+
+export type SaveState = {
+  version: 1;
+  name: string;
+  lessons: Record<LessonId, LessonProgress>;
+  muted: boolean;
+  createdAt: number;
+};
+
+export type StorageLike = Pick<Storage, 'getItem' | 'setItem'>;
+
+function emptyLessons(): Record<LessonId, LessonProgress> {
+  const out = {} as Record<LessonId, LessonProgress>;
+  for (const lesson of LESSONS) {
+    out[lesson.id] = { completed: false, yummies: 0 };
+  }
+  return out;
+}
+
+export function createDefaultSave(now: number = Date.now()): SaveState {
+  return {
+    version: 1,
+    name: 'Pip',
+    lessons: emptyLessons(),
+    muted: false,
+    createdAt: now,
+  };
+}
+
+/** Read the save. A missing or broken save gives a fresh game, never a crash. */
+export function loadSave(storage: StorageLike | null, now: number = Date.now()): SaveState {
+  const fresh = createDefaultSave(now);
+  if (!storage) return fresh;
+  let raw: string | null = null;
+  try {
+    raw = storage.getItem(SAVE_KEY);
+  } catch {
+    return fresh;
+  }
+  if (!raw) return fresh;
+  try {
+    const parsed = JSON.parse(raw) as Partial<SaveState> | null;
+    if (!parsed || typeof parsed !== 'object' || parsed.version !== 1) return fresh;
+    const lessons = emptyLessons();
+    const savedLessons = (parsed.lessons ?? {}) as Record<string, Partial<LessonProgress>>;
+    for (const lesson of LESSONS) {
+      const entry = savedLessons[lesson.id];
+      if (entry && typeof entry === 'object') {
+        lessons[lesson.id] = {
+          completed: entry.completed === true,
+          yummies: typeof entry.yummies === 'number' && entry.yummies >= 0 ? Math.floor(entry.yummies) : 0,
+        };
+      }
+    }
+    return {
+      version: 1,
+      name: typeof parsed.name === 'string' && parsed.name.trim() ? parsed.name.trim().slice(0, 16) : 'Pip',
+      lessons,
+      muted: parsed.muted === true,
+      createdAt: typeof parsed.createdAt === 'number' ? parsed.createdAt : now,
+    };
+  } catch {
+    return fresh;
+  }
+}
+
+export function saveGame(storage: StorageLike | null, state: SaveState): void {
+  if (!storage) return;
+  try {
+    storage.setItem(SAVE_KEY, JSON.stringify(state));
+  } catch {
+    // Storage can be full or blocked. The game keeps running in memory.
+  }
+}
+
+export function browserStorage(): StorageLike | null {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return null;
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+export function addYummies(state: SaveState, lessonId: LessonId, count: number): SaveState {
+  const prev = state.lessons[lessonId];
+  return {
+    ...state,
+    lessons: {
+      ...state.lessons,
+      [lessonId]: { ...prev, yummies: prev.yummies + Math.max(0, Math.round(count)) },
+    },
+  };
+}
+
+export function completeLesson(state: SaveState, lessonId: LessonId): SaveState {
+  const prev = state.lessons[lessonId];
+  if (prev.completed) return state;
+  return {
+    ...state,
+    lessons: {
+      ...state.lessons,
+      [lessonId]: { ...prev, completed: true },
+    },
+  };
+}
+
+export function setMuted(state: SaveState, muted: boolean): SaveState {
+  return { ...state, muted };
+}
+
+export function completedCount(state: SaveState): number {
+  return LESSONS.reduce((n, l) => n + (state.lessons[l.id].completed ? 1 : 0), 0);
+}
+
+export function isLessonUnlocked(state: SaveState, lessonId: LessonId): boolean {
+  const index = LESSONS.findIndex((l) => l.id === lessonId);
+  if (index <= 0) return true;
+  return state.lessons[LESSONS[index - 1].id].completed;
+}
+
+export function isLessonCompleted(state: SaveState, lessonId: LessonId): boolean {
+  return state.lessons[lessonId].completed;
+}
+
+/** The lesson the big Play button should open. After the whole world, replay lesson 1. */
+export function nextLessonId(state: SaveState): LessonId {
+  for (const lesson of LESSONS) {
+    if (!state.lessons[lesson.id].completed && isLessonUnlocked(state, lesson.id)) return lesson.id;
+  }
+  return LESSONS[0].id;
+}
+
+export function allDone(state: SaveState): boolean {
+  return LESSONS.every((l) => state.lessons[l.id].completed);
+}

@@ -1,0 +1,273 @@
+import { useId } from 'react';
+
+export type MathlingPose = 'idle' | 'think' | 'happy' | 'kind';
+
+type Props = {
+  stage: number;
+  pose?: MathlingPose;
+  className?: string;
+  title?: string;
+};
+
+function starPath(cx: number, cy: number, outer: number, inner: number, points = 5): string {
+  const pts: string[] = [];
+  for (let i = 0; i < points * 2; i++) {
+    const r = i % 2 === 0 ? outer : inner;
+    const angle = (Math.PI / points) * i - Math.PI / 2;
+    pts.push(`${(cx + Math.cos(angle) * r).toFixed(2)} ${(cy + Math.sin(angle) * r).toFixed(2)}`);
+  }
+  return `M${pts.join(' L')} Z`;
+}
+
+function sparklePath(cx: number, cy: number, r: number): string {
+  const k = r * 0.28;
+  return `M${cx} ${cy - r} Q${cx + k} ${cy - k} ${cx + r} ${cy} Q${cx + k} ${cy + k} ${cx} ${cy + r} Q${cx - k} ${cy + k} ${cx - r} ${cy} Q${cx - k} ${cy - k} ${cx} ${cy - r} Z`;
+}
+
+/**
+ * Pip, the Mathling. One hand-built SVG, grown by stage 0..5 and posed by mood.
+ */
+export function Mathling({ stage, pose = 'idle', className = '', title }: Props) {
+  const uid = useId().replace(/:/g, '');
+  const s = Math.max(0, Math.min(5, stage));
+  const rx = 61 + s * 3.2;
+  const ry = 57 + s *2.8;
+  const cy = 176;
+  const top = cy - ry;
+  const scale = 0.84 + s * 0.045;
+
+  const bodyGrad = `body-${uid}`;
+  const bellyGrad = `belly-${uid}`;
+  const wingGrad = `wing-${uid}`;
+
+  const thinking = pose === 'think';
+  const happy = pose === 'happy';
+  const kind = pose === 'kind';
+
+  const pupilDx = thinking ? 3.5 : kind ? 0 : 0;
+  const pupilDy = thinking ? -3.5 : kind ? 2 : 0;
+
+  const armLeft =
+    happy
+      ? `M${130 - rx + 10} ${cy + 8} Q${130 - rx - 16} ${cy - 8} ${130 - rx - 12} ${cy - 34}`
+      : thinking
+        ? `M${130 - rx + 10} ${cy + 12} Q${130 - rx - 12} ${cy + 22} ${130 - rx - 4} ${cy + 38}`
+        : kind
+          ? `M${130 - rx + 10} ${cy + 14} Q${130 - rx - 10} ${cy + 26} ${130 - rx - 4} ${cy + 40}`
+          : `M${130 - rx + 10} ${cy + 12} Q${130 - rx - 12} ${cy + 18} ${130 - rx - 8} ${cy + 34}`;
+  const armRight =
+    happy
+      ? `M${130 + rx - 10} ${cy + 8} Q${130 + rx + 16} ${cy - 8} ${130 + rx + 12} ${cy - 34}`
+      : thinking
+        ? `M${130 + rx - 10} ${cy + 10} Q${130 + rx + 4} ${cy + 24} ${140} ${cy + 26}`
+        : kind
+          ? `M${130 + rx - 10} ${cy + 14} Q${130 + rx + 10} ${cy + 26} ${130 + rx + 4} ${cy + 40}`
+          : `M${130 + rx - 10} ${cy + 12} Q${130 + rx + 12} ${cy + 18} ${130 + rx + 8} ${cy + 34}`;
+  const armWidth = s === 0 ? 14 : 18;
+  const armColor = '#EF7A4F';
+
+  const antennaBaseX = 130;
+  const antennaBaseY = top + 10;
+  const antennaD = kind
+    ? `M${antennaBaseX} ${antennaBaseY} Q${antennaBaseX - 4} ${antennaBaseY - 24} ${antennaBaseX - 20} ${antennaBaseY - 30}`
+    : `M${antennaBaseX} ${antennaBaseY} Q${antennaBaseX + 2} ${antennaBaseY - 30} ${antennaBaseX + 15} ${antennaBaseY - 38}`;
+  const bobX = kind ? antennaBaseX - 22 : antennaBaseX + 16;
+  const bobY = kind ? antennaBaseY - 32 : antennaBaseY - 42;
+
+  const earY = top + 16;
+  const earX = rx - 10;
+
+  return (
+    <svg
+      viewBox="0 0 260 300"
+      className={`mathling mathling--${pose} ${className}`}
+      role="img"
+      aria-label={title ?? 'Pip the Mathling'}
+    >
+      <defs>
+        <linearGradient id={bodyGrad} x1="0" y1="0" x2="0.8" y2="1">
+          <stop offset="0" stopColor="#FFCC73" />
+          <stop offset="0.55" stopColor="#FFA45F" />
+          <stop offset="1" stopColor="#FF865A" />
+        </linearGradient>
+        <linearGradient id={bellyGrad} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FFF3D2" />
+          <stop offset="1" stopColor="#FFE2A8" />
+        </linearGradient>
+        <linearGradient id={wingGrad} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#FFFBE6" />
+          <stop offset="1" stopColor="#FFE38F" />
+        </linearGradient>
+      </defs>
+
+      {/* ground shadow stays put while the body bounces */}
+      <ellipse cx="130" cy="284" rx="64" ry="11" fill="#7A3B2E" opacity="0.16" />
+
+      <g transform={`translate(130 258) scale(${scale}) translate(-130 -258)`}>
+        <g className={`mathling__body mathling__body--${pose}`}>
+          {/* wings (stage 4+) */}
+          {s >= 4 && (
+            <g className="mathling__wings">
+              <g transform={`translate(${130 - rx + 14} ${cy - 8})`}>
+                <path
+                  d="M0 0 C -34 -38, -76 -24, -64 8 C -56 30, -22 28, -4 12 Z"
+                  fill={`url(#${wingGrad})`}
+                  stroke="#F0B23A"
+                  strokeWidth="4"
+                  strokeLinejoin="round"
+                />
+                <path d="M-12 2 Q-36 -6 -52 2 M-10 10 Q-30 8 -44 16" stroke="#F0B23A" strokeWidth="3" strokeLinecap="round" fill="none" />
+              </g>
+              <g transform={`translate(${130 + rx - 14} ${cy - 8}) scale(-1 1)`}>
+                <path
+                  d="M0 0 C -34 -38, -76 -24, -64 8 C -56 30, -22 28, -4 12 Z"
+                  fill={`url(#${wingGrad})`}
+                  stroke="#F0B23A"
+                  strokeWidth="4"
+                  strokeLinejoin="round"
+                />
+                <path d="M-12 2 Q-36 -6 -52 2 M-10 10 Q-30 8 -44 16" stroke="#F0B23A" strokeWidth="3" strokeLinecap="round" fill="none" />
+              </g>
+            </g>
+          )}
+
+          {/* ears (stage 2+) */}
+          {s >= 2 && (
+            <g>
+              <g transform={`rotate(-26 ${130 - earX} ${earY})`}>
+                <ellipse cx={130 - earX} cy={earY} rx="16" ry="21" fill="#FFA45F" stroke="#D9653B" strokeWidth="4" />
+                <ellipse cx={130 - earX} cy={earY + 2} rx="8" ry="12" fill="#FFE2B0" />
+              </g>
+              <g transform={`rotate(26 ${130 + earX} ${earY})`}>
+                <ellipse cx={130 + earX} cy={earY} rx="16" ry="21" fill="#FFA45F" stroke="#D9653B" strokeWidth="4" />
+                <ellipse cx={130 + earX} cy={earY + 2} rx="8" ry="12" fill="#FFE2B0" />
+              </g>
+            </g>
+          )}
+
+          {/* feet */}
+          <ellipse cx={130 - 30} cy={cy + ry - 6} rx="22" ry="12" fill="#E56B45" stroke="#C4552F" strokeWidth="3.5" />
+          <ellipse cx={130 + 30} cy={cy + ry - 6} rx="22" ry="12" fill="#E56B45" stroke="#C4552F" strokeWidth="3.5" />
+
+          {/* antenna (stage 1+) or baby sprout (stage 0) */}
+          {s === 0 ? (
+            <g>
+              <path d={`M130 ${top + 6} Q126 ${top - 12} 112 ${top - 14} Q113 ${top} 130 ${top + 6} Z`} fill="#58C9A5" stroke="#2E9A7C" strokeWidth="3" strokeLinejoin="round" />
+              <path d={`M130 ${top + 6} Q135 ${top - 14} 149 ${top - 16} Q148 ${top - 1} 130 ${top + 6} Z`} fill="#7ADDBD" stroke="#2E9A7C" strokeWidth="3" strokeLinejoin="round" />
+            </g>
+          ) : (
+            <g className="mathling__antenna">
+              <path d={antennaD} stroke="#D9653B" strokeWidth="5" strokeLinecap="round" fill="none" />
+              {s >= 5 ? (
+                <g>
+                  <path d={starPath(bobX, bobY, 21, 9.5)} fill="#FFD447" stroke="#E09A00" strokeWidth="3.5" strokeLinejoin="round" />
+                  <circle cx={bobX - 4} cy={bobY - 4} r="3" fill="#FFF7CC" />
+                </g>
+              ) : (
+                <g>
+                  <ellipse cx={bobX + 11} cy={bobY - 12} rx="9" ry="5" fill="#58C9A5" stroke="#2E9A7C" strokeWidth="2.5" transform={`rotate(-28 ${bobX + 11} ${bobY - 12})`} />
+                  <circle cx={bobX} cy={bobY} r="11" fill="#FF5C7A" stroke="#C2334F" strokeWidth="3" />
+                  <circle cx={bobX - 3.5} cy={bobY - 3.5} r="3" fill="#FFD0D9" />
+                </g>
+              )}
+            </g>
+          )}
+
+          {/* arms behind body edge */}
+          <g className="mathling__arms">
+            <path d={armLeft} stroke={armColor} strokeWidth={armWidth} strokeLinecap="round" fill="none" />
+            <path d={armRight} stroke={armColor} strokeWidth={armWidth} strokeLinecap="round" fill="none" />
+          </g>
+
+          {/* body */}
+          <ellipse cx="130" cy={cy} rx={rx} ry={ry} fill={`url(#${bodyGrad})`} stroke="#D9653B" strokeWidth="4.5" />
+
+          {/* belly */}
+          <g className="mathling__belly">
+            <ellipse cx="130" cy={cy + 30} rx={30 + s * 1.6} ry={25 + s * 1.2} fill={`url(#${bellyGrad})`} />
+            <path d={starPath(130, cy + 31, 12 + s * 1.2, 5.5 + s * 0.5)} fill="#FFC83D" />
+          </g>
+
+          {/* cheeks */}
+          {s >= 1 && (
+            <g opacity="0.55">
+              <circle cx={130 - 47} cy={cy + 14} r="11" fill="#FF5C7A" />
+              <circle cx={130 + 47} cy={cy + 14} r="11" fill="#FF5C7A" />
+            </g>
+          )}
+
+          {/* eyes */}
+          {happy ? (
+            <g stroke="#4A2A22" strokeWidth="6" strokeLinecap="round" fill="none">
+              <path d={`M${130 - 40} ${cy - 4} Q${130 - 27} ${cy - 18} ${130 - 14} ${cy - 4}`} />
+              <path d={`M${130 + 14} ${cy - 4} Q${130 + 27} ${cy - 18} ${130 + 40} ${cy - 4}`} />
+            </g>
+          ) : (
+            <g>
+              {thinking && (
+                <g stroke="#7A3B2E" strokeWidth="4" strokeLinecap="round" fill="none">
+                  <path d={`M${130 - 42} ${cy - 28} Q${130 - 28} ${cy - 35} ${130 - 14} ${cy - 30}`} />
+                  <path d={`M${130 + 14} ${cy - 32} Q${130 + 28} ${cy - 38} ${130 + 42} ${cy - 30}`} />
+                </g>
+              )}
+              {kind && (
+                <g stroke="#7A3B2E" strokeWidth="4" strokeLinecap="round" fill="none">
+                  <path d={`M${130 - 42} ${cy - 24} Q${130 - 28} ${cy - 28} ${130 - 15} ${cy - 22}`} />
+                  <path d={`M${130 + 15} ${cy - 22} Q${130 + 28} ${cy - 28} ${130 + 42} ${cy - 24}`} />
+                </g>
+              )}
+              <g>
+                <ellipse cx={130 - 27} cy={cy - 8} rx="15" ry="17" fill="#FFFFFF" stroke="#E3A77F" strokeWidth="2" />
+                <circle cx={130 - 27 + pupilDx} cy={cy - 8 + pupilDy} r="9.5" fill="#4A2A22" />
+                <circle cx={130 - 31 + pupilDx} cy={cy - 12 + pupilDy} r="3.4" fill="#FFFFFF" />
+                <circle cx={130 - 23 + pupilDx} cy={cy - 4 + pupilDy} r="1.7" fill="#FFFFFF" />
+              </g>
+              <g>
+                <ellipse cx={130 + 27} cy={cy - 8} rx="15" ry="17" fill="#FFFFFF" stroke="#E3A77F" strokeWidth="2" />
+                <circle cx={130 + 27 + pupilDx} cy={cy - 8 + pupilDy} r="9.5" fill="#4A2A22" />
+                <circle cx={130 + 23 + pupilDx} cy={cy - 12 + pupilDy} r="3.4" fill="#FFFFFF" />
+                <circle cx={130 + 31 + pupilDx} cy={cy - 4 + pupilDy} r="1.7" fill="#FFFFFF" />
+              </g>
+            </g>
+          )}
+
+          {/* mouth */}
+          {happy ? (
+            <g>
+              <path d={`M${130 - 16} ${cy + 14} Q130 ${cy + 38} ${130 + 16} ${cy + 14} Z`} fill="#7A3B2E" />
+              <ellipse cx="130" cy={cy + 27} rx="8" ry="5" fill="#FF7A8A" />
+            </g>
+          ) : thinking ? (
+            <circle cx="133" cy={cy + 20} r="4.5" fill="#7A3B2E" />
+          ) : kind ? (
+            <path d={`M${130 - 11} ${cy + 20} Q130 ${cy + 28} ${130 + 11} ${cy + 20}`} stroke="#7A3B2E" strokeWidth="5" strokeLinecap="round" fill="none" />
+          ) : (
+            <path d={`M${130 - 13} ${cy + 16} Q130 ${cy + 30} ${130 + 13} ${cy + 16}`} stroke="#7A3B2E" strokeWidth="5" strokeLinecap="round" fill="none" />
+          )}
+
+          {/* candy flower (stage 3+) */}
+          {s >= 3 && (
+            <g transform={`translate(${130 - rx + 36} ${top + 2}) rotate(-12)`}>
+              {[0, 1, 2, 3, 4].map((i) => {
+                const a = (Math.PI * 2 * i) / 5 - Math.PI / 2;
+                return (
+                  <circle key={i} cx={Math.cos(a) * 12} cy={Math.sin(a) * 12} r="9.5" fill="#FF8FB0" stroke="#D9547A" strokeWidth="2.5" />
+                );
+              })}
+              <circle cx="0" cy="0" r="8" fill="#FFD447" stroke="#E09A00" strokeWidth="2.5" />
+            </g>
+          )}
+        </g>
+
+        {/* sparkles (stage 5) */}
+        {s >= 5 && (
+          <g className="mathling__sparkles" fill="#FFE066" stroke="#E0A800" strokeWidth="2">
+            <path d={sparklePath(24, 96, 13)} className="sparkle sparkle--1" />
+            <path d={sparklePath(238, 120, 11)} className="sparkle sparkle--2" />
+            <path d={sparklePath(226, 48, 9)} className="sparkle sparkle--3" />
+          </g>
+        )}
+      </g>
+    </svg>
+  );
+}
