@@ -14,8 +14,10 @@ import {
   addYummies,
   completeLesson,
   completedCount,
+  completedWorlds,
   createDefaultSave,
   isLessonCompleted,
+  isWorldCompleted,
   isWorldUnlocked,
   loadSave,
   type SaveState,
@@ -215,24 +217,74 @@ describe('Reading Trail pets', () => {
 });
 
 describe('Reading Trail saves', () => {
-  it('starts Word Woods locked on a fresh save until the math regions are done', () => {
+  it('starts Word Woods locked on a fresh save, opens Letter Sounds when Candy Cove is done, then opens reading worlds in order', () => {
     const fresh = createDefaultSave();
     expect(isWorldUnlocked(fresh, 'letter-sounds')).toBe(false);
-    const mathDone = complete(fresh, MATH_WORLDS.flatMap((w) => w.lessons.map((l) => l.id)));
-    expect(isWorldUnlocked(mathDone, 'letter-sounds')).toBe(true);
-    expect(isWorldUnlocked(mathDone, 'rhyme-time')).toBe(false);
-    const oneReading = complete(mathDone, [getReadingWorld('letter-sounds')!.lessons[0].id]);
-    expect(isWorldUnlocked(oneReading, 'rhyme-time')).toBe(false);
-    const worldDone = complete(mathDone, getReadingWorld('letter-sounds')!.lessons.map((l) => l.id));
-    expect(isWorldUnlocked(worldDone, 'rhyme-time')).toBe(true);
+    expect(isWorldUnlocked(fresh, 'rhyme-time')).toBe(false);
+
+    const candy = WORLDS.find((w) => w.id === 'candy')!;
+    expect(candy.region).toBe('candy');
+    // Seven of eight Candy Cove lessons done: Letter Sounds is still locked.
+    const almost = complete(fresh, candy.lessons.slice(0, -1).map((l) => l.id));
+    expect(isWorldUnlocked(almost, 'letter-sounds')).toBe(false);
+    // Finishing Candy Cove lesson 8 opens Letter Sounds, long before the other math worlds.
+    const candyDone = complete(almost, [candy.lessons[candy.lessons.length - 1].id]);
+    expect(isWorldCompleted(candyDone, 'candy')).toBe(true);
+    expect(isWorldUnlocked(candyDone, 'garden')).toBe(true);
+    expect(isWorldUnlocked(candyDone, 'letter-sounds')).toBe(true);
+    expect(isWorldUnlocked(candyDone, 'rhyme-time')).toBe(false);
+    expect(isWorldUnlocked(candyDone, 'charts')).toBe(false);
+
+    // Reading worlds then open one after another, just like math worlds.
+    const ls = getReadingWorld('letter-sounds')!;
+    const oneReadingLesson = complete(candyDone, [ls.lessons[0].id]);
+    expect(isWorldUnlocked(oneReadingLesson, 'rhyme-time')).toBe(false);
+    const lsDone = complete(candyDone, ls.lessons.map((l) => l.id));
+    expect(isWorldUnlocked(lsDone, 'rhyme-time')).toBe(true);
+    expect(isWorldUnlocked(lsDone, 'sight-words')).toBe(false);
+    const rhymeDone = complete(lsDone, getReadingWorld('rhyme-time')!.lessons.map((l) => l.id));
+    expect(isWorldUnlocked(rhymeDone, 'sight-words')).toBe(true);
+
+    // Finishing all 26 worlds gives the full 26 stars.
+    let all = fresh;
+    for (const lesson of LESSONS) all = complete(all, [lesson.id]);
+    expect(WORLDS).toHaveLength(26);
+    expect(completedCount(all)).toBe(208);
+    expect(completedWorlds(all)).toBe(26);
   });
 
-  it('loads old saves with all stars kept and Word Woods locked until a math lesson is finished', () => {
+  it('opens Letter Sounds straight away on an old save that already has Candy Cove done, with no replay needed', () => {
+    const candy = WORLDS.find((w) => w.id === 'candy')!;
+    const old: Record<string, { completed: boolean; yummies: number }> = {};
+    for (const lesson of candy.lessons) old[lesson.id] = { completed: true, yummies: 6 };
+    const raw = JSON.stringify({ version: 1, name: 'Pip', muted: false, createdAt: 7, lessons: old });
+    const save = loadSave(memoryStorage({ [SAVE_KEY]: raw }));
+    expect(completedCount(save)).toBe(8);
+    expect(completedWorlds(save)).toBe(1);
+    expect(isWorldCompleted(save, 'candy')).toBe(true);
+    // No replay: Letter Sounds is open as soon as the old save loads.
+    expect(isWorldUnlocked(save, 'letter-sounds')).toBe(true);
+    expect(isWorldUnlocked(save, 'rhyme-time')).toBe(false);
+    expect(isWorldUnlocked(save, 'garden')).toBe(true);
+    for (const lesson of READING_LESSONS) {
+      expect(isLessonCompleted(save, lesson.id)).toBe(false);
+      expect(save.lessons[lesson.id]).toEqual({ completed: false, yummies: 0 });
+    }
+    // An even older save with only the five original Candy Cove lessons also opens Letter Sounds at once.
+    const older: Record<string, { completed: boolean; yummies: number }> = {};
+    for (const id of ['count-on', 'make-ten', 'add-within-20', 'count-back', 'mix']) older[id] = { completed: true, yummies: 6 };
+    const oldSave = loadSave(memoryStorage({ [SAVE_KEY]: JSON.stringify({ version: 1, name: 'Pip', lessons: older }) }));
+    expect(oldSave.legacyDone).toEqual(['candy']);
+    expect(isWorldUnlocked(oldSave, 'letter-sounds')).toBe(true);
+    expect(isWorldUnlocked(oldSave, 'rhyme-time')).toBe(false);
+  });
+
+  it('loads an old save with all math done with every star kept and Word Woods ready to start', () => {
     const old: Record<string, { completed: boolean; yummies: number }> = {};
     for (const world of MATH_WORLDS) {
       for (const lesson of world.lessons) old[lesson.id] = { completed: true, yummies: 6 };
     }
-    const raw = JSON.stringify({ version: 1, name: 'Pip', muted: false, createdAt: 7, lessons: old });
+    const raw = JSON.stringify({ version: 1, name: 'Pip', muted: false, createdAt: 7, lessons: old, readingSealed: true });
     const save = loadSave(memoryStorage({ [SAVE_KEY]: raw }));
     // Every old star stays and every reading lesson exists as fresh progress.
     expect(completedCount(save)).toBe(160);
@@ -241,21 +293,14 @@ describe('Reading Trail saves', () => {
       expect(save.lessons[lesson.id]).toEqual({ completed: false, yummies: 0 });
     }
     expect(save.lessons['count-on']).toEqual({ completed: true, yummies: 6 });
-    // Word Woods is sealed on the old save even though the math journey is done.
-    expect(save.readingSealed).toBe(true);
-    expect(isWorldUnlocked(save, 'letter-sounds')).toBe(false);
-    // Finishing (or replaying) one math lesson opens Word Woods, with stars intact.
-    const opened = completeLesson(save, 'count-on');
-    expect(opened.readingSealed).toBe(false);
-    expect(isWorldUnlocked(opened, 'letter-sounds')).toBe(true);
-    expect(completedCount(opened)).toBe(160);
-    expect(opened.lessons['count-on']).toEqual({ completed: true, yummies: 6 });
-    // A newer save that already has reading progress is not sealed again.
+    // The one-off sealed rule is gone: Letter Sounds is open immediately and the rest of Word Woods waits in order.
+    expect(isWorldUnlocked(save, 'letter-sounds')).toBe(true);
+    expect(isWorldUnlocked(save, 'rhyme-time')).toBe(false);
+    expect('readingSealed' in save).toBe(false);
     const withReading = complete(save, [getReadingWorld('letter-sounds')!.lessons[0].id]);
     const storage = memoryStorage();
     storage.setItem(SAVE_KEY, JSON.stringify(withReading));
     const reloaded = loadSave(storage);
-    expect(reloaded.readingSealed).toBe(false);
     expect(isLessonCompleted(reloaded, getReadingWorld('letter-sounds')!.lessons[0].id)).toBe(true);
   });
 
