@@ -199,14 +199,15 @@
   box-shadow: 0 3px 0 var(--wcd);
 }
 
-/* A locked stop keeps its real scene under a soft dark veil, so a kid can
-   still see what is coming next. The lock badge sits on top of the veil. */
+/* A locked stop keeps its real scene under a gentle warm dim (about 13%), so a
+   kid can still read the art, close to the open stops. The lock is small and
+   quiet: a little padlock badge at the top right of the stop. */
 .r4-stop--locked .r4-stop__diorama {
-  border-color: #fffaf0;
+  border-color: rgba(255, 250, 240, 0.96);
   background: #8a7668;
   box-shadow:
-    0 6px 0 rgba(74, 42, 34, 0.3),
-    0 10px 18px rgba(74, 42, 34, 0.2);
+    0 5px 0 rgba(74, 42, 34, 0.22),
+    0 9px 16px rgba(74, 42, 34, 0.16);
 }
 
 .r4-stop--locked .r4-stop__scene {
@@ -217,23 +218,30 @@
 .r4-stop__lock {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
-  background: rgba(40, 26, 22, 0.4);
+  background: rgba(70, 42, 30, 0.13);
 }
 
 .r4-stop__lockbadge {
-  width: 54px;
-  height: 54px;
+  position: absolute;
+  top: -8px;
+  right: calc(50% - 49px);
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
-  background: rgba(255, 253, 246, 0.97);
-  border: 2.5px solid #fff;
+  background: rgba(255, 253, 246, 0.96);
+  border: 2px solid #fff;
   display: grid;
   place-items: center;
   line-height: 0;
   box-shadow:
-    0 3px 0 rgba(40, 26, 22, 0.3),
-    0 5px 12px rgba(40, 26, 22, 0.28);
+    0 2px 0 rgba(74, 42, 34, 0.2),
+    0 3px 6px rgba(74, 42, 34, 0.18);
+  z-index: 2;
+}
+
+.r4-stop__lockbadge svg {
+  width: 15px;
+  height: 15px;
 }
 
 .r4-stop__num {
@@ -744,14 +752,16 @@
   }
 
   .r4-stop__lockbadge {
-    width: 38px;
-    height: 38px;
-    border-width: 2px;
+    width: 20px;
+    height: 20px;
+    top: -6px;
+    right: calc(50% - 34px);
+    border-width: 1.5px;
   }
 
   .r4-stop__lockbadge svg {
-    width: 21px;
-    height: 21px;
+    width: 12px;
+    height: 12px;
   }
 
   .r4-stop__label__lock svg {
