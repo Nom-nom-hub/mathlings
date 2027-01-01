@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useState } from 'react';
 import { MATH_WORLDS, WORLDS } from '../game/curriculum';
 import type { Profile } from '../game/profiles';
 import { activePetId, pendingEggs, petCountLabel } from '../game/pets';
@@ -7,6 +7,7 @@ import { allDone, completedWorlds, isWorldCompleted, type SaveState } from '../g
 import { feedScale, stageForWorlds, stageInfo, totalYummies } from '../game/growth';
 import { Mathling } from './Mathling';
 import { PetArt } from './PetArt';
+import { EggStrip } from './EggStrip';
 import { Egg } from './Egg';
 import { LettersScene } from './art/ReadingScenes';
 import { WorldScene } from './worldArt';
@@ -21,13 +22,13 @@ type Props = {
   onOpenSubject: (subject: SubjectId) => void;
   onQuickPlay: () => void;
   onOpenPetBook: () => void;
-  onTapEgg: (petId: PetId) => void;
+  onHatchEgg: (petId: PetId) => void;
   onToggleMute: () => void;
 };
 
 const READING_WORLDS = WORLDS.filter((w) => w.region === 'woods');
 
-export function HomeScreen({ save, profile, onOpenProfiles, onOpenSubject, onQuickPlay, onOpenPetBook, onTapEgg, onToggleMute }: Props) {
+export function HomeScreen({ save, profile, onOpenProfiles, onOpenSubject, onQuickPlay, onOpenPetBook, onHatchEgg, onToggleMute }: Props) {
   const eggs = pendingEggs(save);
   const buddy = activePetId(save);
   const worldsDone = completedWorlds(save);
@@ -119,34 +120,10 @@ export function HomeScreen({ save, profile, onOpenProfiles, onOpenSubject, onQui
             <div className={`r14-hello__art ${greet ? 'is-greet' : ''}`}>
               <Mathling stage={stage} pose={done ? 'happy' : 'idle'} feed={feed} title={`${info.title}, your Mathling`} />
             </div>
-            {eggs.length > 0 && (
-              <div className="r14-eggs" aria-label="Pet eggs to hatch">
-                {eggs.slice(0, 3).map((id, i) => {
-                  const pet = PET_BY_ID[id];
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      className="r3-egg"
-                      style={{ '--i': i } as CSSProperties}
-                      onClick={() => onTapEgg(id)}
-                      data-action="map-egg"
-                      data-pet={id}
-                      aria-label="A wobbling pet egg! Tap to hatch it."
-                    >
-                      <Egg pet={pet} crack={0} className="r3-egg__img" />
-                      <span className="r3-egg__spark" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" width="20" height="20">
-                          <path d="M12 2 l2.6 6.2 6.2 2.6 -6.2 2.6 -2.6 6.2 -2.6 -6.2 -6.2 -2.6 6.2 -2.6 Z" fill="#FFE066" stroke="#E0A800" strokeWidth="1.6" strokeLinejoin="round" />
-                        </svg>
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
           </div>
         </section>
+
+        <EggStrip eggs={eggs} onHatch={onHatchEgg} />
 
         <section className="r14-doors" aria-label="Choose a subject">
           <button

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
-import { sfx } from '../game/audio';
+import { sfx, speakText } from '../game/audio';
 import { mulberry32 } from '../game/problems';
 import {
   LESSON_SLOTS,
@@ -222,8 +222,17 @@ export function LessonScreen({
   useEffect(() => {
     if (step.name !== 'practice') return;
     if (session.awaiting === 'answer') sfx.pipTalk();
+    // Warm voice for praise and help lines. speakText cancels the old line first.
+    if (feedback?.correct) {
+      speakText(PRAISE[(praiseIndex - 1 + PRAISE.length) % PRAISE.length], { warm: true });
+    } else if (session.awaiting === 'help' && session.help) {
+      const line = helpStep === 0 ? `That's okay! Let's look together. ${session.help.sentence}` : session.help.steps[helpStep]?.text ?? '';
+      if (line) speakText(line, { warm: true });
+    } else if (session.onFollowUp && !feedback) {
+      speakText('Nice try! Here is an easier one.', { warm: true });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [talkKey, step.name]);
+  }, [talkKey, step.name, feedback, helpStep]);
 
   /* ---------------- the growth screen plays the lesson-end tune itself ---------------- */
 

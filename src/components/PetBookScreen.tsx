@@ -1,8 +1,8 @@
-import type { CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { PETS, type PetId } from '../game/pet-data';
 import { activePetId, ownedPets, petCountLabel } from '../game/pets';
 import type { SaveState } from '../game/storage';
-import { sfx } from '../game/audio';
+import { listVoiceChoices, previewVoice, sfx, subscribeVoices, type VoiceChoice } from '../game/audio';
 import { BackButton, MuteButton, StarIcon } from './Controls';
 import { PetArt } from './PetArt';
 
@@ -10,13 +10,17 @@ type Props = {
   save: SaveState;
   onBack: () => void;
   onChoose: (petId: PetId | null) => void;
+  onChooseVoice: (voice: string | null) => void;
   onToggleMute: () => void;
 };
 
 /** The Pet Book: every Mathling to collect, the ones she has and the silhouettes still to meet. */
-export function PetBookScreen({ save, onBack, onChoose, onToggleMute }: Props) {
+export function PetBookScreen({ save, onBack, onChoose, onChooseVoice, onToggleMute }: Props) {
   const owned = ownedPets(save);
   const active = activePetId(save);
+  const [voices, setVoices] = useState<VoiceChoice[]>(() => listVoiceChoices());
+
+  useEffect(() => subscribeVoices(setVoices), []);
 
   const pick = (id: PetId | null) => {
     if (id) sfx.petCall(id);
@@ -46,6 +50,47 @@ export function PetBookScreen({ save, onBack, onChoose, onToggleMute }: Props) {
             {petCountLabel(save)}
           </div>
         </div>
+
+        <section className="r16-voice" aria-label="Voice" data-panel="voice">
+          <div className="r16-voice__head">
+            <h2 className="r16-voice__title">Voice</h2>
+            <p className="r16-voice__note">Hear a voice, then pick it for Pip.</p>
+          </div>
+          {voices.length === 0 ? (
+            <p className="r16-voice__empty">No voices on this device yet.</p>
+          ) : (
+            <div className="r16-voice__list">
+              {voices.map((v, i) => {
+                const chosen = save.voice === v.key;
+                return (
+                  <div key={v.key} className={`r16-voice__row ${chosen ? 'is-on' : ''}`} data-voice-key={v.key}>
+                    <span className="r16-voice__num" aria-hidden="true">{i + 1}</span>
+                    <span className="r16-voice__name">{v.name}</span>
+                    <button
+                      type="button"
+                      className="r16-voice__play"
+                      onClick={() => previewVoice(v.key)}
+                      data-action="play-voice"
+                      aria-label={`Hear ${v.name}`}
+                    >
+                      Hear
+                    </button>
+                    <button
+                      type="button"
+                      className={`r16-voice__pick ${chosen ? 'is-on' : ''}`}
+                      onClick={() => onChooseVoice(v.key)}
+                      data-action="pick-voice"
+                      aria-pressed={chosen}
+                      aria-label={`Pick ${v.name} for Pip`}
+                    >
+                      {chosen ? 'Using' : 'Pick'}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
 
         {active && (
           <button type="button" className="r3-book__pipeline" onClick={() => pick(null)} data-action="walk-pip-only">
