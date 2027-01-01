@@ -1,6 +1,5 @@
 import { LESSONS, WORLDS } from './curriculum';
 import { PETS, isPetId, type PetId } from './pet-data';
-import { READING_LESSONS } from './reading-curriculum';
 import type { LessonId, WorldId } from './types';
 
 export const SAVE_KEY = 'mathlings.save.v1';
@@ -25,8 +24,6 @@ export type SaveState = {
    * finished, so old saves keep their map open. The new lessons still show as not done.
    */
   legacyDone?: WorldId[];
-  /** Old saves start with Word Woods locked until one math lesson is finished after the update. */
-  readingSealed?: boolean;
 };
 
 export type StorageLike = Pick<Storage, 'getItem' | 'setItem'>;
@@ -49,7 +46,6 @@ export function createDefaultSave(now: number = Date.now()): SaveState {
     pets: [],
     activePet: null,
     legacyDone: [],
-    readingSealed: false,
   };
 }
 
@@ -99,11 +95,6 @@ export function sanitizeSave(input: unknown, now: number = Date.now()): SaveStat
             return world ? world.lessons.slice(0, OLD_LESSON_COUNT).every((l) => savedLessons[l.id]?.completed === true) : false;
           });
     }
-    // Round 12: an old save with no reading progress starts with Word Woods locked.
-    const savedReading = READING_LESSONS.some((l) => savedLessons[l.id] && typeof savedLessons[l.id] === 'object');
-    const hasOldProgress = Object.keys(savedLessons).length > 0;
-    const savedSealed = (parsed as { readingSealed?: unknown }).readingSealed;
-    const readingSealed = typeof savedSealed === 'boolean' ? savedSealed : !savedReading && hasOldProgress;
     const pets = cleanPets((parsed as { pets?: unknown }).pets);
     const active = (parsed as { activePet?: unknown }).activePet;
     const activePet = isPetId(active) && pets.includes(active) ? active : null;
@@ -116,7 +107,6 @@ export function sanitizeSave(input: unknown, now: number = Date.now()): SaveStat
       pets,
       activePet,
       legacyDone,
-      readingSealed,
     };
   } catch {
     return null;
@@ -172,13 +162,9 @@ export function addYummies(state: SaveState, lessonId: LessonId, count: number):
 
 export function completeLesson(state: SaveState, lessonId: LessonId): SaveState {
   const prev = state.lessons[lessonId] ?? { completed: false, yummies: 0 };
-  // Finishing any math lesson on an old save opens Word Woods.
-  if (prev.completed) {
-    return state.readingSealed ? { ...state, readingSealed: false } : state;
-  }
+  if (prev.completed) return state;
   return {
     ...state,
-    readingSealed: false,
     lessons: {
       ...state.lessons,
       [lessonId]: { ...prev, completed: true },
@@ -209,14 +195,21 @@ export function completedWorlds(state: SaveState): number {
   return WORLDS.reduce((n, w) => n + (isWorldCompleted(state, w.id) ? 1 : 0), 0);
 }
 
-/** The first world is always open. Every later world opens when the world before it is finished. */
+/**
+ * The first world is always open. Every later world opens when the world before it is finished.
+ * The reading trail is a second trail: its first world opens when the first math world is finished,
+ * and the rest of the reading worlds then open in order.
+ */
 export function isWorldUnlocked(state: SaveState, worldId: WorldId): boolean {
   const index = WORLDS.findIndex((w) => w.id === worldId);
   if (index < 0) return false;
   if (index === 0) return true;
-  // Old saves start with Word Woods locked until they finish one math lesson.
-  if (WORLDS[index].region === 'woods' && state.readingSealed) return false;
-  return isWorldCompleted(state, WORLDS[index - 1].id);
+  const world = WORLDS[index];
+  const previous = WORLDS[index - 1];
+  if (world.region === 'woods' && previous.region !== 'woods') {
+    return isWorldCompleted(state, WORLDS[0].id);
+  }
+  return isWorldCompleted(state, previous.id);
 }
 
 /** A lesson is open when its world is open and the lesson before it in the same world is done. */
