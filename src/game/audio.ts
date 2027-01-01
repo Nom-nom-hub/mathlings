@@ -238,3 +238,44 @@ export function sayNumber(n: number): void {
     // Speech is a nice-to-have.
   }
 }
+
+/**
+ * Read a word, sentence or story aloud in a clear voice using the browser's own speech.
+ * Safe when speech is missing or muted. Returns true when speech was requested.
+ */
+export function speakText(text: string, opts: { rate?: number; pitch?: number } = {}): boolean {
+  const clean = String(text ?? '').replace(/\s+/g, ' ').trim();
+  if (!clean || muted) return false;
+  tone({ freq: 660, duration: 0.05, type: 'triangle', volume: 0.055 });
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return false;
+  try {
+    const synth = window.speechSynthesis;
+    const utter = new SpeechSynthesisUtterance(clean);
+    utter.lang = 'en-US';
+    utter.rate = opts.rate ?? 0.82;
+    utter.pitch = opts.pitch ?? 1.05;
+    utter.volume = 1;
+    const voices = typeof synth.getVoices === 'function' ? synth.getVoices() : [];
+    const english = voices.filter((v) => /^en([-_]|$)/i.test(v.lang));
+    const preferred =
+      english.find((v) => /samantha|zira|aria|jenny|female|natural|google us english/i.test(v.name)) ||
+      english.find((v) => /en[-_]us/i.test(v.lang)) ||
+      english[0];
+    if (preferred) utter.voice = preferred;
+    synth.cancel();
+    synth.speak(utter);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Stop any word that is being read aloud right now. */
+export function stopSpeech(): void {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+  } catch {
+    // Speech is a nice-to-have.
+  }
+}

@@ -12,11 +12,11 @@ import {
   mulberry32,
   type Rng,
 } from '../game/problems';
-import { LESSONS, WORLDS } from '../game/curriculum';
+import { LESSONS, MATH_WORLDS, WORLDS } from '../game/curriculum';
 import type { LessonId, Step } from '../game/types';
 
 const STEPS: Step[] = [1, 2, 3];
-const IDS: LessonId[] = WORLDS.flatMap((w) => w.lessons.map((l) => l.id));
+const IDS: LessonId[] = MATH_WORLDS.flatMap((w) => w.lessons.map((l) => l.id));
 const PLAN_LIMIT_100: LessonId[] = [
   ...WORLDS.filter((w) => ['candy', 'garden', 'orchard', 'picnic', 'bakery'].includes(w.id)).flatMap((w) => w.lessons.map((l) => l.id)),
   'add-100',
@@ -116,11 +116,12 @@ describe('checkAnswer', () => {
 });
 
 describe('worlds and curriculum', () => {
-  it('has 20 worlds: every world has 8 lessons, 160 lessons in total', () => {
-    expect(WORLDS).toHaveLength(20);
-    expect(LESSONS).toHaveLength(160);
+  it('has 26 worlds: every world has 8 lessons, 208 lessons in total', () => {
+    expect(WORLDS).toHaveLength(26);
+    expect(MATH_WORLDS).toHaveLength(20);
+    expect(LESSONS).toHaveLength(208);
     expect(IDS).toHaveLength(160);
-    expect(new Set(IDS).size).toBe(160);
+    expect(new Set(LESSONS.map((l) => l.id)).size).toBe(208);
     for (const world of WORLDS) {
       expect(world.lessons).toHaveLength(8);
       world.lessons.forEach((lesson, i) => {
@@ -149,6 +150,12 @@ describe('worlds and curriculum', () => {
       'lagoon',
       'riddle',
       'charts',
+      'letter-sounds',
+      'rhyme-time',
+      'sight-words',
+      'build-a-word',
+      'word-meanings',
+      'story-time',
     ]);
   });
 
@@ -163,7 +170,7 @@ describe('worlds and curriculum', () => {
   });
 
   it('every lesson has three teach slides that use real problems', () => {
-    for (const lesson of LESSONS) {
+    for (const lesson of MATH_WORLDS.flatMap((w) => w.lessons)) {
       expect(lesson.teach).toHaveLength(3);
       for (const slide of lesson.teach) {
         expect(slide.problem.lessonId).toBe(lesson.id);

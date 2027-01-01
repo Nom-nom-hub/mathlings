@@ -57,11 +57,11 @@ const RAISED: Partial<Record<WorldId, LessonId[]>> = {
 };
 
 describe('round 7 worlds', () => {
-  it('has 20 worlds, 160 lessons, 24 pets and 4 regions', () => {
-    expect(WORLDS).toHaveLength(20);
-    expect(LESSONS).toHaveLength(160);
-    expect(PETS).toHaveLength(24);
-    expect(REGIONS.map((r) => r.id)).toEqual(['candy', 'garden', 'mountain', 'shores']);
+  it('has 26 worlds, 208 lessons, 30 pets and 5 regions', () => {
+    expect(WORLDS).toHaveLength(26);
+    expect(LESSONS).toHaveLength(208);
+    expect(PETS).toHaveLength(30);
+    expect(REGIONS.map((r) => r.id)).toEqual(['candy', 'garden', 'mountain', 'shores', 'woods']);
     for (const w of WORLDS) {
       expect(w.lessons, w.id).toHaveLength(8);
       w.lessons.forEach((l, i) => {
@@ -70,7 +70,7 @@ describe('round 7 worlds', () => {
       });
     }
     const ids = LESSONS.map((l) => l.id);
-    expect(new Set(ids).size).toBe(160);
+    expect(new Set(ids).size).toBe(208);
   });
 
   it('adds Lucky Lagoon, Riddle Ruins and Chart Cliffs in Puzzle Shores', () => {
@@ -202,14 +202,14 @@ describe('round 7 saves', () => {
     expect(isLessonCompleted(save, 'candy-doubles')).toBe(true);
   });
 
-  it('unlocks the new worlds in order and hands out all 24 pets by the end', () => {
+  it('unlocks the new worlds in order and hands out all 30 pets by the end', () => {
     const fresh = createDefaultSave();
     expect(isWorldUnlocked(fresh, 'lagoon')).toBe(false);
     let save = fresh;
     for (const lesson of LESSONS) save = complete(save, [lesson.id]);
     expect(isWorldUnlocked(save, 'lagoon')).toBe(true);
     expect(isWorldUnlocked(save, 'charts')).toBe(true);
-    expect(pendingEggs(save)).toHaveLength(24);
+    expect(pendingEggs(save)).toHaveLength(30);
     for (const id of PET_IDS) expect(eggEarned(save, id), id).toBe(true);
     expect(idsOf('lagoon').length + idsOf('riddle').length + idsOf('charts').length).toBe(24);
   });

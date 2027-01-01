@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LESSONS, REGIONS, WORLDS, getLesson } from '../game/curriculum';
+import { LESSONS, MATH_WORLDS, REGIONS, WORLDS, getLesson } from '../game/curriculum';
 import { PETS, PET_IDS } from '../game/pet-data';
 import { eggEarned, eggsEarned, milestoneMet, pendingEggs } from '../game/pets';
 import {
@@ -31,10 +31,11 @@ function complete(save: SaveState, ids: LessonId[]): SaveState {
 }
 
 describe('round 4 worlds', () => {
-  it('has 20 worlds on one journey, in four regions', () => {
-    expect(WORLDS).toHaveLength(20);
-    expect(WORLDS.map((w) => w.id)).toEqual([...OLD_WORLDS.slice(0, 5), ...NEW_WORLDS, 'mountain', 'powers', 'missing', 'grid', 'lagoon', 'riddle', 'charts']);
-    expect(REGIONS.map((r) => r.id)).toEqual(['candy', 'garden', 'mountain', 'shores']);
+  it('has 20 math worlds on one journey and a reading region after them, in five regions', () => {
+    expect(MATH_WORLDS).toHaveLength(20);
+    expect(WORLDS).toHaveLength(26);
+    expect(WORLDS.map((w) => w.id)).toEqual([...OLD_WORLDS.slice(0, 5), ...NEW_WORLDS, 'mountain', 'powers', 'missing', 'grid', 'lagoon', 'riddle', 'charts', 'letter-sounds', 'rhyme-time', 'sight-words', 'build-a-word', 'word-meanings', 'story-time']);
+    expect(REGIONS.map((r) => r.id)).toEqual(['candy', 'garden', 'mountain', 'shores', 'woods']);
     expect(WORLDS.filter((w) => w.region === 'candy').map((w) => w.id)).toEqual([
       'candy',
       'garden',
@@ -86,7 +87,7 @@ describe('round 4 worlds', () => {
   });
 
   it('every problem in every world has a correct answer the app computes and checks itself', () => {
-    for (const w of WORLDS) {
+    for (const w of MATH_WORLDS) {
       for (const lesson of w.lessons) {
         for (const step of [1, 2, 3] as const) {
           for (let seed = 1; seed <= 12; seed++) {
@@ -234,11 +235,11 @@ describe('round 4 worlds', () => {
 });
 
 describe('round 4 pets', () => {
-  it('has 24 pets, 6 of them new in round 4, all unique', () => {
-    expect(PETS).toHaveLength(24);
-    expect(PET_IDS).toHaveLength(24);
-    expect(new Set(PETS.map((p) => p.name)).size).toBe(24);
-    expect(new Set(PETS.map((p) => p.talk.join(','))).size).toBe(24);
+  it('has 30 pets, 6 of them new in round 4, all unique', () => {
+    expect(PETS).toHaveLength(30);
+    expect(PET_IDS).toHaveLength(30);
+    expect(new Set(PETS.map((p) => p.name)).size).toBe(30);
+    expect(new Set(PETS.map((p) => p.talk.join(','))).size).toBe(30);
     // The six round 4 pets live across the new worlds.
     const newPets = PETS.slice(12, 18);
     expect(newPets).toHaveLength(6);
@@ -271,7 +272,7 @@ describe('round 4 pets', () => {
     }
   });
 
-  it('finishing the whole journey earns all 24 eggs, one at a time, with a new egg regularly', () => {
+  it('finishing the whole journey earns all 30 eggs, one at a time, with a new egg regularly', () => {
     let save = createDefaultSave();
     const seen: string[] = [];
     const seenAt: number[] = [];
@@ -286,13 +287,13 @@ describe('round 4 pets', () => {
         }
       }
     }
-    expect(seen).toHaveLength(24);
+    expect(seen).toHaveLength(30);
     expect(new Set(seen)).toEqual(new Set(PET_IDS));
-    expect(pendingEggs(save)).toHaveLength(24);
+    expect(pendingEggs(save)).toHaveLength(30);
     // Every 5 lessons in the old part still gives an egg, and eggs keep coming in the new worlds.
     expect(seenAt.slice(0, 3)).toEqual([5, 8, 10]);
     const after30 = seenAt.slice(17);
-    expect(after30).toEqual([96, 110, 112, 124, 140, 144, 152]);
+    expect(after30).toEqual([96, 110, 112, 124, 140, 144, 152, 168, 176, 184, 192, 200, 208]);
     expect(after30.every((n) => n >= 96)).toBe(true);
     let prev = 83;
     for (const n of after30) {
