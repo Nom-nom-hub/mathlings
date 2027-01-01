@@ -27,6 +27,7 @@ import {
   PICNIC_EXTRA,
 } from './curriculum-lessons-f';
 import { READING_WORLDS } from './reading-curriculum';
+import { SCIENCE_WORLDS } from './science-curriculum';
 import type { Lesson, LessonIcon, LessonId, RegionId, World, WorldId, WorldIcon } from './types';
 
 /* ------------------------------------------------------------------ */
@@ -322,10 +323,38 @@ export const WORLDS: World[] = [
       challengeCount: 2,
     })),
   })),
+  // Round 17: the Science Trail, after the Reading Trail.
+  ...SCIENCE_WORLDS.map((sw, si): World => ({
+    id: sw.id,
+    index: 26 + si,
+    name: sw.name,
+    subtitle: sw.subtitle,
+    blurb: sw.blurb,
+    color: sw.color,
+    colorDark: sw.colorDark,
+    accent: sw.accent,
+    icon: sw.icon,
+    region: 'science',
+    subject: 'science',
+    lessons: sw.lessons.map((sl, li): Lesson => ({
+      id: sl.id,
+      worldId: sw.id,
+      index: li,
+      title: sl.title,
+      short: sl.short,
+      blurb: sl.blurb,
+      icon: sl.icon,
+      color: sl.color,
+      colorDark: sl.colorDark,
+      teach: [],
+      guidedCount: 4,
+      challengeCount: 2,
+    })),
+  })),
 ];
 
 /* ------------------------------------------------------------------ */
-/* Regions: Candy Trail, Garden, Mountain and Puzzle Shores            */
+/* Regions: Candy Trail, Garden, Mountain, Puzzle Shores, Woods and Science */
 /* ------------------------------------------------------------------ */
 
 export type Region = {
@@ -378,6 +407,14 @@ export const REGIONS: Region[] = [
     colorDark: '#1B6B43',
     soft: '#E7F6E8',
   },
+  {
+    id: 'science',
+    name: 'Science Trail',
+    tagline: 'Science: weather, plants, body, light, materials and space',
+    color: '#7A5CD6',
+    colorDark: '#4830A0',
+    soft: '#F0EAFF',
+  },
 ];
 
 export const REGION_BY_ID: Record<RegionId, Region> = REGIONS.reduce(
@@ -404,8 +441,9 @@ export const WORLD_BY_ID: Record<WorldId, World> = WORLDS.reduce(
 );
 
 /** Math worlds only: Quick Play and math problem tests ignore the reading worlds. */
-export const MATH_WORLDS: World[] = WORLDS.filter((w) => w.region !== 'woods');
+export const MATH_WORLDS: World[] = WORLDS.filter((w) => w.region !== 'woods' && w.region !== 'science');
 export const READING_WORLD_IDS = READING_WORLDS.map((w) => w.id);
+export const SCIENCE_WORLD_IDS = SCIENCE_WORLDS.map((w) => w.id);
 
 /** Round 1 compatibility alias. */
 export const WORLD = {

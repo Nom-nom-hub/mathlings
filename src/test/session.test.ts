@@ -15,9 +15,9 @@ import { MATH_WORLDS, WORLDS } from '../game/curriculum';
 
 const IDS: LessonId[] = MATH_WORLDS.flatMap((w) => w.lessons.map((l) => l.id));
 
-it('covers all 160 math lessons (and the 48 reading lessons sit beside them)', () => {
+it('covers all 160 math lessons (and the 48 reading and 48 science lessons sit beside them)', () => {
   expect(IDS).toHaveLength(160);
-  expect(WORLDS.flatMap((w) => w.lessons)).toHaveLength(208);
+  expect(WORLDS.flatMap((w) => w.lessons)).toHaveLength(256);
 });
 
 function answerRight(session: LessonSession, seed: number) {

@@ -1,0 +1,447 @@
+/* ------------------------------------------------------------------ */
+/* Round 17: Science Trail door, grid, lessons and hands-on widgets    */
+/* ------------------------------------------------------------------ */
+
+/* Home: three subject doors side by side. */
+.r14-doors {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.r14-door--science .r14-door__name {
+  color: #4830a0;
+}
+
+.r14-subject--science {
+  background: linear-gradient(180deg, #e7e0ff, #ffe9b0);
+}
+
+/* Science lesson screen */
+.r17-lesson {
+  --r17-soft: #f4f0ff;
+  --r17-line: #d9cff2;
+}
+
+.r17-pic {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.r17-pic svg {
+  display: block;
+  border-radius: 18px;
+  box-shadow: 0 4px 0 rgba(74, 42, 34, 0.12);
+  background: #fffdf6;
+}
+
+.r17-pic--teach {
+  margin: 4px auto 8px;
+}
+
+.r17-pic--question {
+  margin: 2px auto 4px;
+}
+
+.r17-pic--small {
+  margin: 2px auto 4px;
+}
+
+.r17-teach-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.r17-sayline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.r17-sayline p {
+  flex: 1 1 auto;
+  margin: 0;
+}
+
+.r17-sayline .r12-speak {
+  flex: 0 0 auto;
+}
+
+.r17-hint {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.r17-options--pics .r17-option-pic {
+  display: block;
+  line-height: 0;
+}
+
+.r17-option-pic svg {
+  border-radius: 12px;
+  box-shadow: none;
+  background: transparent;
+}
+
+/* Sort: tap a thing, then tap its group. */
+.r17-sort,
+.r17-order,
+.r17-label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.r17-sort__bank,
+.r17-order__bank,
+.r17-label__bank {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.r17-sort__item,
+.r17-order__step,
+.r17-label__tile {
+  min-height: 46px;
+  max-width: 100%;
+  padding: 8px 14px;
+  border-radius: 16px;
+  border: 3px solid #ead2ae;
+  background: #fff7e6;
+  box-shadow: 0 4px 0 #ead2ae;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 18px;
+  line-height: 1.15;
+  color: var(--ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.r17-sort__item:hover,
+.r17-order__step:hover,
+.r17-label__tile:hover {
+  border-color: var(--lesson-color, #7a5cd6);
+}
+
+.r17-sort__item:active,
+.r17-order__step:active,
+.r17-label__tile:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #ead2ae;
+}
+
+.r17-sort__item.is-selected {
+  background: #fff1b8;
+  border-color: #f0b429;
+  box-shadow: 0 4px 0 #c98a00;
+  transform: translateY(-2px);
+}
+
+.r17-sort__item:disabled,
+.r17-order__step:disabled,
+.r17-label__tile:disabled {
+  cursor: default;
+}
+
+.r17-sort__groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.r17-sort__bin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 94px;
+  padding: 8px;
+  border-radius: 20px;
+  border: 3px dashed #d9c09a;
+  background: #fffdf6;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.r17-sort__bin.is-ready {
+  border-color: var(--lesson-color, #7a5cd6);
+  background: #f6f2ff;
+}
+
+.r17-sort__bin:disabled {
+  cursor: default;
+  opacity: 0.94;
+}
+
+.r17-sort__bin-name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 17px;
+  line-height: 1.1;
+  color: #4a2a22;
+  text-align: center;
+}
+
+.r17-sort__placed {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  min-height: 28px;
+}
+
+.r17-chip.is-placed {
+  padding: 3px 8px;
+  border-radius: 12px;
+  border: 2px solid #1fb5a0;
+  background: #e1fbf1;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 1.15;
+  color: #0e6b5c;
+}
+
+.r17-sort__empty {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 12px;
+  color: #b09a80;
+}
+
+/* Order: tap the steps in the right order. */
+.r17-order__slots {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.r17-order__slot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 4px 10px;
+  border-radius: 14px;
+  border: 3px solid #ead2ae;
+  background: #fff7e6;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--ink-soft);
+}
+
+.r17-order__slot.is-full {
+  border-color: #1fb5a0;
+  background: #e1fbf1;
+  color: var(--ink);
+}
+
+.r17-order__num {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: #ffd447;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  color: #5a3a00;
+}
+
+.r17-order__label {
+  min-width: 0;
+}
+
+.r17-order__step.is-used,
+.r17-label__tile.is-used,
+.r17-label__tile.is-dragging {
+  opacity: 0.35;
+  box-shadow: none;
+}
+
+/* Drag-a-label sentence. */
+.r17-label__sentence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  border: 3px solid #ead2ae;
+  background: #fff7e6;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 1.25;
+  color: var(--ink);
+  text-align: center;
+}
+
+.r17-label__blank {
+  min-width: 92px;
+  min-height: 42px;
+  padding: 4px 12px;
+  border-radius: 12px;
+  border: 3px dashed #d9a94a;
+  background: #fffdf6;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 20px;
+  color: #4830a0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.r17-label__blank.is-full {
+  border-style: solid;
+  border-color: #1fb5a0;
+  background: #e1fbf1;
+  color: #0e6b5c;
+}
+
+.r17-label__blank:disabled {
+  cursor: default;
+}
+
+.r17-dragghost {
+  position: fixed;
+  z-index: 80;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  padding: 8px 16px;
+  border-radius: 14px;
+  border: 3px solid var(--lesson-color, #7a5cd6);
+  background: #fffdf6;
+  box-shadow: 0 6px 0 rgba(74, 42, 34, 0.18);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--ink);
+}
+
+/* Phones: three compact doors fit in one row, and science widgets stay easy to tap. */
+@media (max-width: 700px) {
+  .r14-doors {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .r14-door {
+    border-width: 3px;
+    border-radius: 18px;
+    box-shadow: 0 5px 0 rgba(74, 42, 34, 0.16), 0 8px 14px rgba(74, 42, 34, 0.14);
+  }
+
+  .r14-door__art {
+    aspect-ratio: 16 / 9;
+  }
+
+  .r14-door__badge {
+    left: 5px;
+    bottom: 5px;
+    width: 26px;
+    height: 26px;
+    border-radius: 9px;
+    border-width: 2px;
+    box-shadow: 0 2px 0 rgba(74, 42, 34, 0.18);
+  }
+
+  .r14-door__badge svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .r14-door__body {
+    padding: 5px 5px 7px;
+    gap: 0;
+    align-items: center;
+    text-align: center;
+  }
+
+  .r14-door__name {
+    font-size: 19px;
+    line-height: 1.1;
+  }
+
+  .r14-door__sub {
+    display: none;
+  }
+
+  .r14-door__progress {
+    margin-top: 1px;
+    font-size: 10.5px;
+    line-height: 1.15;
+    white-space: normal;
+  }
+
+  .r17-pic--teach svg {
+    width: 160px !important;
+    height: 128px !important;
+  }
+
+  .r17-pic--question svg {
+    width: 112px !important;
+    height: 90px !important;
+  }
+
+  .r17-pic--small svg {
+    width: 90px !important;
+    height: 72px !important;
+  }
+
+  .r17-sort__item,
+  .r17-order__step,
+  .r17-label__tile {
+    min-height: 44px;
+    padding: 7px 11px;
+    font-size: 16px;
+  }
+
+  .r17-sort__bin {
+    min-height: 86px;
+    padding: 6px;
+    border-radius: 16px;
+  }
+
+  .r17-sort__bin-name {
+    font-size: 15px;
+  }
+
+  .r17-label__sentence {
+    padding: 8px 9px;
+    gap: 4px;
+    font-size: 17px;
+  }
+
+  .r17-label__blank {
+    min-width: 76px;
+    min-height: 38px;
+    font-size: 17px;
+  }
+
+  .r17-order__slot {
+    min-height: 36px;
+    font-size: 14px;
+  }
+}
+
+/* Tablets: keep the six Science worlds in a 3 x 2 grid so all tiles fit on screen. */
+@media (min-width: 701px) and (max-width: 899px) {
+  .r14-subject--science .r14-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

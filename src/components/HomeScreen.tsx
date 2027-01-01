@@ -10,10 +10,11 @@ import { PetArt } from './PetArt';
 import { EggStrip } from './EggStrip';
 import { Egg } from './Egg';
 import { LettersScene } from './art/ReadingScenes';
+import { ScienceDoorScene } from './art/ScienceScenes';
 import { WorldScene } from './worldArt';
 import { BerryIcon, BoltIcon, MuteButton, StarIcon } from './Controls';
 
-export type SubjectId = 'math' | 'reading';
+export type SubjectId = 'math' | 'reading' | 'science';
 
 type Props = {
   save: SaveState;
@@ -27,6 +28,7 @@ type Props = {
 };
 
 const READING_WORLDS = WORLDS.filter((w) => w.region === 'woods');
+const SCIENCE_WORLDS = WORLDS.filter((w) => w.region === 'science');
 
 export function HomeScreen({ save, profile, onOpenProfiles, onOpenSubject, onQuickPlay, onOpenPetBook, onHatchEgg, onToggleMute }: Props) {
   const eggs = pendingEggs(save);
@@ -39,6 +41,7 @@ export function HomeScreen({ save, profile, onOpenProfiles, onOpenSubject, onQui
   const done = allDone(save);
   const mathDone = MATH_WORLDS.filter((w) => isWorldCompleted(save, w.id)).length;
   const readingDone = READING_WORLDS.filter((w) => isWorldCompleted(save, w.id)).length;
+  const scienceDone = SCIENCE_WORLDS.filter((w) => isWorldCompleted(save, w.id)).length;
   const [greet, setGreet] = useState(true);
 
   useEffect(() => {
@@ -169,6 +172,31 @@ export function HomeScreen({ save, profile, onOpenProfiles, onOpenSubject, onQui
               <span className="r14-door__name">Reading</span>
               <span className="r14-door__sub">Word Woods</span>
               <span className="r14-door__progress" data-progress="reading">{readingDone} of {READING_WORLDS.length} worlds done</span>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className="r14-door r14-door--science"
+            onClick={() => onOpenSubject('science')}
+            data-subject="science"
+            aria-label={`Science. ${scienceDone} of ${SCIENCE_WORLDS.length} worlds done. Open Science.`}
+          >
+            <span className="r14-door__art" aria-hidden="true">
+              <ScienceDoorScene className="r14-door__scene" />
+              <span className="r14-door__badge">
+                <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">
+                  <path d="M13 5 H19 M14 5 V12 L7 24 A3 3 0 0 0 9.6 28 H22.4 A3 3 0 0 0 25 24 L18 12 V5" fill="#FFFDF6" stroke="#4830A0" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M10.6 20 H21.4" stroke="#7A5CD6" strokeWidth="2.4" strokeLinecap="round" />
+                  <circle cx="13.5" cy="23.5" r="1.6" fill="#7A5CD6" />
+                  <circle cx="18" cy="22.5" r="1.3" fill="#18A8A0" />
+                </svg>
+              </span>
+            </span>
+            <span className="r14-door__body">
+              <span className="r14-door__name">Science</span>
+              <span className="r14-door__sub">Science Trail</span>
+              <span className="r14-door__progress" data-progress="science">{scienceDone} of {SCIENCE_WORLDS.length} worlds done</span>
             </span>
           </button>
         </section>
