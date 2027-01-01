@@ -3,6 +3,7 @@ import { MINUS } from '../game/problems';
 import { AddSub100Visual } from './visuals/BigVisual';
 import { FracCompareVisual, FracVisual } from './visuals/FractionsVisual';
 import { DivGroupVisual, DivVisual, MulMissingVisual, MulVisual } from './visuals/MulDivVisual';
+import { Round4Visual } from './visuals/Round4Visual';
 import {
   CompareVisual,
   HundredsVisual,
@@ -464,6 +465,18 @@ export function ProblemVisual({ problem, reveal, className = '' }: VisualProps &
       break;
     case 'hundreds':
       inner = <HundredsVisual problem={problem} reveal={reveal} />;
+      break;
+    case 'money':
+    case 'clock':
+    case 'shape':
+    case 'pattern':
+    case 'symmetry':
+    case 'measure':
+    case 'story':
+    case 'decimal':
+    case 'negative':
+    case 'ratio':
+      inner = <Round4Visual problem={problem} reveal={reveal} />;
       break;
   }
   return <div className={`visual ${className}`}>{inner}</div>;

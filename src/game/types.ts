@@ -1,6 +1,37 @@
-export type WorldId = 'candy' | 'garden' | 'orchard' | 'picnic' | 'bakery' | 'mountain';
+export type WorldId =
+  | 'candy'
+  | 'garden'
+  | 'orchard'
+  | 'picnic'
+  | 'bakery'
+  | 'money'
+  | 'time'
+  | 'shapes'
+  | 'measure'
+  | 'story'
+  | 'decimal'
+  | 'negative'
+  | 'ratio'
+  | 'mountain';
 
-export type WorldIcon = 'candy' | 'garden' | 'orchard' | 'picnic' | 'bakery' | 'mountain';
+export type WorldIcon =
+  | 'candy'
+  | 'garden'
+  | 'orchard'
+  | 'picnic'
+  | 'bakery'
+  | 'money'
+  | 'time'
+  | 'shapes'
+  | 'measure'
+  | 'story'
+  | 'decimal'
+  | 'negative'
+  | 'ratio'
+  | 'mountain';
+
+/** The three regions of the long journey map. */
+export type RegionId = 'candy' | 'garden' | 'mountain';
 
 /** 30 lesson ids. World 1 keeps the round 1 ids. */
 export type LessonId = string;
@@ -29,7 +60,18 @@ export type ProblemKind =
   // world 6: big numbers
   | 'add100'
   | 'sub100'
-  | 'hundreds';
+  | 'hundreds'
+  // round 4 worlds
+  | 'money'
+  | 'clock'
+  | 'shape'
+  | 'pattern'
+  | 'symmetry'
+  | 'measure'
+  | 'story'
+  | 'decimal'
+  | 'negative'
+  | 'ratio';
 
 export type Problem = {
   id: string;
@@ -88,7 +130,15 @@ export type LessonIcon =
   | 'groups-of'
   | 'frac'
   | 'hundreds'
-  | 'plus100';
+  | 'plus100'
+  | 'coin'
+  | 'clock'
+  | 'shape'
+  | 'ruler'
+  | 'story'
+  | 'percent'
+  | 'below'
+  | 'ratio';
 
 export type Lesson = {
   id: LessonId;
@@ -115,5 +165,7 @@ export type World = {
   colorDark: string;
   accent: string;
   icon: WorldIcon;
+  /** Which part of the long journey map this world sits in. */
+  region: RegionId;
   lessons: Lesson[];
 };

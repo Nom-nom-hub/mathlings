@@ -1,4 +1,5 @@
 import type { LessonId, Problem, ProblemKind, Step } from './types';
+import { calcRound4, promptRound4 } from './round4-math';
 
 /**
  * Mathlings problem builder: shared helpers and the single source of math.
@@ -152,6 +153,8 @@ export function calcAnswer(kind: ProblemKind, a: number, b: number, c = 0, varia
         default:
           return 100 * a + 10 * b + c;
       }
+    default:
+      return calcRound4(kind, a, b, c, variant) ?? 0;
   }
 }
 
@@ -208,6 +211,8 @@ export function formatPrompt(kind: ProblemKind, a: number, b: number, c = 0, var
         default:
           return `${a} hundreds, ${b} tens, ${c} ones = ?`;
       }
+    default:
+      return promptRound4(kind, a, b, c, variant) ?? '';
   }
 }
 

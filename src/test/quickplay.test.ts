@@ -50,22 +50,42 @@ describe('Quick Play', () => {
       state = quickSubmit(state, state.current.answer, rng).next;
     }
 
-    // Four worlds done: world 5 (bakery) opens, world 6 (mountain) is still locked.
+    // Four worlds done: world 5 (bakery) opens, world 6 (money) is still locked.
     const almostAll = createQuickPlay(saveWithCompleted(doneWorlds(4)), 3);
     expect(almostAll.poolWorlds).toEqual(['candy', 'garden', 'orchard', 'picnic', 'bakery']);
     state = almostAll;
     for (let i = 0; i < 300; i++) {
-      expect(state.poolWorlds).not.toContain('mountain');
-      expect(WORLD_OF_LESSON[state.current.lessonId]).not.toBe('mountain');
+      expect(state.poolWorlds).not.toContain('money');
+      expect(WORLD_OF_LESSON[state.current.lessonId]).not.toBe('money');
       state = quickSubmit(state, state.current.answer, rng).next;
     }
 
-    // Five worlds done: their next world, mountain, opens too.
+    // Five worlds done: their next world, money, opens too, but the new worlds after it stay locked.
     const afterWorld5 = createQuickPlay(saveWithCompleted(doneWorlds(5)), 5);
-    expect(afterWorld5.poolWorlds).toEqual(['candy', 'garden', 'orchard', 'picnic', 'bakery', 'mountain']);
+    expect(afterWorld5.poolWorlds).toEqual(['candy', 'garden', 'orchard', 'picnic', 'bakery', 'money']);
+    state = afterWorld5;
+    for (let i = 0; i < 300; i++) {
+      expect(['candy', 'garden', 'orchard', 'picnic', 'bakery', 'money']).toContain(WORLD_OF_LESSON[state.current.lessonId]);
+      expect(state.current.answer).toBeGreaterThanOrEqual(0);
+      state = quickSubmit(state, state.current.answer, rng).next;
+    }
 
-    const all = createQuickPlay(saveWithCompleted(doneWorlds(6)), 4);
-    expect(all.poolWorlds).toHaveLength(6);
+    // Twelve worlds done: ratio opens as the next world, mountain is still locked.
+    const beforeMountain = createQuickPlay(saveWithCompleted(doneWorlds(12)), 6);
+    expect(beforeMountain.poolWorlds).toContain('ratio');
+    expect(beforeMountain.poolWorlds).not.toContain('mountain');
+    state = beforeMountain;
+    let sawRatio = false;
+    for (let i = 0; i < 400; i++) {
+      const w = WORLD_OF_LESSON[state.current.lessonId];
+      expect(w).not.toBe('mountain');
+      if (w === 'ratio') sawRatio = true;
+      state = quickSubmit(state, state.current.answer, rng).next;
+    }
+    expect(sawRatio).toBe(true);
+
+    const all = createQuickPlay(saveWithCompleted(doneWorlds(14)), 4);
+    expect(all.poolWorlds).toHaveLength(14);
   });
 
   it('never asks the same problem twice in a row', () => {
@@ -172,7 +192,7 @@ describe('Quick Play', () => {
   });
 
   it('every problem in a long run is valid and has a real answer', () => {
-    let state = createQuickPlay(saveWithCompleted(doneWorlds(6)), 50);
+    let state = createQuickPlay(saveWithCompleted(doneWorlds(14)), 50);
     const rng = mulberry32(51);
     for (let i = 0; i < 300; i++) {
       const p = state.current;

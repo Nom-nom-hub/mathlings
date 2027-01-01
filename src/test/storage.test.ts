@@ -142,7 +142,7 @@ describe('save game', () => {
     expect(allDone(save)).toBe(true);
   });
 
-  it('unlocks all 30 lessons in order and knows when the game is done', () => {
+  it('unlocks all 94 lessons in order and knows when the game is done', () => {
     let save = createDefaultSave();
     let completed = 0;
     for (const lesson of LESSONS) {
@@ -154,11 +154,11 @@ describe('save game', () => {
       expect(completedCount(save)).toBe(completed);
     }
     expect(allDone(save)).toBe(true);
-    expect(completedCount(save)).toBe(30);
-    expect(completedWorlds(save)).toBe(6);
-    expect(totalYummies(save.lessons)).toBe(180);
+    expect(completedCount(save)).toBe(94);
+    expect(completedWorlds(save)).toBe(14);
+    expect(totalYummies(save.lessons)).toBe(564);
     expect(stageForCompleted(completedWorlds(save))).toBe(5);
-    expect(stageForWorlds(6)).toBe(5);
+    expect(stageForWorlds(14)).toBe(5);
     expect(nextLessonId(save)).toBe('count-on');
     expect(nextWorldId(save)).toBeNull();
   });

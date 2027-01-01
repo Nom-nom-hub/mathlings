@@ -165,6 +165,60 @@ export function LessonGlyph({ icon, size = 34 }: { icon: LessonIcon; size?: numb
           <path d="M18 10 V26 M10 18 H26" {...common} strokeWidth="4.4" />
         </g>
       )}
+      {icon === 'coin' && (
+        <g>
+          <circle cx="18" cy="18" r="13" {...common} />
+          <path d="M18 10 V26 M14 14 Q18 12 22 14 M14 22 Q18 24 22 22" {...common} strokeWidth="2.8" />
+        </g>
+      )}
+      {icon === 'clock' && (
+        <g>
+          <circle cx="18" cy="19" r="13" {...common} />
+          <path d="M18 19 V10 M18 19 L25 23" {...common} strokeWidth="3.2" />
+          <path d="M13 3 H23" {...common} strokeWidth="3" />
+        </g>
+      )}
+      {icon === 'shape' && (
+        <g>
+          <polygon points="18,5 31,14 26,30 10,30 5,14" {...common} />
+          <circle cx="18" cy="19" r="3.4" fill="currentColor" />
+        </g>
+      )}
+      {icon === 'ruler' && (
+        <g>
+          <rect x="4" y="12" width="28" height="12" rx="4" {...common} />
+          <path d="M11 12 V18 M18 12 V20 M25 12 V18" {...common} strokeWidth="2.8" />
+        </g>
+      )}
+      {icon === 'story' && (
+        <g>
+          <path d="M4 10 Q11 6 18 11 Q25 6 32 10 V28 Q25 24 18 29 Q11 24 4 28 Z" {...common} />
+          <path d="M18 11 V29" {...common} strokeWidth="2.6" />
+        </g>
+      )}
+      {icon === 'percent' && (
+        <g>
+          <circle cx="10" cy="10" r="4.4" {...common} />
+          <circle cx="26" cy="26" r="4.4" {...common} />
+          <path d="M28 8 L8 28" {...common} strokeWidth="3.6" />
+        </g>
+      )}
+      {icon === 'below' && (
+        <g>
+          <path d="M4 24 H32" {...common} strokeWidth="3.4" />
+          <path d="M18 24 V8 M12 14 L18 8 L24 14" {...common} strokeWidth="3.2" />
+          <path d="M8 31 l3 4 3 -4 M22 31 l3 4 3 -4" {...common} strokeWidth="2.4" />
+        </g>
+      )}
+      {icon === 'ratio' && (
+        <g>
+          <circle cx="9" cy="9" r="4" fill="currentColor" />
+          <circle cx="20" cy="9" r="4" fill="currentColor" />
+          <circle cx="9" cy="24" r="4" {...common} />
+          <circle cx="20" cy="24" r="4" {...common} />
+          <circle cx="30" cy="24" r="4" {...common} />
+        </g>
+      )}
     </svg>
   );
 }

@@ -199,7 +199,7 @@ export function WorldScreen({ worldId, save, onBack, onPlay, onQuickPlay, onTogg
               <span className="btn--play__text">
                 <span className="btn--play__label">{worldDone ? 'Play Again' : 'Play'}</span>
                 <span className="btn--play__sub">
-                  {worldDone ? 'Start from lesson 1' : `${nextLesson.index + 1} of 5: ${nextLesson.short}`}
+                  {worldDone ? 'Start from lesson 1' : `${nextLesson.index + 1} of ${world.lessons.length}: ${nextLesson.short}`}
                 </span>
               </span>
             </button>

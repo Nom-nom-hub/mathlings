@@ -18,7 +18,7 @@ import type { LessonId, Step } from '../game/types';
 const STEPS: Step[] = [1, 2, 3];
 const IDS: LessonId[] = WORLDS.flatMap((w) => w.lessons.map((l) => l.id));
 const PLAN_LIMIT_100: LessonId[] = [
-  ...WORLDS.filter((w) => w.id !== 'mountain').flatMap((w) => w.lessons.map((l) => l.id)),
+  ...WORLDS.filter((w) => ['candy', 'garden', 'orchard', 'picnic', 'bakery'].includes(w.id)).flatMap((w) => w.lessons.map((l) => l.id)),
   'add-100',
   'sub-100',
   'mixed-review',
@@ -116,19 +116,35 @@ describe('checkAnswer', () => {
 });
 
 describe('worlds and curriculum', () => {
-  it('has 6 worlds with 5 lessons each, 30 lessons in total', () => {
-    expect(WORLDS).toHaveLength(6);
-    expect(LESSONS).toHaveLength(30);
-    expect(IDS).toHaveLength(30);
-    expect(new Set(IDS).size).toBe(30);
+  it('has 14 worlds: the 5 old 5-lesson worlds, 8 new 8-lesson worlds and the mountain, 94 lessons in total', () => {
+    expect(WORLDS).toHaveLength(14);
+    expect(LESSONS).toHaveLength(94);
+    expect(IDS).toHaveLength(94);
+    expect(new Set(IDS).size).toBe(94);
+    const eightLesson = ['money', 'time', 'shapes', 'measure', 'story', 'decimal', 'negative', 'ratio'];
     for (const world of WORLDS) {
-      expect(world.lessons).toHaveLength(5);
+      expect(world.lessons).toHaveLength(eightLesson.includes(world.id) ? 8 : 5);
       world.lessons.forEach((lesson, i) => {
         expect(lesson.worldId).toBe(world.id);
         expect(lesson.index).toBe(i);
       });
     }
-    expect(WORLDS.map((w) => w.id)).toEqual(['candy', 'garden', 'orchard', 'picnic', 'bakery', 'mountain']);
+    expect(WORLDS.map((w) => w.id)).toEqual([
+      'candy',
+      'garden',
+      'orchard',
+      'picnic',
+      'bakery',
+      'money',
+      'time',
+      'shapes',
+      'measure',
+      'story',
+      'decimal',
+      'negative',
+      'ratio',
+      'mountain',
+    ]);
   });
 
   it('keeps the round 1 lessons in world 1', () => {
@@ -183,7 +199,7 @@ describe('generateProblem', () => {
         }
       }
     }
-    expect(count).toBe(30 * 3 * 30);
+    expect(count).toBe(94 * 3 * 30);
   });
 
   it('is deterministic for a given seed', () => {
@@ -301,7 +317,9 @@ describe('makeFollowUp', () => {
           const followUp = makeFollowUp(lessonId, current, rng);
           expect(followUp.lessonId).toBe(lessonId);
           expect(followUp.step).toBe(step - 1);
-          expect(followUp.prompt).not.toBe(current.prompt);
+          // Clock face, cube-count and cube-edge prompts stay the same words, but the problem itself changes.
+          if (!['clock-oclock', 'measure-cubes', 'shape-edges'].includes(lessonId)) expect(followUp.prompt).not.toBe(current.prompt);
+          expect(followUp.id).not.toBe(current.id);
           expect(isValidProblem(followUp)).toBe(true);
           expect(checkAnswer(followUp, followUp.answer)).toBe(true);
         }

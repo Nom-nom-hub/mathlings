@@ -1,8 +1,9 @@
 import type { LessonId, Problem, ProblemKind, Step } from './types';
 import { buildProblem, calcAnswer, formatPrompt, randInt, type Raw, type Rng } from './problems-core';
 import { generateProblem } from './problems-validate';
+import { rawForRound4 } from './problems-round4';
 
-type Candidate = Raw;
+type Candidate = Raw & { tiny?: boolean };
 
 function pickCandidate(candidates: Candidate[], current: Problem): Candidate | null {
   for (const cand of candidates) {
@@ -123,13 +124,20 @@ function tinyCandidates(lessonId: LessonId, rng: Rng): Candidate[] {
         { kind: 'add', a: 2, b: 1, c: 0 },
         { kind: 'add', a: 3, b: 3, c: 0 },
       ];
-    default:
-      return [{ kind: 'add', a: 1, b: 1, c: 0 }];
+    default: {
+      // Round 4 lessons: ask a step 1 problem of the same lesson, tiny and friendly.
+      const out: Candidate[] = [];
+      for (let i = 0; i < 8; i++) {
+        const raw = rawForRound4(lessonId, 1, rng);
+        if (raw) out.push({ ...raw, tiny: true });
+      }
+      return out.length > 0 ? out : [{ kind: 'add', a: 1, b: 1, c: 0 }];
+    }
   }
 }
 
 function tinyFollowUp(lessonId: LessonId, current: Problem, rng: Rng): Problem {
-  const cand = pickCandidate(tinyCandidates(lessonId, rng), current) ?? { kind: 'add' as ProblemKind, a: 1, b: 1, c: 0 };
+  const cand = pickCandidate(tinyCandidates(lessonId, rng), current) ?? { kind: 'add' as ProblemKind, a: 1, b: 0, c: 0 };
   const problem = buildProblem(lessonId, cand.kind, cand.a, cand.b, cand.c, 1, rng, cand.variant);
   return { ...problem, tiny: true };
 }

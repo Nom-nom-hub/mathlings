@@ -13,7 +13,13 @@ export type PetId =
   | 'crust'
   | 'cherry'
   | 'summit'
-  | 'nimbus';
+  | 'nimbus'
+  | 'biscuit'
+  | 'tock'
+  | 'thimble'
+  | 'bramble'
+  | 'frost'
+  | 'nova';
 
 export type PetMilestone =
   | { kind: 'world'; worldId: WorldId; hint: string }
@@ -186,6 +192,78 @@ export const PETS: Pet[] = [
     line: 'Roar! I can count to one thousand!',
     talk: [294, 392, 494, 659, 784],
     milestone: { kind: 'world', worldId: 'mountain', hint: 'Finish Big Number Mountain' },
+  },
+  {
+    id: 'biscuit',
+    name: 'Biscuit',
+    species: 'Coin Puppy',
+    color: '#D99A5B',
+    colorDark: '#9A5E22',
+    accent: '#FFE066',
+    personality: 'eager',
+    line: 'Woof! I found a shiny coin!',
+    talk: [392, 523, 659, 523],
+    milestone: { kind: 'lessons', count: 38, hint: 'Finish 38 lessons' },
+  },
+  {
+    id: 'tock',
+    name: 'Tock',
+    species: 'Clock Mouse',
+    color: '#7A8FA8',
+    colorDark: '#3E4E66',
+    accent: '#FFD447',
+    personality: 'punctual',
+    line: 'Tick tock! It is always a good time!',
+    talk: [880, 784, 880, 988],
+    milestone: { kind: 'lessons', count: 47, hint: 'Finish 47 lessons' },
+  },
+  {
+    id: 'thimble',
+    name: 'Thimble',
+    species: 'Measure Bee',
+    color: '#FFB000',
+    colorDark: '#A87400',
+    accent: '#4A2A22',
+    personality: 'busy',
+    line: 'Buzz! Let us measure it together!',
+    talk: [523, 587, 659, 784, 659],
+    milestone: { kind: 'lessons', count: 56, hint: 'Finish 56 lessons' },
+  },
+  {
+    id: 'bramble',
+    name: 'Bramble',
+    species: 'Story Frog',
+    color: '#4FB06A',
+    colorDark: '#1E7A3A',
+    accent: '#FFE066',
+    personality: 'dreamy',
+    line: 'Ribbit! Every story has a sum!',
+    talk: [330, 392, 440, 392, 440],
+    milestone: { kind: 'lessons', count: 65, hint: 'Finish 65 lessons' },
+  },
+  {
+    id: 'frost',
+    name: 'Frost',
+    species: 'Below-Zero Yeti',
+    color: '#B8DCF2',
+    colorDark: '#4A86B0',
+    accent: '#FFFFFF',
+    personality: 'bold',
+    line: 'Brrr! Below zero is cool!',
+    talk: [220, 196, 262, 196],
+    milestone: { kind: 'lessons', count: 74, hint: 'Finish 74 lessons' },
+  },
+  {
+    id: 'nova',
+    name: 'Nova',
+    species: 'Ratio Rocket',
+    color: '#FF5C7A',
+    colorDark: '#B02A48',
+    accent: '#FFE066',
+    personality: 'daring',
+    line: 'Zoom! Two for you and three for me!',
+    talk: [784, 880, 1047, 1175],
+    milestone: { kind: 'lessons', count: 83, hint: 'Finish 83 lessons' },
   },
 ];
 

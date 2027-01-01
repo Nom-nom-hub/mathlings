@@ -4,10 +4,20 @@ import {
 } from './curriculum-lessons-a';
 import { ORCHARD_LESSONS, PICNIC_LESSONS } from './curriculum-lessons-b';
 import { BAKERY_LESSONS, MOUNTAIN_LESSONS } from './curriculum-lessons-c';
-import type { Lesson, LessonIcon, LessonId, World, WorldId, WorldIcon } from './types';
+import {
+  DECIMAL_LESSONS,
+  MEASURE_LESSONS,
+  MONEY_LESSONS,
+  NEGATIVE_LESSONS,
+  RATIO_LESSONS,
+  SHAPES_LESSONS,
+  STORY_LESSONS,
+  TIME_LESSONS,
+} from './curriculum-lessons-d';
+import type { Lesson, LessonIcon, LessonId, RegionId, World, WorldId, WorldIcon } from './types';
 
 /* ------------------------------------------------------------------ */
-/* Worlds                                                              */
+/* Worlds: one long journey in three regions                           */
 /* ------------------------------------------------------------------ */
 
 export const WORLDS: World[] = [
@@ -21,6 +31,7 @@ export const WORLDS: World[] = [
     colorDark: '#B83C20',
     accent: '#FFD447',
     icon: 'candy',
+    region: 'candy',
     lessons: CANDY_LESSONS,
   },
   {
@@ -33,6 +44,7 @@ export const WORLDS: World[] = [
     colorDark: '#0E6B52',
     accent: '#FFE066',
     icon: 'garden',
+    region: 'candy',
     lessons: GARDEN_LESSONS,
   },
   {
@@ -45,6 +57,7 @@ export const WORLDS: World[] = [
     colorDark: '#A82A1C',
     accent: '#FFD447',
     icon: 'orchard',
+    region: 'candy',
     lessons: ORCHARD_LESSONS,
   },
   {
@@ -57,6 +70,7 @@ export const WORLDS: World[] = [
     colorDark: '#1A66B5',
     accent: '#58C9A5',
     icon: 'picnic',
+    region: 'candy',
     lessons: PICNIC_LESSONS,
   },
   {
@@ -69,21 +83,180 @@ export const WORLDS: World[] = [
     colorDark: '#9C2A5E',
     accent: '#FFD447',
     icon: 'bakery',
+    region: 'candy',
     lessons: BAKERY_LESSONS,
   },
   {
-    id: 'mountain',
+    id: 'money',
     index: 5,
+    name: 'Money Market',
+    subtitle: 'Money: coins, notes and change',
+    blurb: 'Add coins and notes, pay for things and count change.',
+    color: '#D99A1F',
+    colorDark: '#8F5E00',
+    accent: '#FFE066',
+    icon: 'money',
+    region: 'garden',
+    lessons: MONEY_LESSONS,
+  },
+  {
+    id: 'time',
+    index: 6,
+    name: 'Clock Tower',
+    subtitle: 'Telling Time',
+    blurb: 'Read the clock face: o’clock, half past and minutes.',
+    color: '#3E9FE8',
+    colorDark: '#1A66B5',
+    accent: '#FFE066',
+    icon: 'time',
+    region: 'garden',
+    lessons: TIME_LESSONS,
+  },
+  {
+    id: 'shapes',
+    index: 7,
+    name: 'Shape Patch',
+    subtitle: 'Shapes and Patterns',
+    blurb: 'Count sides and corners, spot patterns and symmetry.',
+    color: '#E0558F',
+    colorDark: '#9C2A5E',
+    accent: '#FFE066',
+    icon: 'shapes',
+    region: 'garden',
+    lessons: SHAPES_LESSONS,
+  },
+  {
+    id: 'measure',
+    index: 8,
+    name: 'Measure Meadow',
+    subtitle: 'Measurement',
+    blurb: 'Longer and shorter, heavier and lighter, cubes and units.',
+    color: '#22A778',
+    colorDark: '#0E6B52',
+    accent: '#FFD447',
+    icon: 'measure',
+    region: 'garden',
+    lessons: MEASURE_LESSONS,
+  },
+  {
+    id: 'story',
+    index: 9,
+    name: 'Story Grove',
+    subtitle: 'Story Problems',
+    blurb: 'Read the story, then solve it in one or two steps.',
+    color: '#7C8FF0',
+    colorDark: '#3A4BB5',
+    accent: '#FFE066',
+    icon: 'story',
+    region: 'garden',
+    lessons: STORY_LESSONS,
+  },
+  {
+    id: 'decimal',
+    index: 10,
+    name: 'Decimal Peak',
+    subtitle: 'Decimals and Percents',
+    blurb: 'Tenths, hundredths, money with a point and 50%, 25%, 10%.',
+    color: '#FF8A5C',
+    colorDark: '#B84A20',
+    accent: '#FFE066',
+    icon: 'decimal',
+    region: 'mountain',
+    lessons: DECIMAL_LESSONS,
+  },
+  {
+    id: 'negative',
+    index: 11,
+    name: 'Below-Zero Ridge',
+    subtitle: 'Negative Numbers',
+    blurb: 'Step below zero on the number line and read cold temperatures.',
+    color: '#5B9BE8',
+    colorDark: '#2358A8',
+    accent: '#FFFFFF',
+    icon: 'negative',
+    region: 'mountain',
+    lessons: NEGATIVE_LESSONS,
+  },
+  {
+    id: 'ratio',
+    index: 12,
+    name: 'Ratio Rapids',
+    subtitle: 'Ratios and Rates',
+    blurb: 'For every 2 there are 3: scale recipes, speed and price.',
+    color: '#E8405A',
+    colorDark: '#A01C34',
+    accent: '#FFE066',
+    icon: 'ratio',
+    region: 'mountain',
+    lessons: RATIO_LESSONS,
+  },
+  {
+    id: 'mountain',
+    index: 13,
     name: 'Big Number Mountain',
     subtitle: 'Big Numbers and Mixed Challenge',
-    blurb: 'Climb big numbers up to 1000.',
+    blurb: 'Climb big numbers up to 1000 and mix everything you know.',
     color: '#5B6FD6',
     colorDark: '#2E3F9E',
     accent: '#FFC83D',
     icon: 'mountain',
+    region: 'mountain',
     lessons: MOUNTAIN_LESSONS,
   },
 ];
+
+/* ------------------------------------------------------------------ */
+/* Regions: Candy Trail, Garden and Mountain                           */
+/* ------------------------------------------------------------------ */
+
+export type Region = {
+  id: RegionId;
+  name: string;
+  tagline: string;
+  color: string;
+  colorDark: string;
+  soft: string;
+};
+
+export const REGIONS: Region[] = [
+  {
+    id: 'candy',
+    name: 'Candy Trail',
+    tagline: 'Where the journey starts',
+    color: '#FFB627',
+    colorDark: '#B87800',
+    soft: '#FFF3D6',
+  },
+  {
+    id: 'garden',
+    name: 'Garden of Numbers',
+    tagline: 'Money, time, shapes, measuring and stories',
+    color: '#3DB58A',
+    colorDark: '#1A7A5C',
+    soft: '#E5F8F1',
+  },
+  {
+    id: 'mountain',
+    name: 'Mountain Peaks',
+    tagline: 'Decimals, below zero, ratios and big numbers',
+    color: '#6A82E8',
+    colorDark: '#3448B0',
+    soft: '#E9EDFF',
+  },
+];
+
+export const REGION_BY_ID: Record<RegionId, Region> = REGIONS.reduce(
+  (map, region) => {
+    map[region.id] = region;
+    return map;
+  },
+  {} as Record<RegionId, Region>,
+);
+
+/** Worlds in journey order for one region. */
+export function worldsInRegion(regionId: RegionId): World[] {
+  return WORLDS.filter((w) => w.region === regionId);
+}
 
 export const LESSONS: Lesson[] = WORLDS.reduce<Lesson[]>((all, world) => all.concat(world.lessons), []);
 

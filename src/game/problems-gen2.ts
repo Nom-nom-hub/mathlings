@@ -1,5 +1,6 @@
 import type { LessonId, Step } from './types';
 import { pick, randInt, twoDistinct, type Raw, type Rng } from './problems-core';
+import { rawForRound4 } from './problems-round4';
 
 /** World 4-6 raw numbers for a lesson and step (Sharing Picnic, Fraction Pie Bakery, Big Number Mountain). */
 export function rawForMore(lessonId: LessonId, step: Step, rng: Rng): Raw {
@@ -208,8 +209,11 @@ export function rawForMore(lessonId: LessonId, step: Step, rng: Rng): Raw {
         default:
           return { kind: 'place', a: randInt(rng, 1, 9), b: randInt(rng, 1, 9), c: 0, variant: 'rods' };
       }
-    default:
+    default: {
+      const round4 = rawForRound4(lessonId, step, rng);
+      if (round4) return round4;
       throw new Error(`Unknown lesson ${lessonId}`);
+    }
   }
 }
 

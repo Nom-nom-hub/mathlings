@@ -2,6 +2,7 @@ import type { PetId } from '../game/pet-data';
 import { PetTaffy, PetGumdrop, PetClover, PetPebble } from './art/pets1';
 import { PetMaple, PetKernel, PetMuffin, PetSplash } from './art/pets2';
 import { PetCrust, PetCherry, PetSummit, PetNimbus } from './art/pets3';
+import { PetBiscuit, PetTock, PetThimble, PetBramble, PetFrost, PetNova } from './art/pets4';
 
 /** The hand-built SVG art for one collectible Mathling. */
 export function PetArt({ id, className = '' }: { id: PetId; className?: string }) {
@@ -30,6 +31,18 @@ export function PetArt({ id, className = '' }: { id: PetId; className?: string }
       return <PetSummit className={className} />;
     case 'nimbus':
       return <PetNimbus className={className} />;
+    case 'biscuit':
+      return <PetBiscuit className={className} />;
+    case 'tock':
+      return <PetTock className={className} />;
+    case 'thimble':
+      return <PetThimble className={className} />;
+    case 'bramble':
+      return <PetBramble className={className} />;
+    case 'frost':
+      return <PetFrost className={className} />;
+    case 'nova':
+      return <PetNova className={className} />;
     default:
       return null;
   }

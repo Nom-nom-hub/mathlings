@@ -1,5 +1,5 @@
-import { useState, type CSSProperties } from 'react';
-import { WORLDS } from '../game/curriculum';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { REGIONS, WORLDS, worldsInRegion } from '../game/curriculum';
 import { PET_BY_ID, type PetId } from '../game/pet-data';
 import { activePetId, pendingEggs, petCountLabel } from '../game/pets';
 import {
@@ -14,7 +14,6 @@ import { feedScale, stageForWorlds, stageInfo, totalYummies } from '../game/grow
 import { sfx } from '../game/audio';
 import type { WorldId } from '../game/types';
 import { Mathling } from './Mathling';
-import { MapScene } from './MapScene';
 import { PetArt } from './PetArt';
 import { Egg } from './Egg';
 import { WorldScene } from './worldArt';
@@ -29,13 +28,6 @@ type Props = {
   onToggleMute: () => void;
 };
 
-/** Desktop journey path through the 6 world stops (percent coordinates). */
-const PATH_DESKTOP =
-  'M 12 58 C 17 41, 21 31, 27 31 C 34 31, 37 58, 43 58 C 49 58, 52 31, 58 31 C 65 31, 68 58, 74 58 C 80 58, 83 31, 89 31';
-/** Phone journey path zigzagging down two columns. */
-const PATH_PHONE =
-  'M 24 22 C 36 27, 64 27, 76 32 C 86 36, 14 38, 24 42 C 36 47, 64 47, 76 52 C 86 56, 14 58, 24 62 C 36 67, 64 67, 76 72';
-
 function TinyPlay() {
   return (
     <svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true">
@@ -44,8 +36,45 @@ function TinyPlay() {
   );
 }
 
+function usePhone(): boolean {
+  const [phone, setPhone] = useState(() => (typeof window !== 'undefined' ? window.matchMedia('(max-width: 820px)').matches : false));
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 820px)');
+    const onChange = () => setPhone(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+  return phone;
+}
+
+const DESKTOP_W = 190 + (WORLDS.length - 1) * 210 + 230;
+const DESKTOP_H = 700;
+const PHONE_STEP = 150;
+const PHONE_START = 225;
+const PHONE_H = PHONE_START + (WORLDS.length - 1) * PHONE_STEP + 280;
+
+/** Point for world i on the journey. Desktop values are pixels; phone values are percent/pixels. */
+function pointFor(i: number, phone: boolean): { x: number; y: number } {
+  if (phone) return { x: i % 2 === 0 ? 27 : 73, y: PHONE_START + i * PHONE_STEP };
+  return { x: 190 + i * 210, y: i % 2 === 0 ? 300 : 400 };
+}
+
+function pathFor(phone: boolean): string {
+  const pts = WORLDS.map((_, i) => pointFor(i, phone));
+  let d = `M ${pts[0].x} ${pts[0].y}`;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1];
+    const b = pts[i];
+    if (phone) d += ` C ${a.x} ${a.y + 70}, ${b.x} ${b.y - 70}, ${b.x} ${b.y}`;
+    else d += ` C ${a.x + 90} ${a.y}, ${b.x - 90} ${b.y}, ${b.x} ${b.y}`;
+  }
+  return d;
+}
+
 export function MapScreen({ save, onOpenWorld, onQuickPlay, onOpenPetBook, onTapEgg, onToggleMute }: Props) {
   const [petLine, setPetLine] = useState<string | null>(null);
+  const phone = usePhone();
+  const scrollerRef = useRef<HTMLDivElement | null>(null);
   const eggs = pendingEggs(save);
   const buddy = activePetId(save);
   const buddyPet = buddy ? PET_BY_ID[buddy] : null;
@@ -58,6 +87,19 @@ export function MapScreen({ save, onOpenWorld, onQuickPlay, onOpenPetBook, onTap
   const nextWorld = nextWorldId(save);
   const currentIndex = nextWorld ? WORLDS.findIndex((w) => w.id === nextWorld) : WORLDS.length - 1;
   const current = WORLDS[currentIndex];
+  const height = phone ? PHONE_H : DESKTOP_H;
+  const cur = pointFor(currentIndex, phone);
+
+  // Move the map along with her: keep the current world in view when the map opens or she moves on.
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    if (phone) {
+      el.scrollTo({ top: Math.max(0, cur.y - el.clientHeight * 0.45), behavior: 'smooth' });
+    } else {
+      el.scrollTo({ left: Math.max(0, cur.x - el.clientWidth * 0.5), behavior: 'smooth' });
+    }
+  }, [phone, cur.x, cur.y, currentIndex]);
 
   let speech: string;
   if (petLine) {
@@ -65,26 +107,20 @@ export function MapScreen({ save, onOpenWorld, onQuickPlay, onOpenPetBook, onTap
   } else if (eggs.length > 0) {
     speech = 'Ooh! An egg is wobbling! Tap it to see who is inside!';
   } else if (done) {
-    speech = 'You did it! All 6 worlds are open. Let us play Quick Play!';
+    speech = 'You did it! All 14 worlds are open. Let us play Quick Play!';
   } else if (worldsDone === 0 && currentIndex === 0) {
     speech = "Hi! I'm Pip. Pick a world to start!";
   } else {
     speech = `Yum! ${current.name} is next. Come on!`;
   }
 
-  return (
-    <div className="map-screen r2-map">
-      <MapScene />
+  const walkerStyle = phone
+    ? undefined
+    : ({ position: 'absolute', left: cur.x, top: DESKTOP_H - 214 } as CSSProperties);
 
-      <svg className="map-path r2-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        {[PATH_DESKTOP, PATH_PHONE].map((d, i) => (
-          <g key={i} className={i === 0 ? 'path-desktop' : 'path-phone'}>
-            <path d={d} className="map-path__edge r2-path__edge" />
-            <path d={d} className="map-path__road r2-path__road" />
-            <path d={d} className="map-path__dots r2-path__dots" />
-          </g>
-        ))}
-      </svg>
+  return (
+    <div className="map-screen r4-map">
+      <div className="r4-map__sky" aria-hidden="true" />
 
       <header className="topbar topbar--map">
         <div className="brand">
@@ -106,7 +142,7 @@ export function MapScreen({ save, onOpenWorld, onQuickPlay, onOpenPetBook, onTap
         </div>
       </header>
 
-      <button type="button" className="r3-petbook-btn" onClick={onOpenPetBook} data-action="pet-book" aria-label={`Pet Book. ${petCountLabel(save)}.`}>
+      <button type="button" className="r3-petbook-btn r4-petbook" onClick={onOpenPetBook} data-action="pet-book" aria-label={`Pet Book. ${petCountLabel(save)}.`}>
         <span className="r3-petbook-btn__art">
           {buddy ? <PetArt id={buddy} className="r3-petbook-btn__pet" /> : <Egg pet={PET_BY_ID.taffy} className="r3-petbook-btn__pet" />}
         </span>
@@ -116,131 +152,184 @@ export function MapScreen({ save, onOpenWorld, onQuickPlay, onOpenPetBook, onTap
         </span>
       </button>
 
-      <div className="r2-map__plaque">
+      <div className="r4-map__plaque">
         <span className="world-plaque__tag">World Map</span>
-        <h1 className="r2-map__title">Pick a World</h1>
-        <p className="r2-map__sub">6 worlds. 30 lessons. One big journey!</p>
+        <h1 className="r4-map__title">Pick a World</h1>
+        <p className="r4-map__sub">14 worlds · 3 regions · one long journey!</p>
       </div>
 
-      <main className="map-stage r2-map__stage">
-        {WORLDS.map((world, i) => {
-          const unlocked = isWorldUnlocked(save, world.id);
-          const isDone = isWorldCompleted(save, world.id);
-          const isNow = !done && world.id === nextWorld;
-          const state = isDone ? 'done' : unlocked ? 'open' : 'locked';
-          const style = {
-            '--wc': world.color,
-            '--wcd': world.colorDark,
-            '--wa': world.accent,
-          } as CSSProperties;
-          return (
-            <button
-              key={world.id}
-              type="button"
-              className={`r2-stop r2-stop--${i + 1} r2-stop--${state} ${isNow ? 'r2-stop--now' : ''}`}
-              style={style}
-              disabled={!unlocked}
-              onClick={() => onOpenWorld(world.id)}
-              data-world={world.id}
-              aria-label={
-                !unlocked
-                  ? `World ${i + 1}. Locked.`
-                  : `World ${i + 1}: ${world.name}${isDone ? '. Done. Play again.' : '. Play.'}`
-              }
-            >
-              <span className="r2-stop__diorama">
-                <WorldScene icon={world.icon} className="r2-stop__scene" />
-                {!unlocked && (
-                  <span className="r2-stop__lock">
-                    <LockIcon size={36} />
+      <div className="r4-scroller" ref={scrollerRef}>
+        <div className="r4-journey" style={{ width: phone ? '100%' : DESKTOP_W, height }}>
+          {/* region bands and banners */}
+          {REGIONS.map((region) => {
+            const list = worldsInRegion(region.id);
+            if (list.length === 0) return null;
+            const first = WORLDS.findIndex((w) => w.id === list[0].id);
+            const last = WORLDS.findIndex((w) => w.id === list[list.length - 1].id);
+            const a = pointFor(first, phone);
+            const b = pointFor(last, phone);
+            const bandStyle: CSSProperties = phone
+              ? {
+                  left: 8,
+                  right: 8,
+                  top: a.y - 140,
+                  height: b.y - a.y + 290,
+                  background: region.soft,
+                  borderColor: region.color,
+                }
+              : {
+                  left: a.x - 110,
+                  top: 205,
+                  width: b.x - a.x + 220,
+                  height: 385,
+                  background: region.soft,
+                  borderColor: region.color,
+                };
+            return (
+              <div key={region.id} className={`r4-band r4-band--${region.id}`} style={bandStyle} data-region={region.id}>
+                <div className="r4-band__banner" style={{ background: region.color, color: '#fff' }}>
+                  <span className="r4-band__name">{region.name}</span>
+                  <span className="r4-band__tag">{region.tagline}</span>
+                </div>
+              </div>
+            );
+          })}
+
+          {/* winding road */}
+          <svg
+            className="r4-road"
+            viewBox={phone ? `0 0 100 ${height}` : `0 0 ${DESKTOP_W} ${height}`}
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path d={pathFor(phone)} className="r4-road__edge" />
+            <path d={pathFor(phone)} className="r4-road__line" />
+            <path d={pathFor(phone)} className="r4-road__dots" />
+          </svg>
+
+          {WORLDS.map((world, i) => {
+            const unlocked = isWorldUnlocked(save, world.id);
+            const isDone = isWorldCompleted(save, world.id);
+            const isNow = !done && world.id === nextWorld;
+            const state = isDone ? 'done' : unlocked ? 'open' : 'locked';
+            const p = pointFor(i, phone);
+            const style = {
+              '--wc': world.color,
+              '--wcd': world.colorDark,
+              '--wa': world.accent,
+              left: phone ? `${p.x}%` : p.x,
+              top: p.y,
+            } as CSSProperties;
+            return (
+              <button
+                key={world.id}
+                type="button"
+                className={`r4-stop r4-stop--${state} ${isNow ? 'r4-stop--now' : ''}`}
+                style={style}
+                disabled={!unlocked}
+                onClick={() => onOpenWorld(world.id)}
+                data-world={world.id}
+                aria-label={
+                  !unlocked
+                    ? `World ${i + 1}. Locked.`
+                    : `World ${i + 1}: ${world.name}${isDone ? '. Done. Play again.' : '. Play.'}`
+                }
+              >
+                <span className="r4-stop__diorama">
+                  <WorldScene icon={world.icon} className="r4-stop__scene" />
+                  {!unlocked && (
+                    <span className="r4-stop__lock">
+                      <LockIcon size={32} />
+                    </span>
+                  )}
+                </span>
+                <span className="r4-stop__num">{i + 1}</span>
+                {isDone && (
+                  <span className="r4-stop__star">
+                    <StarIcon size={30} />
                   </span>
                 )}
-              </span>
-              <span className="r2-stop__num">{i + 1}</span>
-              {isDone && (
-                <span className="r2-stop__star">
-                  <StarIcon size={32} />
-                </span>
-              )}
-              {isNow && (
-                <span className="r2-stop__flag">
-                  <TinyPlay />
-                </span>
-              )}
-              {unlocked && <span className="r2-stop__label">{world.name}</span>}
-            </button>
-          );
-        })}
-
-        <div
-          className={`r2-walker ${done ? 'r2-walker--done' : ''}`}
-          style={{ '--wx': 33 + currentIndex * 10 } as CSSProperties}
-        >
-          <div className="bubble bubble--small r2-walker__bubble">
-            <strong className="bubble__name">{petLine && buddyPet ? buddyPet.name : info.title}</strong>
-            <span>{speech}</span>
-          </div>
-          <div className="r2-walker__art">
-            <Mathling
-              stage={stage}
-              pose={done || currentIndex > 0 ? 'happy' : 'idle'}
-              feed={feed}
-              title={`${info.title}, your Mathling`}
-            />
-          </div>
-          {buddy && buddyPet && (
-            <button
-              type="button"
-              className="r3-walker-pet"
-              onClick={() => {
-                sfx.petCall(buddy);
-                setPetLine(buddyPet.line);
-              }}
-              data-action="map-pet"
-              aria-label={`${buddyPet.name} the ${buddyPet.species}. Tap to say hello.`}
-            >
-              <PetArt id={buddy} className="r3-walker-pet__art" />
-            </button>
-          )}
-        </div>
-
-        {eggs.length > 0 && (
-          <div className="r3-eggs" aria-label="Pet eggs to hatch">
-            {eggs.map((id, i) => {
-              const pet = PET_BY_ID[id];
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  className="r3-egg"
-                  style={{ '--i': i } as CSSProperties}
-                  onClick={() => onTapEgg(id)}
-                  data-action="map-egg"
-                  data-pet={id}
-                  aria-label="A wobbling pet egg! Tap to hatch it."
-                >
-                  <Egg pet={pet} crack={0} className="r3-egg__img" />
-                  <span className="r3-egg__spark" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="20" height="20">
-                      <path d="M12 2 l2.6 6.2 6.2 2.6 -6.2 2.6 -2.6 6.2 -2.6 -6.2 -6.2 -2.6 6.2 -2.6 Z" fill="#FFE066" stroke="#E0A800" strokeWidth="1.6" strokeLinejoin="round" />
-                    </svg>
+                {isNow && (
+                  <span className="r4-stop__flag">
+                    <TinyPlay />
                   </span>
-                </button>
-              );
-            })}
-          </div>
-        )}
+                )}
+                <span className={`r4-stop__label ${unlocked ? '' : 'r4-stop__label--locked'}`}>
+                  {unlocked ? world.name : 'Locked'}
+                </span>
+              </button>
+            );
+          })}
 
-        <button type="button" className="btn r2-quick r2-quick--map" onClick={onQuickPlay} data-action="quick-play">
-          <span className="r2-quick__icon">
-            <BoltIcon size={34} />
-          </span>
-          <span className="r2-quick__text">
-            <span className="r2-quick__label">Quick Play</span>
-            <span className="r2-quick__sub">Endless mix · keep going!</span>
-          </span>
-        </button>
-      </main>
+          <div className={`r4-walker ${done ? 'r4-walker--done' : ''}`} style={walkerStyle}>
+            {eggs.length > 0 && (
+              <div className="r3-eggs r4-eggs" aria-label="Pet eggs to hatch">
+                {eggs.slice(0, 3).map((id, i) => {
+                  const pet = PET_BY_ID[id];
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      className="r3-egg"
+                      style={{ '--i': i } as CSSProperties}
+                      onClick={() => onTapEgg(id)}
+                      data-action="map-egg"
+                      data-pet={id}
+                      aria-label="A wobbling pet egg! Tap to hatch it."
+                    >
+                      <Egg pet={pet} crack={0} className="r3-egg__img" />
+                      <span className="r3-egg__spark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="20" height="20">
+                          <path d="M12 2 l2.6 6.2 6.2 2.6 -6.2 2.6 -2.6 6.2 -2.6 -6.2 -6.2 -2.6 6.2 -2.6 Z" fill="#FFE066" stroke="#E0A800" strokeWidth="1.6" strokeLinejoin="round" />
+                        </svg>
+                      </span>
+                    </button>
+                  );
+                })}
+                {eggs.length > 3 && <span className="r4-eggs__more">+{eggs.length - 3}</span>}
+              </div>
+            )}
+            <div className="bubble bubble--small r4-walker__bubble">
+              <strong className="bubble__name">{petLine && buddyPet ? buddyPet.name : info.title}</strong>
+              <span>{speech}</span>
+            </div>
+            <div className="r4-walker__row">
+              <div className="r4-walker__art">
+                <Mathling
+                  stage={stage}
+                  pose={done || currentIndex > 0 ? 'happy' : 'idle'}
+                  feed={feed}
+                  title={`${info.title}, your Mathling`}
+                />
+              </div>
+              {buddy && buddyPet && (
+                <button
+                  type="button"
+                  className="r3-walker-pet r4-walker__pet"
+                  onClick={() => {
+                    sfx.petCall(buddy);
+                    setPetLine(buddyPet.line);
+                  }}
+                  data-action="map-pet"
+                  aria-label={`${buddyPet.name} the ${buddyPet.species}. Tap to say hello.`}
+                >
+                  <PetArt id={buddy} className="r3-walker-pet__art" />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" className="btn r2-quick r2-quick--map r4-quick" onClick={onQuickPlay} data-action="quick-play">
+        <span className="r2-quick__icon">
+          <BoltIcon size={34} />
+        </span>
+        <span className="r2-quick__text">
+          <span className="r2-quick__label">Quick Play</span>
+          <span className="r2-quick__sub">Endless mix · keep going!</span>
+        </span>
+      </button>
     </div>
   );
 }
