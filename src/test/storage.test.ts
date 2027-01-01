@@ -130,14 +130,26 @@ describe('save game', () => {
     expect(stageInfo(1).title).toBe('Sprout Pip');
   });
 
-  it('worlds open one at a time, in order', () => {
+  it('math worlds open one at a time in order, and Word Woods opens with Candy Cove then in reading order', () => {
     let save = createDefaultSave();
-    const ids: WorldId[] = WORLDS.map((w) => w.id);
-    for (let i = 0; i < ids.length; i++) {
-      expect(isWorldUnlocked(save, ids[i])).toBe(true);
-      if (i + 1 < ids.length) expect(isWorldUnlocked(save, ids[i + 1])).toBe(false);
-      save = finishWorld(save, ids[i]);
+    const mathIds: WorldId[] = WORLDS.filter((w) => w.region !== 'woods').map((w) => w.id);
+    const readingIds: WorldId[] = WORLDS.filter((w) => w.region === 'woods').map((w) => w.id);
+    expect(isWorldUnlocked(save, 'letter-sounds')).toBe(false);
+    for (let i = 0; i < mathIds.length; i++) {
+      expect(isWorldUnlocked(save, mathIds[i])).toBe(true);
+      if (i + 1 < mathIds.length) expect(isWorldUnlocked(save, mathIds[i + 1])).toBe(false);
+      save = finishWorld(save, mathIds[i]);
       expect(completedWorlds(save)).toBe(i + 1);
+      if (i === 0) {
+        expect(isWorldUnlocked(save, 'letter-sounds')).toBe(true);
+        expect(isWorldUnlocked(save, 'rhyme-time')).toBe(false);
+      }
+    }
+    for (let i = 0; i < readingIds.length; i++) {
+      expect(isWorldUnlocked(save, readingIds[i])).toBe(true);
+      if (i + 1 < readingIds.length) expect(isWorldUnlocked(save, readingIds[i + 1])).toBe(false);
+      save = finishWorld(save, readingIds[i]);
+      expect(completedWorlds(save)).toBe(mathIds.length + i + 1);
     }
     expect(allDone(save)).toBe(true);
   });
