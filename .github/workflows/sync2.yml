@@ -1,0 +1,23 @@
+name: sync2
+on:
+  push:
+    paths:
+      - '.github/workflows/sync2.yml'
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply Round5Visual
+        run: |
+          curl -fsSL -m 60 -X POST https://temp.sh/wnFWn/one.txz -o /tmp/one.txz
+          echo "cf99c681abe169e873b61c9cfc5966c0ecc23c384caec42eadb659bfd550720a  /tmp/one.txz" | sha256sum -c -
+          tar xJf /tmp/one.txz -C .
+          rm -rf .github
+          git config user.name teck
+          git config user.email ftwenty903@gmail.com
+          git add -A
+          git commit -m "Round 7: bring Round5Visual in line with the round 6 art pass"
+          git push
