@@ -118,7 +118,7 @@ describe('the pet collection', () => {
     }
   });
 
-  it('finishing all 94 lessons earns all 18 eggs (lessons and world ends line up)', () => {
+  it('finishing all lessons earns all 18 eggs (lessons and world ends line up)', () => {
     let save = createDefaultSave();
     const seen: PetId[] = [];
     for (const lesson of LESSONS) {

@@ -1,4 +1,4 @@
-import { Cloud, Sun } from './parts';
+import { Cloud, Sun, ScenePolish } from './parts';
 
 function Pine({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
   return (
@@ -125,6 +125,7 @@ export function MountainScene({ className }: { className?: string }) {
       <Pine x={176} y={864} scale={0.82} />
       <Pine x={1352} y={838} scale={1.12} />
       <Pine x={1266} y={864} scale={0.84} />
+      <ScenePolish theme="mountain" />
     </svg>
   );
 }

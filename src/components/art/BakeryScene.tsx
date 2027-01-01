@@ -1,4 +1,4 @@
-import { Cloud, Sun } from './parts';
+import { Cloud, Sun, ScenePolish } from './parts';
 
 function Pie({ x, y, r = 60, slices = 4, shadeFrom = 0 }: { x: number; y: number; r?: number; slices?: number; shadeFrom?: number }) {
   return (
@@ -160,6 +160,7 @@ export function BakeryScene({ className }: { className?: string }) {
         <circle cx="1150" cy="340" r="6" />
         <circle cx="1090" cy="420" r="4" />
       </g>
+      <ScenePolish theme="bakery" />
     </svg>
   );
 }

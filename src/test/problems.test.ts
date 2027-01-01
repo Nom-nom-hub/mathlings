@@ -116,12 +116,12 @@ describe('checkAnswer', () => {
 });
 
 describe('worlds and curriculum', () => {
-  it('has 14 worlds: the 5 old 5-lesson worlds, 8 new 8-lesson worlds and the mountain, 94 lessons in total', () => {
-    expect(WORLDS).toHaveLength(14);
-    expect(LESSONS).toHaveLength(94);
-    expect(IDS).toHaveLength(94);
-    expect(new Set(IDS).size).toBe(94);
-    const eightLesson = ['money', 'time', 'shapes', 'measure', 'story', 'decimal', 'negative', 'ratio'];
+  it('has 17 worlds: the 5 old 5-lesson worlds, 11 new 8-lesson worlds and the mountain, 118 lessons in total', () => {
+    expect(WORLDS).toHaveLength(17);
+    expect(LESSONS).toHaveLength(118);
+    expect(IDS).toHaveLength(118);
+    expect(new Set(IDS).size).toBe(118);
+    const eightLesson = ['money', 'time', 'shapes', 'measure', 'story', 'decimal', 'negative', 'ratio', 'powers', 'missing', 'grid'];
     for (const world of WORLDS) {
       expect(world.lessons).toHaveLength(eightLesson.includes(world.id) ? 8 : 5);
       world.lessons.forEach((lesson, i) => {
@@ -144,6 +144,9 @@ describe('worlds and curriculum', () => {
       'negative',
       'ratio',
       'mountain',
+      'powers',
+      'missing',
+      'grid',
     ]);
   });
 
@@ -199,7 +202,7 @@ describe('generateProblem', () => {
         }
       }
     }
-    expect(count).toBe(94 * 3 * 30);
+    expect(count).toBe(118 * 3 * 30);
   });
 
   it('is deterministic for a given seed', () => {

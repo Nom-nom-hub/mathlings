@@ -6,6 +6,7 @@ import { OrchardScene } from './art/OrchardScene';
 import { PicnicScene } from './art/PicnicScene';
 import { BakeryBadge, CandyBadge, GardenBadge, MountainBadge, OrchardBadge, PicnicBadge } from './art/badges';
 import { R4Badge, R4Scene, type R4Icon } from './art/round4Art';
+import { R5Badge, R5Scene, type R5Icon } from './art/round5Art';
 
 export type WorldIconName =
   | 'candy'
@@ -14,7 +15,8 @@ export type WorldIconName =
   | 'picnic'
   | 'bakery'
   | 'mountain'
-  | R4Icon;
+  | R4Icon
+  | R5Icon;
 
 /** Full-bleed decorative scene for one world. Hand-built SVG, no text. */
 export function WorldScene({ icon, className }: { icon: WorldIconName; className?: string }) {
@@ -38,6 +40,10 @@ export function WorldScene({ icon, className }: { icon: WorldIconName; className
     case 'negative':
     case 'ratio':
       return <R4Scene icon={icon} className={className} />;
+    case 'powers':
+    case 'missing':
+    case 'grid':
+      return <R5Scene icon={icon} className={className} />;
     case 'candy':
     default:
       return <CandyScene className={className} />;
@@ -66,6 +72,10 @@ export function WorldBadge({ icon, size, className }: { icon: WorldIconName; siz
     case 'negative':
     case 'ratio':
       return <R4Badge icon={icon} size={size} className={className} />;
+    case 'powers':
+    case 'missing':
+    case 'grid':
+      return <R5Badge icon={icon} size={size} className={className} />;
     case 'candy':
     default:
       return <CandyBadge size={size} className={className} />;

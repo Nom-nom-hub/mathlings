@@ -2,8 +2,47 @@ import type { LessonId, Problem, ProblemKind, Step } from './types';
 import { buildProblem, calcAnswer, formatPrompt, randInt, type Raw, type Rng } from './problems-core';
 import { generateProblem } from './problems-validate';
 import { rawForRound4 } from './problems-round4';
+import { rawForRound5 } from './problems-round5';
 
 type Candidate = Raw & { tiny?: boolean };
+
+/** Very small same-family problems used as the tiny follow-up on round 5 lessons. */
+const TINY_ROUND5: Candidate[] = [
+  { kind: 'power', a: 1, b: 0, c: 0, variant: 'double', tiny: true },
+  { kind: 'power', a: 2, b: 0, c: 0, variant: 'double', tiny: true },
+  { kind: 'power', a: 1, b: 0, c: 0, variant: 'twice', tiny: true },
+  { kind: 'power', a: 1, b: 0, c: 0, variant: 'square', tiny: true },
+  { kind: 'power', a: 2, b: 2, c: 0, variant: 'pow', tiny: true },
+  { kind: 'power', a: 2, b: 2, c: 0, variant: 'times', tiny: true },
+  { kind: 'power', a: 1, b: 0, c: 0, variant: 'real', tiny: true },
+  { kind: 'power', a: 1, b: 0, c: 0, variant: 'fold', tiny: true },
+  { kind: 'missing', a: 1, b: 2, c: 0, variant: 'add-first', tiny: true },
+  { kind: 'missing', a: 2, b: 3, c: 0, variant: 'add-first', tiny: true },
+  { kind: 'missing', a: 1, b: 2, c: 0, variant: 'add-second', tiny: true },
+  { kind: 'missing', a: 2, b: 1, c: 0, variant: 'sub-second', tiny: true },
+  { kind: 'missing', a: 3, b: 1, c: 0, variant: 'sub-second', tiny: true },
+  { kind: 'missing', a: 1, b: 1, c: 0, variant: 'sub-first', tiny: true },
+  { kind: 'missing', a: 2, b: 2, c: 0, variant: 'mul', tiny: true },
+  { kind: 'missing', a: 2, b: 4, c: 0, variant: 'mul', tiny: true },
+  { kind: 'missing', a: 2, b: 2, c: 0, variant: 'mul-first', tiny: true },
+  { kind: 'missing', a: 1, b: 2, c: 0, variant: 'balance', tiny: true },
+  { kind: 'missing', a: 1, b: 1, c: 0, variant: 'balance-sub', tiny: true },
+  { kind: 'missing', a: 1, b: 2, c: 0, variant: 'x-add', tiny: true },
+  { kind: 'missing', a: 1, b: 1, c: 0, variant: 'x-sub', tiny: true },
+  { kind: 'missing', a: 2, b: 2, c: 0, variant: 'x-mul', tiny: true },
+  { kind: 'grid', a: 1, b: 0, c: 0, variant: 'across', tiny: true },
+  { kind: 'grid', a: 2, b: 0, c: 0, variant: 'across', tiny: true },
+  { kind: 'grid', a: 1, b: 1, c: 0, variant: 'up', tiny: true },
+  { kind: 'grid', a: 1, b: 2, c: 0, variant: 'up', tiny: true },
+  { kind: 'grid', a: 1, b: 1, c: 0, variant: 'steps', tiny: true },
+  { kind: 'grid', a: 1, b: 2, c: 0, variant: 'steps', tiny: true },
+  { kind: 'grid', a: 2, b: 1, c: 0, variant: 'square', tiny: true },
+  { kind: 'grid', a: 2, b: 1, c: 0, variant: 'right', tiny: true },
+  { kind: 'grid', a: 3, b: 1, c: 0, variant: 'right', tiny: true },
+  { kind: 'grid', a: 2, b: 1, c: 0, variant: 'upmore', tiny: true },
+  { kind: 'grid', a: 2, b: 1, c: 0, variant: 'east', tiny: true },
+  { kind: 'grid', a: 2, b: 1, c: 0, variant: 'north', tiny: true },
+];
 
 function pickCandidate(candidates: Candidate[], current: Problem): Candidate | null {
   for (const cand of candidates) {
@@ -125,12 +164,13 @@ function tinyCandidates(lessonId: LessonId, rng: Rng): Candidate[] {
         { kind: 'add', a: 3, b: 3, c: 0 },
       ];
     default: {
-      // Round 4 lessons: ask a step 1 problem of the same lesson, tiny and friendly.
+      // Round 4 and round 5 lessons: ask a step 1 problem of the same lesson, tiny and friendly.
       const out: Candidate[] = [];
       for (let i = 0; i < 8; i++) {
-        const raw = rawForRound4(lessonId, 1, rng);
+        const raw = rawForRound5(lessonId, 1, rng) ?? rawForRound4(lessonId, 1, rng);
         if (raw) out.push({ ...raw, tiny: true });
       }
+      if (rawForRound5(lessonId, 1, rng)) out.push(...TINY_ROUND5);
       return out.length > 0 ? out : [{ kind: 'add', a: 1, b: 1, c: 0 }];
     }
   }

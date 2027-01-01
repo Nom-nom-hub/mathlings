@@ -1,4 +1,4 @@
-import { Bird, Cloud, Flower, Sun } from './parts';
+import { Bird, Cloud, Flower, Sun, ScenePolish } from './parts';
 
 /** World 1: sunny Candy Cove planet (round 1 look). */
 export function CandyScene({ className }: { className?: string }) {
@@ -84,6 +84,7 @@ export function CandyScene({ className }: { className?: string }) {
       <Flower x={902} y={848} petal="#FFFFFF" center="#E8508A" />
       <Flower x={1216} y={852} petal="#FFE066" center="#FF7A59" />
       <Flower x={560} y={862} petal="#FFB0C8" center="#FFFFFF" />
+      <ScenePolish theme="candy" />
     </svg>
   );
 }

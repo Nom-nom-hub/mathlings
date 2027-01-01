@@ -101,3 +101,48 @@ export function FruitTree({ x, y, scale = 1, rows = 2, cols = 3 }: { x: number; 
     </g>
   );
 }
+
+/** Round 5 art pass: soft light and shade plus drifting sparkles for the six oldest worlds. */
+export function ScenePolish({ theme }: { theme: 'candy' | 'garden' | 'orchard' | 'picnic' | 'bakery' | 'mountain' }) {
+  const look: Record<string, { glow: string; shade: string; spark: string; petal: string }> = {
+    candy: { glow: '#FFF3C4', shade: '#B83C20', spark: '#FFFFFF', petal: '#FFD0E0' },
+    garden: { glow: '#FFFBD0', shade: '#0E6B52', spark: '#FFF7C2', petal: '#C8F2D8' },
+    orchard: { glow: '#FFEFC2', shade: '#A82A1C', spark: '#FFF1B8', petal: '#FFC6CE' },
+    picnic: { glow: '#E4F4FF', shade: '#1A66B5', spark: '#FFFFFF', petal: '#FFD8E6' },
+    bakery: { glow: '#FFF1DC', shade: '#9C2A5E', spark: '#FFF3D0', petal: '#FFD3C2' },
+    mountain: { glow: '#EAF2FF', shade: '#2E3F9E', spark: '#FFFFFF', petal: '#CFE4FF' },
+  };
+  const c = look[theme];
+  const sparks = [
+    [150, 180], [330, 120], [520, 260], [760, 150], [980, 220], [1180, 130], [1330, 250], [240, 380], [700, 340], [1080, 360],
+  ];
+  const petals = [[210, 300], [470, 420], [650, 200], [860, 390], [1130, 280], [1290, 420]];
+  return (
+    <g className="r5-polish" aria-hidden="true">
+      <defs>
+        <linearGradient id={`r5-glow-${theme}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={c.glow} stopOpacity="0.4" />
+          <stop offset="0.5" stopColor={c.glow} stopOpacity="0" />
+          <stop offset="1" stopColor={c.shade} stopOpacity="0.3" />
+        </linearGradient>
+      </defs>
+      <rect width="1440" height="900" fill={`url(#r5-glow-${theme})`} />
+      <g opacity="0.55">
+        {petals.map(([x, y], i) => (
+          <ellipse key={`p${i}`} cx={x} cy={y} rx="11" ry="6" fill={c.petal} className="r5-drift" style={{ animationDelay: `${i * 0.7}s` }} />
+        ))}
+      </g>
+      <g>
+        {sparks.map(([x, y], i) => (
+          <path
+            key={`s${i}`}
+            d={`M${x} ${y - 10} l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 Z`}
+            fill={c.spark}
+            className="r5-twinkle"
+            style={{ animationDelay: `${i * 0.45}s` }}
+          />
+        ))}
+      </g>
+    </g>
+  );
+}

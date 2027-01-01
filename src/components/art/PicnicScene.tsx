@@ -1,4 +1,4 @@
-import { Bird, Butterfly, Cloud, Flower, Sun } from './parts';
+import { Bird, Butterfly, Cloud, Flower, Sun, ScenePolish } from './parts';
 
 function Plate({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
   return (
@@ -107,6 +107,7 @@ export function PicnicScene({ className }: { className?: string }) {
       <Flower x={1280} y={858} petal="#FFE066" center="#FF7A59" />
       <Flower x={560} y={872} petal="#FFB0C8" center="#FFFFFF" />
       <Flower x={900} y={874} petal="#FFFFFF" center="#E8508A" />
+      <ScenePolish theme="picnic" />
     </svg>
   );
 }

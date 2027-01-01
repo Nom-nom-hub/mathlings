@@ -1,4 +1,4 @@
-import { Cloud, FruitTree, Sun } from './parts';
+import { Cloud, FruitTree, Sun, ScenePolish } from './parts';
 
 /** World 3: Array Orchard, where fruit trees stand in neat rows. */
 export function OrchardScene({ className }: { className?: string }) {
@@ -87,6 +87,7 @@ export function OrchardScene({ className }: { className?: string }) {
       </g>
       <circle cx="520" cy="858" r="11" fill="#FF5C6C" stroke="#C2334F" strokeWidth="3" />
       <circle cx="1070" cy="868" r="11" fill="#FF5C6C" stroke="#C2334F" strokeWidth="3" />
+      <ScenePolish theme="orchard" />
     </svg>
   );
 }

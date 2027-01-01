@@ -219,6 +219,26 @@ export function LessonGlyph({ icon, size = 34 }: { icon: LessonIcon; size?: numb
           <circle cx="30" cy="24" r="4" {...common} />
         </g>
       )}
+      {icon === 'power' && (
+        <g>
+          <path d="M18 4 L10 19 H17 L14 32 L26 15 H18 Z" fill="currentColor" />
+        </g>
+      )}
+      {icon === 'box' && (
+        <g>
+          <rect x="6" y="6" width="24" height="24" rx="7" {...common} />
+          <path d="M14 15 Q14 11 18 11 Q22 11 22 15 Q22 18 18 19 V21" {...common} strokeWidth="2.8" />
+          <circle cx="18" cy="25" r="1.8" fill="currentColor" />
+        </g>
+      )}
+      {icon === 'map' && (
+        <g>
+          <path d="M4 9 L13 6 L23 10 L32 7 V27 L23 30 L13 26 L4 29 Z" {...common} />
+          <path d="M13 6 V26 M23 10 V30" {...common} strokeWidth="2.4" />
+          <circle cx="27" cy="18" r="3.4" fill="currentColor" />
+          <path d="M9 20 H19 M9 20 L13 16 M9 20 L13 24" {...common} strokeWidth="2.4" />
+        </g>
+      )}
     </svg>
   );
 }

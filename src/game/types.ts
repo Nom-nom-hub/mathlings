@@ -12,7 +12,10 @@ export type WorldId =
   | 'decimal'
   | 'negative'
   | 'ratio'
-  | 'mountain';
+  | 'mountain'
+  | 'powers'
+  | 'missing'
+  | 'grid';
 
 export type WorldIcon =
   | 'candy'
@@ -28,7 +31,10 @@ export type WorldIcon =
   | 'decimal'
   | 'negative'
   | 'ratio'
-  | 'mountain';
+  | 'mountain'
+  | 'powers'
+  | 'missing'
+  | 'grid';
 
 /** The three regions of the long journey map. */
 export type RegionId = 'candy' | 'garden' | 'mountain';
@@ -71,7 +77,11 @@ export type ProblemKind =
   | 'story'
   | 'decimal'
   | 'negative'
-  | 'ratio';
+  | 'ratio'
+  // round 5 worlds
+  | 'power'
+  | 'missing'
+  | 'grid';
 
 export type Problem = {
   id: string;
@@ -138,7 +148,10 @@ export type LessonIcon =
   | 'story'
   | 'percent'
   | 'below'
-  | 'ratio';
+  | 'ratio'
+  | 'power'
+  | 'box'
+  | 'map';
 
 export type Lesson = {
   id: LessonId;

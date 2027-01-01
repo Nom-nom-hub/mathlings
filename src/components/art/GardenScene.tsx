@@ -1,4 +1,4 @@
-import { Bird, Cloud, Flower, Sun } from './parts';
+import { Bird, Cloud, Flower, Sun, ScenePolish } from './parts';
 
 /** Ten beans bundled with a tie: the "ten stick" of the Tens and Ones Garden. */
 function TenBundle({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
@@ -130,6 +130,7 @@ export function GardenScene({ className }: { className?: string }) {
         <path d="M1360 790 q-10 -26 -22 -4" />
         <path d="M1340 792 q-6 -20 -20 -2" />
       </g>
+      <ScenePolish theme="garden" />
     </svg>
   );
 }

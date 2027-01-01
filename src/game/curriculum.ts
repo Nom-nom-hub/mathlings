@@ -14,6 +14,7 @@ import {
   STORY_LESSONS,
   TIME_LESSONS,
 } from './curriculum-lessons-d';
+import { GRID_LESSONS, MISSING_LESSONS, POWERS_LESSONS } from './curriculum-lessons-e';
 import type { Lesson, LessonIcon, LessonId, RegionId, World, WorldId, WorldIcon } from './types';
 
 /* ------------------------------------------------------------------ */
@@ -203,6 +204,45 @@ export const WORLDS: World[] = [
     region: 'mountain',
     lessons: MOUNTAIN_LESSONS,
   },
+  {
+    id: 'powers',
+    index: 14,
+    name: 'Power Peaks',
+    subtitle: 'Powers and Doubling',
+    blurb: 'Double again and again, find squares and see powers grow.',
+    color: '#E86A33',
+    colorDark: '#A63E12',
+    accent: '#FFE066',
+    icon: 'powers',
+    region: 'mountain',
+    lessons: POWERS_LESSONS,
+  },
+  {
+    id: 'missing',
+    index: 15,
+    name: 'Mystery Box Canyon',
+    subtitle: 'Find the Missing Number',
+    blurb: 'Find the hidden number in the box, on the balance and with x.',
+    color: '#9A6BFF',
+    colorDark: '#5B36B8',
+    accent: '#FFE066',
+    icon: 'missing',
+    region: 'mountain',
+    lessons: MISSING_LESSONS,
+  },
+  {
+    id: 'grid',
+    index: 16,
+    name: 'Treasure Map Bay',
+    subtitle: 'Map and Coordinates',
+    blurb: 'Read the map: go across, then up, and find the treasure.',
+    color: '#1F9FB8',
+    colorDark: '#0B6478',
+    accent: '#FFE066',
+    icon: 'grid',
+    region: 'mountain',
+    lessons: GRID_LESSONS,
+  },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -238,7 +278,7 @@ export const REGIONS: Region[] = [
   {
     id: 'mountain',
     name: 'Mountain Peaks',
-    tagline: 'Decimals, below zero, ratios and big numbers',
+    tagline: 'Decimals, below zero, ratios, powers, missing numbers and maps',
     color: '#6A82E8',
     colorDark: '#3448B0',
     soft: '#E9EDFF',

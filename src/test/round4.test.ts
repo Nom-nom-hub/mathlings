@@ -13,6 +13,7 @@ import {
   mulberry32,
 } from '../game/problems';
 import { ROUND4_SPECS } from '../game/problems-round4';
+import { ROUND5_SPECS } from '../game/problems-round5';
 import { createDefaultSave, completeLesson, addYummies, type SaveState } from '../game/storage';
 import type { LessonId, ProblemKind, WorldId } from '../game/types';
 
@@ -30,9 +31,9 @@ function complete(save: SaveState, ids: LessonId[]): SaveState {
 }
 
 describe('round 4 worlds', () => {
-  it('has 14 worlds on one journey, in three regions', () => {
-    expect(WORLDS).toHaveLength(14);
-    expect(WORLDS.map((w) => w.id)).toEqual([...OLD_WORLDS.slice(0, 5), ...NEW_WORLDS, 'mountain']);
+  it('has 17 worlds on one journey, in three regions', () => {
+    expect(WORLDS).toHaveLength(17);
+    expect(WORLDS.map((w) => w.id)).toEqual([...OLD_WORLDS.slice(0, 5), ...NEW_WORLDS, 'mountain', 'powers', 'missing', 'grid']);
     expect(REGIONS.map((r) => r.id)).toEqual(['candy', 'garden', 'mountain']);
     expect(WORLDS.filter((w) => w.region === 'candy').map((w) => w.id)).toEqual([
       'candy',
@@ -53,6 +54,9 @@ describe('round 4 worlds', () => {
       'negative',
       'ratio',
       'mountain',
+      'powers',
+      'missing',
+      'grid',
     ]);
     // Every region has at least one world and every world sits in one region.
     for (const w of WORLDS) expect(REGIONS.some((r) => r.id === w.region)).toBe(true);
@@ -105,8 +109,8 @@ describe('round 4 worlds', () => {
             expect(help.steps[help.steps.length - 1].text).toContain(String(p.answer));
             if (!help.followUp.tiny) expect(isValidProblem(help.followUp), `${lesson.id} follow-up`).toBe(true);
             expect(checkAnswer(help.followUp, help.followUp.answer)).toBe(true);
-            if (!help.followUp.tiny && !ROUND4_SPECS[lesson.id]) expect(help.followUp.prompt).not.toBe(p.prompt);
-            if (ROUND4_SPECS[lesson.id] && !help.followUp.tiny) expect(help.followUp.kind).toBe(p.kind);
+            if (!help.followUp.tiny && !ROUND4_SPECS[lesson.id] && !ROUND5_SPECS[lesson.id]) expect(help.followUp.prompt).not.toBe(p.prompt);
+            if ((ROUND4_SPECS[lesson.id] || ROUND5_SPECS[lesson.id]) && !help.followUp.tiny) expect(help.followUp.kind).toBe(p.kind);
           }
         }
       }

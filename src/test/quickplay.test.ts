@@ -84,8 +84,8 @@ describe('Quick Play', () => {
     }
     expect(sawRatio).toBe(true);
 
-    const all = createQuickPlay(saveWithCompleted(doneWorlds(14)), 4);
-    expect(all.poolWorlds).toHaveLength(14);
+    const all = createQuickPlay(saveWithCompleted(doneWorlds(17)), 4);
+    expect(all.poolWorlds).toHaveLength(17);
   });
 
   it('never asks the same problem twice in a row', () => {
@@ -192,7 +192,7 @@ describe('Quick Play', () => {
   });
 
   it('every problem in a long run is valid and has a real answer', () => {
-    let state = createQuickPlay(saveWithCompleted(doneWorlds(14)), 50);
+    let state = createQuickPlay(saveWithCompleted(doneWorlds(17)), 50);
     const rng = mulberry32(51);
     for (let i = 0; i < 300; i++) {
       const p = state.current;

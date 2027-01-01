@@ -73,6 +73,7 @@ function pathFor(phone: boolean): string {
 
 export function MapScreen({ save, onOpenWorld, onQuickPlay, onOpenPetBook, onTapEgg, onToggleMute }: Props) {
   const [petLine, setPetLine] = useState<string | null>(null);
+  const [edges, setEdges] = useState({ left: false, right: false });
   const phone = usePhone();
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const eggs = pendingEggs(save);
@@ -101,13 +102,35 @@ export function MapScreen({ save, onOpenWorld, onQuickPlay, onOpenPetBook, onTap
     }
   }, [phone, cur.x, cur.y, currentIndex]);
 
+  // Desktop: show a soft fade and a small arrow at each side where the journey continues.
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const update = () => {
+      if (phone) {
+        setEdges({ left: false, right: false });
+        return;
+      }
+      const left = el.scrollLeft > 8;
+      const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 8;
+      setEdges((old) => (old.left === left && old.right === right ? old : { left, right }));
+    };
+    update();
+    el.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      el.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [phone, currentIndex]);
+
   let speech: string;
   if (petLine) {
     speech = petLine;
   } else if (eggs.length > 0) {
     speech = 'Ooh! An egg is wobbling! Tap it to see who is inside!';
   } else if (done) {
-    speech = 'You did it! All 14 worlds are open. Let us play Quick Play!';
+    speech = `You did it! All ${WORLDS.length} worlds are open. Let us play Quick Play!`;
   } else if (worldsDone === 0 && currentIndex === 0) {
     speech = "Hi! I'm Pip. Pick a world to start!";
   } else {
@@ -155,7 +178,7 @@ export function MapScreen({ save, onOpenWorld, onQuickPlay, onOpenPetBook, onTap
       <div className="r4-map__plaque">
         <span className="world-plaque__tag">World Map</span>
         <h1 className="r4-map__title">Pick a World</h1>
-        <p className="r4-map__sub">14 worlds · 3 regions · one long journey!</p>
+        <p className="r4-map__sub">{WORLDS.length} worlds · 3 regions · one long journey!</p>
       </div>
 
       <div className="r4-scroller" ref={scrollerRef}>
@@ -172,8 +195,8 @@ export function MapScreen({ save, onOpenWorld, onQuickPlay, onOpenPetBook, onTap
               ? {
                   left: 8,
                   right: 8,
-                  top: a.y - 140,
-                  height: b.y - a.y + 290,
+                  top: a.y - 260,
+                  height: b.y - a.y + 330,
                   background: region.soft,
                   borderColor: region.color,
                 }
@@ -187,7 +210,7 @@ export function MapScreen({ save, onOpenWorld, onQuickPlay, onOpenPetBook, onTap
                 };
             return (
               <div key={region.id} className={`r4-band r4-band--${region.id}`} style={bandStyle} data-region={region.id}>
-                <div className="r4-band__banner" style={{ background: region.color, color: '#fff' }}>
+                <div className={`r4-band__banner ${first % 2 === 1 ? 'r4-band__banner--right' : ''}`} style={{ background: region.color, color: '#fff' }}>
                   <span className="r4-band__name">{region.name}</span>
                   <span className="r4-band__tag">{region.tagline}</span>
                 </div>
@@ -319,6 +342,13 @@ export function MapScreen({ save, onOpenWorld, onQuickPlay, onOpenPetBook, onTap
             </div>
           </div>
         </div>
+      </div>
+
+      <div className={`r4-edge r4-edge--left ${edges.left ? 'is-on' : ''}`} aria-hidden="true" data-edge="left">
+        <span className="r4-edge__arrow">‹</span>
+      </div>
+      <div className={`r4-edge r4-edge--right ${edges.right ? 'is-on' : ''}`} aria-hidden="true" data-edge="right">
+        <span className="r4-edge__arrow">›</span>
       </div>
 
       <button type="button" className="btn r2-quick r2-quick--map r4-quick" onClick={onQuickPlay} data-action="quick-play">
