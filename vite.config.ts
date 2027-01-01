@@ -7,7 +7,10 @@ const extraHosts = (process.env.__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS ?? '')
   .map((h) => h.trim())
   .filter(Boolean);
 
-export default defineConfig({
+// The dev server runs at the root. The GitHub Pages build is a project site,
+// so it lives under /mathlings/.
+export default defineConfig(({ command }) => ({
+  base: command === 'build' ? '/mathlings/' : '/',
   plugins: [react()],
   server: {
     host: '0.0.0.0',
@@ -24,4 +27,4 @@ export default defineConfig({
     environment: 'node',
     include: ['src/**/*.test.ts'],
   },
-});
+}));

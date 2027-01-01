@@ -448,8 +448,8 @@ export const CANDY_EXTRA: Lesson[] = build('candy', 5, [
   },
   {
     id: 'candy-make-ten-more',
-    title: 'Make Ten Again',
-    short: 'Make Ten',
+    title: 'Ten Again',
+    short: 'Ten Again',
     blurb: 'Make a ten, then add the rest up to 18.',
     icon: 'ten',
     color: '#FF8A5C',
@@ -553,7 +553,7 @@ export const ORCHARD_EXTRA: Lesson[] = build('orchard', 5, [
   {
     id: 'orchard-arrays-more',
     title: 'More Arrays',
-    short: 'Arrays',
+    short: 'More Arrays',
     blurb: 'Read rows of fruit and multiply to find the total.',
     icon: 'groups',
     color: '#F0603F',
@@ -614,8 +614,8 @@ export const PICNIC_EXTRA: Lesson[] = build('picnic', 5, [
 export const BAKERY_EXTRA: Lesson[] = build('bakery', 5, [
   {
     id: 'bakery-frac-more',
-    title: 'More Fractions',
-    short: 'More Fractions',
+    title: 'Bigger Fractions',
+    short: 'Bigger Fractions',
     blurb: 'Find a half, a quarter or a third of bigger numbers.',
     icon: 'frac',
     color: '#E8607F',
@@ -629,7 +629,7 @@ export const BAKERY_EXTRA: Lesson[] = build('bakery', 5, [
   {
     id: 'bakery-thirds-more',
     title: 'Thirds Again',
-    short: 'Thirds',
+    short: 'Thirds Again',
     blurb: 'One third and two thirds of pies up to 30.',
     icon: 'frac',
     color: '#F07898',
@@ -659,8 +659,8 @@ export const BAKERY_EXTRA: Lesson[] = build('bakery', 5, [
 export const MOUNTAIN_EXTRA: Lesson[] = build('mountain', 5, [
   {
     id: 'mountain-add-100',
-    title: 'Add to 100',
-    short: 'Add to 100',
+    title: 'Add Bigger',
+    short: 'Add Bigger',
     blurb: 'Add two big numbers with a total up to 100.',
     icon: 'plus',
     color: '#5B6FD6',

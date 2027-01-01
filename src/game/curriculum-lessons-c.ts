@@ -75,8 +75,8 @@ export const BAKERY_LESSONS: Lesson[] = makeLessons('bakery', [
   {
     id: 'more-fractions',
     index: 2,
-    title: 'More Fractions of Groups',
-    short: 'More Fractions',
+    title: 'Parts of a Group',
+    short: 'Group Parts',
     blurb: 'Two thirds and three quarters of a group.',
     icon: 'frac',
     color: '#EC6F7E',
@@ -108,8 +108,8 @@ export const BAKERY_LESSONS: Lesson[] = makeLessons('bakery', [
   {
     id: 'compare-fractions',
     index: 3,
-    title: 'Compare Fractions',
-    short: 'Compare Shares',
+    title: 'Which Share Is Bigger?',
+    short: 'Bigger Share',
     blurb: 'Which share is bigger?',
     icon: 'frac',
     color: '#C95BB0',
@@ -141,8 +141,8 @@ export const BAKERY_LESSONS: Lesson[] = makeLessons('bakery', [
   {
     id: 'compare-more',
     index: 4,
-    title: 'More Fraction Compare',
-    short: 'More Compare',
+    title: 'Compare Thirds',
+    short: 'Compare Thirds',
     blurb: 'Two thirds or one third? You decide.',
     icon: 'frac',
     color: '#E3709E',
