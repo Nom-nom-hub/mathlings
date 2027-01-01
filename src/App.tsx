@@ -29,6 +29,7 @@ import type { LessonId, WorldId } from './game/types';
 import { LessonScreen } from './components/LessonScreen';
 import { ReadingScreen } from './components/ReadingScreen';
 import { ScienceScreen } from './components/ScienceScreen';
+import { WorldTrailScreen } from './components/WorldTrailScreen';
 import { HomeScreen, type SubjectId } from './components/HomeScreen';
 import { SubjectScreen } from './components/SubjectScreen';
 import { WorldScreen } from './components/WorldScreen';
@@ -48,6 +49,7 @@ function subjectOfWorld(worldId: WorldId): SubjectId {
   const region = WORLDS.find((w) => w.id === worldId)?.region;
   if (region === 'woods') return 'reading';
   if (region === 'science') return 'science';
+  if (region === 'world') return 'world';
   return 'math';
 }
 
@@ -229,7 +231,7 @@ export default function App() {
   } else if (route.name === 'lesson') {
     const lesson = getLesson(route.lessonId);
     const region = lesson.worldId ? WORLDS.find((w) => w.id === lesson.worldId)?.region : undefined;
-    const Screen = region === 'woods' ? ReadingScreen : region === 'science' ? ScienceScreen : LessonScreen;
+    const Screen = region === 'woods' ? ReadingScreen : region === 'science' ? ScienceScreen : region === 'world' ? WorldTrailScreen : LessonScreen;
     const backFromLesson = () => {
       if (lesson.worldId) openWorld(lesson.worldId);
       else backToHome();

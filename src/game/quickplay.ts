@@ -27,7 +27,7 @@ export type QuickState = {
 function lessonsFor(pool: WorldId[]): Lesson[] {
   const out: Lesson[] = [];
   for (const world of WORLDS) {
-    if (world.region === 'woods' || world.region === 'science') continue;
+    if (world.region === 'woods' || world.region === 'science' || world.region === 'world') continue;
     if (pool.includes(world.id)) out.push(...world.lessons);
   }
   return out;
@@ -72,7 +72,7 @@ export function quickProblemFor(
 /** Start a Quick Play run. The pool is all 20 math worlds, every one open from the start. */
 export function createQuickPlay(_save: SaveState, seed: number = Date.now()): QuickState {
   const rng = mulberry32(seed);
-  const poolWorlds = WORLDS.filter((w) => w.region !== 'woods' && w.region !== 'science').map((w) => w.id);
+  const poolWorlds = WORLDS.filter((w) => w.region !== 'woods' && w.region !== 'science' && w.region !== 'world').map((w) => w.id);
   const adaptive = createAdaptive(1);
   const current = quickProblemFor(poolWorlds, 1, rng, null);
   return {

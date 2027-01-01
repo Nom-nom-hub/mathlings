@@ -115,13 +115,13 @@ describe('Science Trail curriculum', () => {
       'Materials and Mixing',
       'Sky and Space',
     ]);
-    expect(WORLDS).toHaveLength(32);
-    expect(LESSONS).toHaveLength(256);
+    expect(WORLDS).toHaveLength(38);
+    expect(LESSONS).toHaveLength(304);
     expect(MATH_WORLDS).toHaveLength(20);
-    expect(REGIONS.map((r) => r.id)).toEqual(['candy', 'garden', 'mountain', 'shores', 'woods', 'science']);
-    expect(REGIONS[REGIONS.length - 1].name).toBe('Science Trail');
-    expect(WORLDS.slice(26).map((w) => w.id)).toEqual(SCIENCE_IDS);
-    expect(WORLDS.slice(26).every((w) => w.region === 'science' && w.subject === 'science')).toBe(true);
+    expect(REGIONS.map((r) => r.id)).toEqual(['candy', 'garden', 'mountain', 'shores', 'woods', 'science', 'world']);
+    expect(REGIONS.find((r) => r.id === 'science')!.name).toBe('Science Trail');
+    expect(WORLDS.slice(26, 32).map((w) => w.id)).toEqual(SCIENCE_IDS);
+    expect(WORLDS.slice(26, 32).every((w) => w.region === 'science' && w.subject === 'science')).toBe(true);
     expect(WORLDS.slice(0, 26).every((w) => w.subject !== 'science')).toBe(true);
   });
 
@@ -203,14 +203,14 @@ describe('Science Trail curriculum', () => {
 describe('Science Trail stars and pets', () => {
   it('counts science worlds in the one star total while Math and Reading counts stay whole', () => {
     const fresh = createDefaultSave();
-    // Top bar star count is worlds done out of all worlds the game holds now: 32.
-    expect(WORLDS).toHaveLength(32);
+    // Top bar star count is worlds done out of all worlds the game holds now: 38.
+    expect(WORLDS).toHaveLength(38);
     expect(completedWorlds(fresh)).toBe(0);
     expect(MATH_WORLDS.filter((w) => isWorldCompleted(fresh, w.id))).toHaveLength(0);
     expect(WORLDS.filter((w) => w.region === 'woods')).toHaveLength(6);
     expect(WORLDS.filter((w) => w.region === 'science')).toHaveLength(6);
 
-    // One science world done: 1 of 32 stars. Math and Reading counts do not change.
+    // One science world done: 1 of 38 stars. Math and Reading counts do not change.
     const oneScience = finishWorld(fresh, 'weather-watch');
     expect(isWorldCompleted(oneScience, 'weather-watch')).toBe(true);
     expect(completedWorlds(oneScience)).toBe(1);
@@ -218,7 +218,7 @@ describe('Science Trail stars and pets', () => {
     expect(WORLDS.filter((w) => w.region === 'woods' && isWorldCompleted(oneScience, w.id))).toHaveLength(0);
     expect(WORLDS.filter((w) => w.region === 'science' && isWorldCompleted(oneScience, w.id))).toHaveLength(1);
 
-    // Finish math and reading too: their counts are still 20 and 6, and stars are 27 of 32.
+    // Finish math and reading too: their counts are still 20 and 6, and stars are 8 of 38.
     let some = oneScience;
     for (const id of ['candy', ...READING_IDS]) some = finishWorld(some, id);
     some = complete(some, ['count-on']);
@@ -227,19 +227,19 @@ describe('Science Trail stars and pets', () => {
     expect(completedWorlds(some)).toBe(8);
     expect(WORLDS.filter((w) => w.region === 'science' && isWorldCompleted(some, w.id))).toHaveLength(1);
 
-    // All 32 worlds done: the top bar shows 32 of 32.
+    // All 38 worlds done: the top bar shows 38 of 38.
     let all = fresh;
     for (const lesson of LESSONS) all = complete(all, [lesson.id]);
-    expect(completedCount(all)).toBe(256);
-    expect(completedWorlds(all)).toBe(32);
+    expect(completedCount(all)).toBe(304);
+    expect(completedWorlds(all)).toBe(38);
   });
 
-  it('has 36 pets with 6 science pets, one per science world, earned only when that world is finished', () => {
-    expect(PETS).toHaveLength(36);
-    expect(PET_IDS).toHaveLength(36);
-    expect(new Set(PETS.map((p) => p.name)).size).toBe(36);
-    expect(new Set(PETS.map((p) => p.talk.join(','))).size).toBe(36);
-    const sciencePets = PETS.slice(30);
+  it('has 42 pets with 6 science pets, one per science world, earned only when that world is finished', () => {
+    expect(PETS).toHaveLength(42);
+    expect(PET_IDS).toHaveLength(42);
+    expect(new Set(PETS.map((p) => p.name)).size).toBe(42);
+    expect(new Set(PETS.map((p) => p.talk.join(','))).size).toBe(42);
+    const sciencePets = PETS.slice(30, 36);
     expect(sciencePets).toHaveLength(6);
     expect(
       sciencePets.map((p) => (p.milestone.kind === 'world' ? p.milestone.worldId : null)),
@@ -297,7 +297,7 @@ describe('Science Trail saves', () => {
     expect(save.name).toBe('Mia');
     expect(save.muted).toBe(true);
     expect(save.createdAt).toBe(7);
-    // All 160 math and 48 reading lessons are still done: 208 done, 26 old worlds done (stars 26/32).
+    // All 160 math and 48 reading lessons are still done: 208 done, 26 old worlds done (stars 26/38).
     expect(completedCount(save)).toBe(208);
     expect(completedWorlds(save)).toBe(26);
     expect(save.lessons['count-on']).toEqual({ completed: true, yummies: 9 });
@@ -325,7 +325,7 @@ describe('Science Trail saves', () => {
     expect(completedWorlds(reloaded)).toBe(26);
     expect(reloaded.voice).toBe('google.uk.female|en-GB');
     expect(isScienceLesson('weather-watch')).toBe(false);
-    expect(LESSONS).toHaveLength(256);
+    expect(LESSONS).toHaveLength(304);
   });
 
   it('keeps old saves with only a few math lessons working and adds the new science lessons open', () => {
