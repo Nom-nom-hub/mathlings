@@ -1,0 +1,455 @@
+/* ------------------------------------------------------------------ */
+/* Round 15: fitting pass for lesson and world screens                 */
+/* Layout only: keep the art, colours, animation and Pip.              */
+/* ------------------------------------------------------------------ */
+
+/* Pip's name sits on its own line above the words, never over them. */
+.bubble__name {
+  display: block;
+  line-height: 1.1;
+  margin-bottom: 2px;
+}
+
+.r14-world__bubble,
+.r14-hello__bubble {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.r14-world__bubble .bubble__name,
+.r14-hello__bubble .bubble__name {
+  display: block;
+  margin-bottom: 0;
+  line-height: 1.05;
+}
+
+.r3-hatch__line {
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.r3-hatch__line .bubble__name {
+  display: block;
+  margin-bottom: 0;
+}
+
+/* Even the smallest phone keeps Pip's bubble name visible. */
+@media (max-width: 380px) {
+  .r14-world__buddy .r14-world__bubble {
+    display: flex;
+    font-size: 10px;
+    padding: 4px 8px;
+  }
+}
+
+/* The lesson shell never grows taller than the screen. */
+.lesson-screen {
+  min-height: 0;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+}
+
+/* Teach slides: the helper Pip and the "Big idea" label stay inside the screen. */
+.teach {
+  overflow: hidden;
+}
+
+.teach__buddy {
+  left: 14px;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  width: 88px;
+  gap: 2px;
+}
+
+.teach__buddy .bubble {
+  font-size: 10.5px;
+  line-height: 1.1;
+  padding: 2px 8px;
+  max-width: 92px;
+  border-width: 2.5px;
+  border-radius: 12px;
+  box-shadow: 0 3px 0 rgba(74, 42, 34, 0.14);
+}
+
+@media (min-width: 901px) {
+  .teach__buddy {
+    left: 14px;
+    bottom: 18px;
+    width: 92px;
+  }
+}
+
+/* Number pad: three columns, compact keys, always at the bottom. */
+.pad {
+  gap: 6px;
+  max-width: 420px;
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.pad__key,
+.pad__key--back,
+.pad__key--check {
+  height: clamp(56px, 6.6vh, 60px);
+}
+
+.pad__key {
+  border-radius: 16px;
+  font-size: clamp(23px, 3.4vh, 28px);
+  box-shadow: 0 4px 0 #e3c08f;
+}
+
+.pad__key--back {
+  box-shadow: 0 4px 0 #e8a98f;
+}
+
+.pad__key--check {
+  font-size: clamp(18px, 2.6vh, 21px);
+  box-shadow: 0 4px 0 #0e7c6b;
+}
+
+/* Practice: the question, picture and pad share the space above the top bar. */
+.problem-visual--hands {
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.problem-visual--hands .r3-play {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+
+.problem-visual--hands .r3-play__svg {
+  max-height: min(30vh, 240px);
+  width: auto;
+  max-width: 100%;
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+.problem-visual--hands .r3-play__reset {
+  margin-top: 0;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 820px) {
+  .practice {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 4px;
+    padding: 0 10px calc(10px + env(safe-area-inset-bottom, 0px));
+    overflow: hidden;
+  }
+
+  .buddy {
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    align-self: center;
+  }
+
+  .buddy__art {
+    width: 80px;
+    flex: 0 0 auto;
+  }
+
+  .bubble--buddy {
+    font-size: 14.5px;
+    padding: 6px 11px;
+    line-height: 1.2;
+    max-width: 260px;
+    text-align: left;
+    border-width: 3px;
+    border-radius: 16px;
+  }
+
+  .practice > .play {
+    flex: 1 1 auto;
+    min-height: 0;
+    align-items: stretch;
+    justify-content: center;
+  }
+
+  .practice .play > .problem-card,
+  .practice .play > .help-card {
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: 100%;
+    gap: 6px;
+    padding: 8px 10px 10px;
+    border-width: 4px;
+    border-radius: 24px;
+  }
+
+  .practice:not(.r12-practice) .play > .problem-card {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 620px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .practice .play > .help-card {
+    width: 100%;
+    max-width: 620px;
+    margin: auto;
+  }
+
+  .practice .problem-visual {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    gap: 2px;
+  }
+
+  .practice .problem-visual > .visual {
+    flex: 1 1 auto;
+    min-height: 0;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .practice .problem-visual .visual-svg {
+    width: auto;
+    max-width: 100%;
+    max-height: 100%;
+    flex: 0 1 auto;
+    min-height: 0;
+  }
+
+  .practice .problem-visual__hidden {
+    padding: 8px;
+    gap: 6px;
+  }
+
+  .practice .problem-card__chips {
+    flex: 0 0 auto;
+  }
+
+  .practice .equation {
+    flex: 0 0 auto;
+    font-size: clamp(32px, 9.5vw, 42px);
+  }
+
+  .practice .pad {
+    flex: 0 0 auto;
+    margin-top: auto;
+    gap: 6px;
+  }
+
+  .practice .problem-visual__note {
+    flex: 0 0 auto;
+  }
+
+  /* Help card: keep every step and the button inside the screen. */
+  .practice .help-card {
+    overflow: hidden;
+  }
+
+  .practice .help-card__top {
+    flex: 0 0 auto;
+    gap: 6px;
+  }
+
+  .practice .help-visual {
+    flex: 0 1 auto;
+    min-height: 0;
+    padding: 4px 8px 2px;
+  }
+
+  .practice .help-visual .visual-svg {
+    width: auto;
+    max-width: 100%;
+    max-height: min(20vh, 150px);
+    height: auto;
+  }
+
+  .practice .help-sentence {
+    flex: 0 0 auto;
+    font-size: 14.5px;
+    padding: 5px 10px;
+    line-height: 1.25;
+  }
+
+  .practice .help-steps {
+    flex: 0 1 auto;
+    min-height: 0;
+    gap: 3px;
+    overflow: hidden;
+  }
+
+  .practice .help-steps li {
+    font-size: 14.5px;
+    padding: 3px 10px 3px 28px;
+    line-height: 1.2;
+  }
+
+  .practice .help-actions {
+    flex: 0 0 auto;
+    margin-top: auto;
+  }
+
+  .practice .help-actions .btn {
+    min-width: 0;
+    padding: 9px 14px;
+    font-size: 18px;
+  }
+
+  /* Reading lessons share the same shell: fit their cards too. */
+  .r12-practice > .play {
+    align-items: center;
+  }
+
+  .r12-practice .play > .r12-question,
+  .r12-practice .play > .r12-help {
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: 100%;
+    overflow: hidden;
+  }
+
+  .r12-practice .r12-help {
+    gap: 6px;
+    padding: 8px 10px 10px;
+  }
+
+  .r12-practice .r12-help__body {
+    flex: 0 1 auto;
+    min-height: 0;
+    gap: 6px;
+  }
+
+  .r12-practice .r12-help__body .r12-pic {
+    width: 88px !important;
+    height: 88px !important;
+  }
+
+  /* Growth screen fits without scrolling. */
+  .growth {
+    overflow: hidden;
+    align-content: center;
+    gap: 4px;
+    padding: 0 10px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .growth__stage {
+    gap: 4px;
+  }
+
+  .growth__after {
+    width: clamp(132px, 36vw, 176px);
+  }
+
+  .growth__card {
+    gap: 6px;
+    padding: 12px 12px 12px;
+    border-radius: 26px;
+  }
+
+  .growth__actions {
+    gap: 8px;
+  }
+
+  .growth__actions .btn {
+    padding: 9px 12px;
+    font-size: 17px;
+  }
+}
+
+/* Short desktop windows (for example 1024 x 700): fit without scrolling. */
+@media (min-width: 821px) {
+  .practice {
+    align-items: center;
+    overflow: hidden;
+    padding-top: 0;
+  }
+
+  .practice .problem-card,
+  .practice .help-card,
+  .practice .r12-question,
+  .practice .r12-help {
+    max-height: 100%;
+    min-height: 0;
+  }
+
+  .practice .play {
+    min-height: 0;
+    max-height: 100%;
+  }
+
+  .problem-visual {
+    min-height: 0;
+  }
+
+  .practice .problem-visual .visual-svg {
+    max-height: 100%;
+    width: auto;
+    max-width: 100%;
+  }
+
+  .practice .problem-visual > .visual {
+    min-height: 0;
+    align-items: center;
+    overflow: hidden;
+  }
+}
+
+@media (min-width: 821px) and (max-height: 780px) {
+  .practice .problem-visual--hands .r3-play__svg {
+    max-height: min(29vh, 220px);
+  }
+
+  .practice .help-visual .visual-svg {
+    max-height: min(19vh, 132px);
+  }
+
+  .practice .problem-card {
+    padding: 8px 14px 10px;
+    gap: 5px;
+  }
+
+  .practice .pad {
+    gap: 5px;
+  }
+
+  .practice .pad__key,
+  .practice .pad__key--back,
+  .practice .pad__key--check {
+    height: 56px;
+  }
+
+  .teach-card {
+    gap: 6px;
+    padding: 10px 14px 12px;
+  }
+
+  .teach-card__visual .visual-svg {
+    max-height: min(22vh, 150px);
+  }
+
+  .growth {
+    padding-top: 0;
+    padding-bottom: 6px;
+  }
+}
