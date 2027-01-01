@@ -1,0 +1,239 @@
+/* ------------------------------------------------------------------ */
+/* Round 5: map fixes, round 5 worlds and the art pass on old worlds   */
+/* ------------------------------------------------------------------ */
+
+/* Desktop map: hide the raw scroll bar and show a soft edge hint instead */
+.r4-scroller {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.r4-scroller::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.r4-band__banner {
+  z-index: 3;
+}
+
+/* Desktop: a long region tagline wraps inside a capped ribbon so it stays whole at the map edge too */
+.r4-band__banner {
+  max-width: min(86%, 300px);
+  /* Sits above the band so a tall ribbon never touches the first row of stops. */
+  top: -58px;
+}
+
+.r4-band__tag {
+  white-space: normal;
+  line-height: 1.15;
+}
+
+.r4-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 68px;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  display: none;
+  align-items: center;
+}
+
+@media (min-width: 821px) {
+  .r4-edge {
+    display: flex;
+  }
+}
+
+.r4-edge.is-on {
+  opacity: 1;
+}
+
+.r4-edge--left {
+  left: 0;
+  justify-content: flex-start;
+  padding-left: 8px;
+  background: linear-gradient(to right, rgba(255, 247, 229, 0.96) 0%, rgba(255, 247, 229, 0.72) 42%, rgba(255, 247, 229, 0) 100%);
+}
+
+.r4-edge--right {
+  right: 0;
+  justify-content: flex-end;
+  padding-right: 8px;
+  background: linear-gradient(to left, rgba(255, 247, 229, 0.96) 0%, rgba(255, 247, 229, 0.72) 42%, rgba(255, 247, 229, 0) 100%);
+}
+
+.r4-edge__arrow {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #fffdf6;
+  border: 3px solid #ffb627;
+  color: #b87800;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1;
+  padding-bottom: 4px;
+  box-shadow: 0 3px 0 rgba(74, 42, 34, 0.16);
+}
+
+.r4-edge--right .r4-edge__arrow {
+  color: #b87800;
+}
+
+.r4-edge.is-on .r4-edge__arrow {
+  animation: r5-edge-nudge 1.3s ease-in-out infinite;
+}
+
+@keyframes r5-edge-nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+}
+
+/* Art pass on the six oldest worlds: bigger Pip, one idle animation, richer scenes */
+.r2-world > .r2-world__scene {
+  filter: saturate(1.12) contrast(1.04);
+}
+
+.r2-world__pip {
+  width: clamp(118px, 16vh, 152px);
+}
+
+@media (max-height: 780px) {
+  .r2-world__pip {
+    width: 116px;
+  }
+}
+
+.r2-world__pip svg,
+.r4-walker__art svg {
+  transform-origin: 50% 100%;
+  animation: r5-pip-idle 2.4s ease-in-out infinite;
+}
+
+.r4-walker__art {
+  width: clamp(92px, 9vw, 112px);
+}
+
+@keyframes r5-pip-idle {
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+  50% {
+    transform: translateY(-4px) scaleY(1.025);
+  }
+}
+
+.r5-polish {
+  pointer-events: none;
+}
+
+.r5-polish .r5-twinkle {
+  animation: r5-twinkle 2.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.r5-polish .r5-drift {
+  animation: r5-drift 5.5s ease-in-out infinite;
+}
+
+@keyframes r5-twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.7);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes r5-drift {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate(18px, 14px) rotate(22deg);
+    opacity: 0.9;
+  }
+}
+
+/* Round 5 picture tweaks */
+.r5-visual text {
+  font-family: 'Baloo 2', 'Trebuchet MS', sans-serif;
+}
+
+/* ------------------------------------------------------------------ */
+/* Phone: each region ribbon gets its own space above its first world  */
+/* ------------------------------------------------------------------ */
+
+/* ------------------------------------------------------------------ */
+/* Phone map: the journey scrolls in its own window, clear of the top  */
+/* chrome, the egg row, Pip and Quick Play, so nothing covers a label.  */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 820px) {
+  .r4-scroller {
+    scrollbar-width: none;
+    top: 128px;
+    bottom: 298px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding-bottom: 14px;
+  }
+
+  .r4-scroller::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* each region ribbon sits in its own band, full width, never cut */
+  .r4-band__banner {
+    top: 8px;
+    left: 10px;
+    right: 10px;
+    max-width: none;
+    transform: none;
+    padding: 5px 14px 7px;
+    border-width: 3px;
+    border-radius: 16px;
+    align-items: flex-start;
+    white-space: normal;
+    box-shadow: 0 3px 0 rgba(74, 42, 34, 0.16);
+  }
+
+  .r4-band__banner--right {
+    left: 10px;
+    right: 10px;
+  }
+
+  .r4-band__name {
+    font-size: 16px;
+    white-space: normal;
+    line-height: 1.14;
+    overflow-wrap: anywhere;
+  }
+
+  .r4-band__tag {
+    font-size: 9.5px;
+    white-space: normal;
+    line-height: 1.18;
+    overflow-wrap: anywhere;
+  }
+}

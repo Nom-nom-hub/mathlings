@@ -1,0 +1,364 @@
+import type { WorldId } from './types';
+
+/** The 12 collectible Mathlings. Pip stays the guide; these are the pets a kid wins. */
+export type PetId =
+  | 'taffy'
+  | 'gumdrop'
+  | 'clover'
+  | 'pebble'
+  | 'maple'
+  | 'kernel'
+  | 'muffin'
+  | 'splash'
+  | 'crust'
+  | 'cherry'
+  | 'summit'
+  | 'nimbus'
+  | 'biscuit'
+  | 'tock'
+  | 'thimble'
+  | 'bramble'
+  | 'frost'
+  | 'nova'
+  | 'pogo'
+  | 'sly'
+  | 'tally'
+  | 'mango'
+  | 'jigsaw'
+  | 'cliff';
+
+export type PetMilestone =
+  | { kind: 'world'; worldId: WorldId; hint: string }
+  | { kind: 'lessons'; count: number; hint: string };
+
+export type Pet = {
+  id: PetId;
+  /** Her name, for example "Taffy". */
+  name: string;
+  /** What kind of Mathling she is, for example "Candy Bunny". */
+  species: string;
+  /** Main body colour. */
+  color: string;
+  colorDark: string;
+  accent: string;
+  /** One word that describes her. */
+  personality: string;
+  /** The one line she says when she hatches and in the Pet Book. */
+  line: string;
+  /** Her own talking blip pattern: notes in Hz, low to high. */
+  talk: number[];
+  /** The real milestone that earns her egg. */
+  milestone: PetMilestone;
+};
+
+/** Pip the guide's own talking pattern. */
+export const PIP_TALK = [330, 392, 440, 392];
+
+export const PETS: Pet[] = [
+  {
+    id: 'taffy',
+    name: 'Taffy',
+    species: 'Candy Bunny',
+    color: '#FF8FB0',
+    colorDark: '#C24E78',
+    accent: '#FFE066',
+    personality: 'bouncy',
+    line: 'Boing boing! I love sweet sums!',
+    talk: [660, 880, 1100, 1320],
+    milestone: { kind: 'lessons', count: 5, hint: 'Finish 5 lessons' },
+  },
+  {
+    id: 'gumdrop',
+    name: 'Gumdrop',
+    species: 'Gumdrop Turtle',
+    color: '#58C9A5',
+    colorDark: '#1E8F78',
+    accent: '#FFB0C8',
+    personality: 'steady',
+    line: 'Slow and steady, we got this.',
+    talk: [262, 294, 330, 294],
+    milestone: { kind: 'world', worldId: 'candy', hint: 'Finish Candy Cove' },
+  },
+  {
+    id: 'clover',
+    name: 'Clover',
+    species: 'Garden Cat',
+    color: '#6FD08C',
+    colorDark: '#2E8B57',
+    accent: '#FFD447',
+    personality: 'curious',
+    line: 'Meow! Let us grow big numbers!',
+    talk: [494, 587, 659, 784, 659],
+    milestone: { kind: 'lessons', count: 10, hint: 'Finish 10 lessons' },
+  },
+  {
+    id: 'pebble',
+    name: 'Pebble',
+    species: 'Seed Hedgehog',
+    color: '#E8A85C',
+    colorDark: '#A86A1E',
+    accent: '#7ADDBD',
+    personality: 'proud',
+    line: 'I counted every one of my spikes!',
+    talk: [370, 415, 370, 494],
+    milestone: { kind: 'world', worldId: 'garden', hint: 'Finish Tens & Ones Garden' },
+  },
+  {
+    id: 'maple',
+    name: 'Maple',
+    species: 'Orchard Fox',
+    color: '#F2843A',
+    colorDark: '#B54E12',
+    accent: '#FFF1C4',
+    personality: 'clever',
+    line: 'Rows of apples, rows of fun!',
+    talk: [523, 659, 587, 784],
+    milestone: { kind: 'lessons', count: 15, hint: 'Finish 15 lessons' },
+  },
+  {
+    id: 'kernel',
+    name: 'Kernel',
+    species: 'Popcorn Chick',
+    color: '#FFD447',
+    colorDark: '#C98A00',
+    accent: '#FF7A59',
+    personality: 'chirpy',
+    line: 'Peep peep! Times tables are easy!',
+    talk: [1046, 1175, 1318, 1568],
+    milestone: { kind: 'world', worldId: 'orchard', hint: 'Finish Array Orchard' },
+  },
+  {
+    id: 'muffin',
+    name: 'Muffin',
+    species: 'Picnic Penguin',
+    color: '#4C86E8',
+    colorDark: '#1A4FA8',
+    accent: '#FFB0C8',
+    personality: 'fair',
+    line: 'Sharing is caring. Let us split it!',
+    talk: [392, 440, 523, 440],
+    milestone: { kind: 'lessons', count: 20, hint: 'Finish 20 lessons' },
+  },
+  {
+    id: 'splash',
+    name: 'Splash',
+    species: 'Berry Seal',
+    color: '#4CC9F0',
+    colorDark: '#1479A8',
+    accent: '#FF5C7A',
+    personality: 'giggly',
+    line: 'Splash! Every plate gets the same!',
+    talk: [587, 698, 784, 880, 1046],
+    milestone: { kind: 'world', worldId: 'picnic', hint: 'Finish Sharing Picnic' },
+  },
+  {
+    id: 'crust',
+    name: 'Crust',
+    species: 'Pie Hamster',
+    color: '#F2C879',
+    colorDark: '#B8842E',
+    accent: '#FF8FB0',
+    personality: 'sweet',
+    line: 'Mmm, I love a big slice!',
+    talk: [330, 370, 440, 370, 330],
+    milestone: { kind: 'lessons', count: 25, hint: 'Finish 25 lessons' },
+  },
+  {
+    id: 'cherry',
+    name: 'Cherry',
+    species: 'Berry Ladybug',
+    color: '#E8508A',
+    colorDark: '#9C2A5E',
+    accent: '#FFE066',
+    personality: 'kind',
+    line: 'Half for you and half for me!',
+    talk: [659, 784, 880, 784, 659],
+    milestone: { kind: 'world', worldId: 'bakery', hint: 'Finish Fraction Pie Bakery' },
+  },
+  {
+    id: 'summit',
+    name: 'Summit',
+    species: 'Mountain Owl',
+    color: '#7C8FF0',
+    colorDark: '#3A4BB5',
+    accent: '#FFE066',
+    personality: 'wise',
+    line: 'Whoo! We climbed to one hundred!',
+    talk: [220, 262, 330, 392],
+    milestone: { kind: 'lessons', count: 30, hint: 'Finish 30 lessons' },
+  },
+  {
+    id: 'nimbus',
+    name: 'Nimbus',
+    species: 'Cloud Dragon',
+    color: '#B48CF2',
+    colorDark: '#6B43B8',
+    accent: '#FFD447',
+    personality: 'brave',
+    line: 'Roar! I can count to one thousand!',
+    talk: [294, 392, 494, 659, 784],
+    milestone: { kind: 'world', worldId: 'mountain', hint: 'Finish Big Number Mountain' },
+  },
+  {
+    id: 'biscuit',
+    name: 'Biscuit',
+    species: 'Coin Puppy',
+    color: '#D99A5B',
+    colorDark: '#9A5E22',
+    accent: '#FFE066',
+    personality: 'eager',
+    line: 'Woof! I found a shiny coin!',
+    talk: [392, 523, 659, 523],
+    milestone: { kind: 'lessons', count: 38, hint: 'Finish 38 lessons' },
+  },
+  {
+    id: 'tock',
+    name: 'Tock',
+    species: 'Clock Mouse',
+    color: '#7A8FA8',
+    colorDark: '#3E4E66',
+    accent: '#FFD447',
+    personality: 'punctual',
+    line: 'Tick tock! It is always a good time!',
+    talk: [880, 784, 880, 988],
+    milestone: { kind: 'lessons', count: 47, hint: 'Finish 47 lessons' },
+  },
+  {
+    id: 'thimble',
+    name: 'Thimble',
+    species: 'Measure Bee',
+    color: '#FFB000',
+    colorDark: '#A87400',
+    accent: '#4A2A22',
+    personality: 'busy',
+    line: 'Buzz! Let us measure it together!',
+    talk: [523, 587, 659, 784, 659],
+    milestone: { kind: 'lessons', count: 56, hint: 'Finish 56 lessons' },
+  },
+  {
+    id: 'bramble',
+    name: 'Bramble',
+    species: 'Story Frog',
+    color: '#4FB06A',
+    colorDark: '#1E7A3A',
+    accent: '#FFE066',
+    personality: 'dreamy',
+    line: 'Ribbit! Every story has a sum!',
+    talk: [330, 392, 440, 392, 440],
+    milestone: { kind: 'lessons', count: 65, hint: 'Finish 65 lessons' },
+  },
+  {
+    id: 'frost',
+    name: 'Frost',
+    species: 'Below-Zero Yeti',
+    color: '#B8DCF2',
+    colorDark: '#4A86B0',
+    accent: '#FFFFFF',
+    personality: 'bold',
+    line: 'Brrr! Below zero is cool!',
+    talk: [220, 196, 262, 196],
+    milestone: { kind: 'lessons', count: 74, hint: 'Finish 74 lessons' },
+  },
+  {
+    id: 'nova',
+    name: 'Nova',
+    species: 'Ratio Rocket',
+    color: '#FF5C7A',
+    colorDark: '#B02A48',
+    accent: '#FFE066',
+    personality: 'daring',
+    line: 'Zoom! Two for you and three for me!',
+    talk: [784, 880, 1047, 1175],
+    milestone: { kind: 'lessons', count: 83, hint: 'Finish 83 lessons' },
+  },
+  {
+    id: 'sly',
+    name: 'Sly',
+    species: 'Riddle Cat',
+    color: '#E8A04A',
+    colorDark: '#9A5E16',
+    accent: '#FFE066',
+    personality: 'sly',
+    line: 'The clue gives it away!',
+    talk: [294, 330, 392, 330],
+    milestone: { kind: 'lessons', count: 96, hint: 'Finish 96 lessons' },
+  },
+  {
+    id: 'tally',
+    name: 'Tally',
+    species: 'Data Squirrel',
+    color: '#7A9EF0',
+    colorDark: '#3652B0',
+    accent: '#FFD447',
+    personality: 'tidy',
+    line: 'I count every nut in my chart!',
+    talk: [523, 587, 659, 880],
+    milestone: { kind: 'lessons', count: 110, hint: 'Finish 110 lessons' },
+  },
+  {
+    id: 'mango',
+    name: 'Mango',
+    species: 'Chance Parrot',
+    color: '#FFB030',
+    colorDark: '#B06A00',
+    accent: '#33B7A0',
+    personality: 'bright',
+    line: 'Red is the most likely!',
+    talk: [784, 659, 880, 1046],
+    milestone: { kind: 'lessons', count: 124, hint: 'Finish 124 lessons' },
+  },
+  {
+    id: 'pogo',
+    name: 'Pogo',
+    species: 'Lagoon Frog',
+    color: '#4FC978',
+    colorDark: '#1E8A4A',
+    accent: '#FFE066',
+    personality: 'lucky',
+    line: 'Let us give it a spin!',
+    talk: [392, 494, 587, 494],
+    milestone: { kind: 'world', worldId: 'lagoon', hint: 'Finish Lucky Lagoon' },
+  },
+  {
+    id: 'jigsaw',
+    name: 'Jigsaw',
+    species: 'Puzzle Raccoon',
+    color: '#9A7AD8',
+    colorDark: '#5A3EA0',
+    accent: '#FFE066',
+    personality: 'sharp',
+    line: 'Every piece has its place!',
+    talk: [440, 523, 659, 523],
+    milestone: { kind: 'lessons', count: 140, hint: 'Finish 140 lessons' },
+  },
+  {
+    id: 'cliff',
+    name: 'Cliff',
+    species: 'Chart Goat',
+    color: '#6A8FD8',
+    colorDark: '#2E52A0',
+    accent: '#FFFFFF',
+    personality: 'sturdy',
+    line: 'The tallest bar is the most!',
+    talk: [330, 392, 494, 392],
+    milestone: { kind: 'lessons', count: 152, hint: 'Finish 152 lessons' },
+  },
+];
+
+export const PET_IDS: PetId[] = PETS.map((p) => p.id);
+
+export const PET_BY_ID: Record<PetId, Pet> = PETS.reduce(
+  (map, pet) => {
+    map[pet.id] = pet;
+    return map;
+  },
+  {} as Record<PetId, Pet>,
+);
+
+export function getPet(id: PetId): Pet {
+  return PET_BY_ID[id];
+}
+
+export function isPetId(value: unknown): value is PetId {
+  return typeof value === 'string' && (PET_IDS as string[]).includes(value);
+}

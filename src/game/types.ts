@@ -1,0 +1,197 @@
+export type WorldId =
+  | 'candy'
+  | 'garden'
+  | 'orchard'
+  | 'picnic'
+  | 'bakery'
+  | 'money'
+  | 'time'
+  | 'shapes'
+  | 'measure'
+  | 'story'
+  | 'decimal'
+  | 'negative'
+  | 'ratio'
+  | 'mountain'
+  | 'powers'
+  | 'missing'
+  | 'grid'
+  | 'lagoon'
+  | 'riddle'
+  | 'charts';
+
+export type WorldIcon =
+  | 'candy'
+  | 'garden'
+  | 'orchard'
+  | 'picnic'
+  | 'bakery'
+  | 'money'
+  | 'time'
+  | 'shapes'
+  | 'measure'
+  | 'story'
+  | 'decimal'
+  | 'negative'
+  | 'ratio'
+  | 'mountain'
+  | 'powers'
+  | 'missing'
+  | 'grid'
+  | 'lagoon'
+  | 'riddle'
+  | 'charts';
+
+/** The four regions of the long journey map. */
+export type RegionId = 'candy' | 'garden' | 'mountain' | 'shores';
+
+/** 30 lesson ids. World 1 keeps the round 1 ids. */
+export type LessonId = string;
+
+export type Step = 1 | 2 | 3;
+
+export type ProblemKind =
+  // round 1
+  | 'add'
+  | 'sub'
+  | 'addsub'
+  | 'subadd'
+  // world 2: numbers to 100
+  | 'seq'
+  | 'place'
+  | 'compare'
+  // world 3: multiplication
+  | 'mul'
+  // world 4: division
+  | 'div'
+  | 'divgroup'
+  | 'mulmissing'
+  // world 5: fractions
+  | 'frac'
+  | 'fraccompare'
+  // world 6: big numbers
+  | 'add100'
+  | 'sub100'
+  | 'hundreds'
+  // round 4 worlds
+  | 'money'
+  | 'clock'
+  | 'shape'
+  | 'pattern'
+  | 'symmetry'
+  | 'measure'
+  | 'story'
+  | 'decimal'
+  | 'negative'
+  | 'ratio'
+  // round 5 worlds
+  | 'power'
+  | 'missing'
+  | 'grid'
+  // round 7 worlds
+  | 'chance'
+  | 'logic'
+  | 'data';
+
+export type Problem = {
+  id: string;
+  lessonId: LessonId;
+  kind: ProblemKind;
+  a: number;
+  b: number;
+  c: number;
+  step: Step;
+  /** The display sentence, for example "8 + 3" or "Half of 8". */
+  prompt: string;
+  /** Always produced by calcAnswer at generation time. */
+  answer: number;
+  /** Which flavour of the kind, for example 'rods', 'half', 'times'. */
+  variant?: string;
+  /** True for the hand-made tiny follow-up asked after a slip on a step 1 problem. */
+  tiny?: boolean;
+};
+
+export type HelpStep = {
+  text: string;
+  /** How much of the picture to show. 0 plain, 1 first step, 2 second step, 3 full answer. */
+  reveal: number;
+};
+
+export type Help = {
+  problem: Problem;
+  given: number | null;
+  sentence: string;
+  steps: HelpStep[];
+  followUp: Problem;
+};
+
+export type TeachSlide = {
+  title: string;
+  /** Short label for the slide, for example "Big idea". */
+  tag?: string;
+  lines: string[];
+  problem: Problem;
+  /** How much of the picture to show. */
+  reveal: number;
+  hint?: string;
+};
+
+export type LessonIcon =
+  | 'count-on'
+  | 'ten'
+  | 'plus'
+  | 'back'
+  | 'mix'
+  | 'skip'
+  | 'compare'
+  | 'groups'
+  | 'times'
+  | 'share'
+  | 'groups-of'
+  | 'frac'
+  | 'hundreds'
+  | 'plus100'
+  | 'coin'
+  | 'clock'
+  | 'shape'
+  | 'ruler'
+  | 'story'
+  | 'percent'
+  | 'below'
+  | 'ratio'
+  | 'power'
+  | 'box'
+  | 'map'
+  | 'dice'
+  | 'puzzle'
+  | 'chart';
+
+export type Lesson = {
+  id: LessonId;
+  worldId: WorldId;
+  index: number;
+  title: string;
+  short: string;
+  blurb: string;
+  icon: LessonIcon;
+  color: string;
+  colorDark: string;
+  teach: TeachSlide[];
+  guidedCount: number;
+  challengeCount: number;
+};
+
+export type World = {
+  id: WorldId;
+  index: number;
+  name: string;
+  subtitle: string;
+  blurb: string;
+  color: string;
+  colorDark: string;
+  accent: string;
+  icon: WorldIcon;
+  /** Which part of the long journey map this world sits in. */
+  region: RegionId;
+  lessons: Lesson[];
+};

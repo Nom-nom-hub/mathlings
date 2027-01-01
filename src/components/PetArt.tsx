@@ -1,0 +1,62 @@
+import type { PetId } from '../game/pet-data';
+import { PetTaffy, PetGumdrop, PetClover, PetPebble } from './art/pets1';
+import { PetMaple, PetKernel, PetMuffin, PetSplash } from './art/pets2';
+import { PetCrust, PetCherry, PetSummit, PetNimbus } from './art/pets3';
+import { PetBiscuit, PetTock, PetThimble, PetBramble, PetFrost, PetNova } from './art/pets4';
+import { PetPogo, PetSly, PetTally, PetMango, PetJigsaw, PetCliff } from './art/pets5';
+
+/** The hand-built SVG art for one collectible Mathling. */
+export function PetArt({ id, className = '' }: { id: PetId; className?: string }) {
+  switch (id) {
+    case 'taffy':
+      return <PetTaffy className={className} />;
+    case 'gumdrop':
+      return <PetGumdrop className={className} />;
+    case 'clover':
+      return <PetClover className={className} />;
+    case 'pebble':
+      return <PetPebble className={className} />;
+    case 'maple':
+      return <PetMaple className={className} />;
+    case 'kernel':
+      return <PetKernel className={className} />;
+    case 'muffin':
+      return <PetMuffin className={className} />;
+    case 'splash':
+      return <PetSplash className={className} />;
+    case 'crust':
+      return <PetCrust className={className} />;
+    case 'cherry':
+      return <PetCherry className={className} />;
+    case 'summit':
+      return <PetSummit className={className} />;
+    case 'nimbus':
+      return <PetNimbus className={className} />;
+    case 'biscuit':
+      return <PetBiscuit className={className} />;
+    case 'tock':
+      return <PetTock className={className} />;
+    case 'thimble':
+      return <PetThimble className={className} />;
+    case 'bramble':
+      return <PetBramble className={className} />;
+    case 'frost':
+      return <PetFrost className={className} />;
+    case 'nova':
+      return <PetNova className={className} />;
+    case 'pogo':
+      return <PetPogo className={className} />;
+    case 'sly':
+      return <PetSly className={className} />;
+    case 'tally':
+      return <PetTally className={className} />;
+    case 'mango':
+      return <PetMango className={className} />;
+    case 'jigsaw':
+      return <PetJigsaw className={className} />;
+    case 'cliff':
+      return <PetCliff className={className} />;
+    default:
+      return null;
+  }
+}
