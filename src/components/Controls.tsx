@@ -263,6 +263,48 @@ export function LessonGlyph({ icon, size = 34 }: { icon: LessonIcon; size?: numb
           <rect x="23" y="6" width="5" height="19" rx="1.6" fill="currentColor" />
         </g>
       )}
+      {icon === 'letters' && (
+        <g>
+          <rect x="4" y="8" width="13" height="20" rx="4" {...common} />
+          <rect x="19" y="8" width="13" height="20" rx="4" {...common} />
+          <path d="M8 23 L10.5 13 L13 23 M8.6 20 H12.4" {...common} strokeWidth="2.8" />
+          <path d="M23 13 H27 A3 3 0 0 1 27 19 H23 Z M23 19 H28 A3 3 0 0 1 28 23 H23 Z" {...common} strokeWidth="2.6" />
+        </g>
+      )}
+      {icon === 'rhyme' && (
+        <g>
+          <ellipse cx="12" cy="26" rx="5" ry="4" fill="currentColor" />
+          <ellipse cx="26" cy="22" rx="5" ry="4" fill="currentColor" />
+          <path d="M16 26 V9 L30 5 V22" {...common} strokeWidth="3" />
+        </g>
+      )}
+      {icon === 'sight' && (
+        <g>
+          <path d="M4 18 Q18 5 32 18 Q18 31 4 18 Z" {...common} />
+          <circle cx="18" cy="18" r="5.5" fill="currentColor" />
+          <circle cx="16" cy="16" r="1.8" fill="#fff" stroke="none" />
+        </g>
+      )}
+      {icon === 'buildword' && (
+        <g>
+          <rect x="4" y="12" width="12" height="12" rx="3" {...common} />
+          <rect x="20" y="12" width="12" height="12" rx="3" {...common} />
+          <path d="M10 18 H10.2 M26 18 H26.2" {...common} strokeWidth="3.6" />
+          <path d="M18 5 V31 M13 9 L18 4 L23 9" {...common} strokeWidth="3" />
+        </g>
+      )}
+      {icon === 'meanings' && (
+        <g>
+          <path d="M4 9 H20 a4 4 0 0 1 4 4 V20 a4 4 0 0 1 -4 4 H14 L8 29 V24 H4 a4 4 0 0 1 -4 -4 V13 a4 4 0 0 1 4 -4 Z" {...common} />
+          <path d="M14 12 H27 a4 4 0 0 1 4 4 V24 a4 4 0 0 1 -4 4 H27 L22 32 V28 H14" {...common} strokeWidth="2.8" />
+        </g>
+      )}
+      {icon === 'book' && (
+        <g>
+          <path d="M4 9 C 9 6, 14 6, 18 9 C 22 6, 27 6, 32 9 V27 C 27 24, 22 24, 18 27 C 14 24, 9 24, 4 27 Z" {...common} />
+          <path d="M18 9 V27 M8 14 H14 M8 19 H14 M22 14 H28 M22 19 H28" {...common} strokeWidth="2.6" />
+        </g>
+      )}
     </svg>
   );
 }

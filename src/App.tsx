@@ -27,6 +27,7 @@ import {
 } from './game/profiles';
 import type { LessonId, WorldId } from './game/types';
 import { LessonScreen } from './components/LessonScreen';
+import { ReadingScreen } from './components/ReadingScreen';
 import { MapScreen } from './components/MapScreen';
 import { WorldScreen } from './components/WorldScreen';
 import { QuickPlayScreen } from './components/QuickPlayScreen';
@@ -213,8 +214,9 @@ export default function App() {
   } else if (route.name === 'lesson') {
     const lesson = getLesson(route.lessonId);
     const hasNext = LESSONS.some((l) => !isLessonCompleted(save, l.id));
+    const Screen = lesson.worldId && WORLDS.find((w) => w.id === lesson.worldId)?.region === 'woods' ? ReadingScreen : LessonScreen;
     screen = (
-      <LessonScreen
+      <Screen
         key={`${route.lessonId}-${route.run}`}
         lesson={lesson}
         save={save}

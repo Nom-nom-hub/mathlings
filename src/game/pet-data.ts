@@ -25,7 +25,13 @@ export type PetId =
   | 'tally'
   | 'mango'
   | 'jigsaw'
-  | 'cliff';
+  | 'cliff'
+  | 'wren'
+  | 'quill'
+  | 'echo'
+  | 'rune'
+  | 'poppy'
+  | 'fable';
 
 export type PetMilestone =
   | { kind: 'world'; worldId: WorldId; hint: string }
@@ -342,6 +348,79 @@ export const PETS: Pet[] = [
     line: 'The tallest bar is the most!',
     talk: [330, 392, 494, 392],
     milestone: { kind: 'lessons', count: 152, hint: 'Finish 152 lessons' },
+  },
+  // Round 12: reading pets, one for each Word Woods world.
+  {
+    id: 'wren',
+    name: 'Wren',
+    species: 'Letter Wren',
+    color: '#5B8FE8',
+    colorDark: '#2A55A8',
+    accent: '#FFE066',
+    personality: 'chatty',
+    line: 'Every letter has a sound!',
+    talk: [740, 880, 988, 880, 740],
+    milestone: { kind: 'world', worldId: 'letter-sounds', hint: 'Finish Letter Sounds' },
+  },
+  {
+    id: 'quill',
+    name: 'Quill',
+    species: 'Rhyme Porcupine',
+    color: '#E07A5F',
+    colorDark: '#9C4428',
+    accent: '#FFD447',
+    personality: 'poetic',
+    line: 'Listen: cat, hat, bat! They rhyme!',
+    talk: [440, 523, 440, 587, 523],
+    milestone: { kind: 'world', worldId: 'rhyme-time', hint: 'Finish Rhyme Time' },
+  },
+  {
+    id: 'echo',
+    name: 'Echo',
+    species: 'Sight Bat',
+    color: '#8A74D8',
+    colorDark: '#4F3AA8',
+    accent: '#FFE066',
+    personality: 'sharp-eyed',
+    line: 'I know that word by sight!',
+    talk: [1175, 988, 1175, 1318],
+    milestone: { kind: 'world', worldId: 'sight-words', hint: 'Finish Sight Words' },
+  },
+  {
+    id: 'rune',
+    name: 'Rune',
+    species: 'Word Builder Beaver',
+    color: '#C98A4A',
+    colorDark: '#85521E',
+    accent: '#7ADDBD',
+    personality: 'handy',
+    line: 'Drag a letter and make a word!',
+    talk: [349, 415, 494, 415, 349],
+    milestone: { kind: 'world', worldId: 'build-a-word', hint: 'Finish Build a Word' },
+  },
+  {
+    id: 'poppy',
+    name: 'Poppy',
+    species: 'Meaning Mouse',
+    color: '#F2A65A',
+    colorDark: '#B86A1E',
+    accent: '#FF8FB0',
+    personality: 'thoughtful',
+    line: 'Words have meanings. Let us sort them!',
+    talk: [622, 740, 831, 740, 622],
+    milestone: { kind: 'world', worldId: 'word-meanings', hint: 'Finish Word Meanings' },
+  },
+  {
+    id: 'fable',
+    name: 'Fable',
+    species: 'Story Deer',
+    color: '#4FAE8A',
+    colorDark: '#1E7A58',
+    accent: '#FFE066',
+    personality: 'imaginative',
+    line: 'Once upon a time...',
+    talk: [262, 311, 370, 440, 370],
+    milestone: { kind: 'world', worldId: 'story-time', hint: 'Finish Story Time' },
   },
 ];
 

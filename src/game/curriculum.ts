@@ -26,6 +26,7 @@ import {
   ORCHARD_EXTRA,
   PICNIC_EXTRA,
 } from './curriculum-lessons-f';
+import { READING_WORLDS } from './reading-curriculum';
 import type { Lesson, LessonIcon, LessonId, RegionId, World, WorldId, WorldIcon } from './types';
 
 /* ------------------------------------------------------------------ */
@@ -293,6 +294,34 @@ export const WORLDS: World[] = [
     region: 'shores',
     lessons: DATA_LESSONS,
   },
+  // Round 12: the Reading Trail, after the four math regions.
+  ...READING_WORLDS.map((rw, wi): World => ({
+    id: rw.id,
+    index: 20 + wi,
+    name: rw.name,
+    subtitle: rw.subtitle,
+    blurb: rw.blurb,
+    color: rw.color,
+    colorDark: rw.colorDark,
+    accent: rw.accent,
+    icon: rw.icon,
+    region: 'woods',
+    subject: 'reading',
+    lessons: rw.lessons.map((rl, li): Lesson => ({
+      id: rl.id,
+      worldId: rw.id,
+      index: li,
+      title: rl.title,
+      short: rl.short,
+      blurb: rl.blurb,
+      icon: rl.icon,
+      color: rl.color,
+      colorDark: rl.colorDark,
+      teach: [],
+      guidedCount: 4,
+      challengeCount: 2,
+    })),
+  })),
 ];
 
 /* ------------------------------------------------------------------ */
@@ -341,6 +370,14 @@ export const REGIONS: Region[] = [
     colorDark: '#0E7A6E',
     soft: '#DFF8F3',
   },
+  {
+    id: 'woods',
+    name: 'Word Woods',
+    tagline: 'Reading: letter sounds, words and stories',
+    color: '#2F9E6A',
+    colorDark: '#1B6B43',
+    soft: '#E7F6E8',
+  },
 ];
 
 export const REGION_BY_ID: Record<RegionId, Region> = REGIONS.reduce(
@@ -365,6 +402,10 @@ export const WORLD_BY_ID: Record<WorldId, World> = WORLDS.reduce(
   },
   {} as Record<WorldId, World>,
 );
+
+/** Math worlds only: Quick Play and math problem tests ignore the reading worlds. */
+export const MATH_WORLDS: World[] = WORLDS.filter((w) => w.region !== 'woods');
+export const READING_WORLD_IDS = READING_WORLDS.map((w) => w.id);
 
 /** Round 1 compatibility alias. */
 export const WORLD = {

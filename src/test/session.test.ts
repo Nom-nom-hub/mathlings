@@ -11,12 +11,13 @@ import {
 } from '../game/session';
 import { checkAnswer, isValidProblem } from '../game/problems';
 import type { LessonId } from '../game/types';
-import { WORLDS } from '../game/curriculum';
+import { MATH_WORLDS, WORLDS } from '../game/curriculum';
 
-const IDS: LessonId[] = WORLDS.flatMap((w) => w.lessons.map((l) => l.id));
+const IDS: LessonId[] = MATH_WORLDS.flatMap((w) => w.lessons.map((l) => l.id));
 
-it('covers all 160 lessons', () => {
+it('covers all 160 math lessons (and the 48 reading lessons sit beside them)', () => {
   expect(IDS).toHaveLength(160);
+  expect(WORLDS.flatMap((w) => w.lessons)).toHaveLength(208);
 });
 
 function answerRight(session: LessonSession, seed: number) {

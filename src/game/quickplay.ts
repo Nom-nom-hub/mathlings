@@ -27,6 +27,7 @@ export type QuickState = {
 function lessonsFor(pool: WorldId[]): Lesson[] {
   const out: Lesson[] = [];
   for (const world of WORLDS) {
+    if (world.region === 'woods') continue;
     if (pool.includes(world.id)) out.push(...world.lessons);
   }
   return out;
@@ -71,7 +72,7 @@ export function quickProblemFor(
 /** Start a Quick Play run. The pool is the worlds the kid has opened so far. */
 export function createQuickPlay(save: SaveState, seed: number = Date.now()): QuickState {
   const rng = mulberry32(seed);
-  const poolWorlds = WORLDS.filter((w) => isWorldUnlocked(save, w.id)).map((w) => w.id);
+  const poolWorlds = WORLDS.filter((w) => w.region !== 'woods' && isWorldUnlocked(save, w.id)).map((w) => w.id);
   const adaptive = createAdaptive(1);
   const current = quickProblemFor(poolWorlds, 1, rng, null);
   return {

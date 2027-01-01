@@ -1,0 +1,808 @@
+/* Round 12: Word Woods, the Reading Trail */
+
+/* ------------------------------------------------------------------ */
+/* Shared reading pieces                                               */
+/* ------------------------------------------------------------------ */
+
+.r12-lesson {
+  --r12-soft: #fff7e6;
+  --r12-line: #ead2ae;
+}
+
+.r12-progress {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.r12-pic {
+  display: inline-flex;
+  flex: 0 0 auto;
+  border-radius: 26px;
+  filter: drop-shadow(0 3px 0 rgba(74, 42, 34, 0.12));
+}
+
+.r12-pic svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.r12-speak {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 3px solid #ffffff;
+  background: #3e9fe8;
+  color: #ffffff;
+  box-shadow: 0 4px 0 #1a66b5;
+  transition: transform 0.08s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.08s, background 0.12s;
+}
+
+.r12-speak:hover {
+  background: #58aef0;
+}
+
+.r12-speak:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #1a66b5;
+}
+
+.r12-speak--sm {
+  width: 42px;
+  height: 42px;
+}
+
+.r12-speak--sm svg {
+  width: 22px;
+  height: 22px;
+}
+
+.r12-speak--md {
+  width: 48px;
+  height: 48px;
+}
+
+.r12-speak--lg {
+  width: 58px;
+  height: 58px;
+  box-shadow: 0 5px 0 #1a66b5;
+}
+
+.r12-speak--lg svg {
+  width: 30px;
+  height: 30px;
+}
+
+/* map band decoration */
+.r4-band--woods {
+  background-image: radial-gradient(rgba(47, 158, 106, 0.22) 2px, transparent 2px);
+  background-size: 22px 22px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Teach                                                               */
+/* ------------------------------------------------------------------ */
+
+.r12-teach-card {
+  max-width: 720px;
+  gap: clamp(8px, 1.2vh, 12px);
+}
+
+.r12-teach-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.r12-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--lesson-color, #2f9e6a);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 15px;
+  border: 3px solid #ffffff;
+  box-shadow: 0 3px 0 rgba(74, 42, 34, 0.14);
+}
+
+.r12-teach-card__step {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.r12-teach-card__title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(26px, 3.4vw, 38px);
+  line-height: 1.05;
+  color: var(--ink);
+}
+
+.r12-teach-card__art {
+  display: flex;
+  justify-content: center;
+}
+
+.r12-bigread {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 8px 16px;
+  border-radius: 22px;
+  background: #fff3dc;
+  border: 3px dashed #e6b97f;
+}
+
+.r12-bigread__text {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(32px, 4.6vw, 50px);
+  line-height: 1.05;
+  color: var(--ink);
+  letter-spacing: 1px;
+  word-break: break-word;
+}
+
+.r12-bigread__text--small {
+  font-size: clamp(22px, 2.8vw, 30px);
+  letter-spacing: 0;
+}
+
+.r12-bigread__label {
+  font-family: var(--font-body);
+  font-weight: 800;
+  color: var(--ink-soft);
+  font-size: 16px;
+}
+
+.r12-bigread--soft {
+  background: #f4f0ff;
+  border-color: #d8d0ff;
+  justify-content: flex-start;
+}
+
+.r12-teach-lines {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.r12-teach-lines p {
+  flex: 1 1 260px;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: clamp(17px, 1.9vw, 21px);
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.r12-next {
+  align-self: center;
+  min-width: 220px;
+  padding: 12px 26px;
+  font-size: 22px;
+}
+
+.r12-next--compact {
+  min-width: 160px;
+  padding: 10px 18px;
+  font-size: 19px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Practice                                                            */
+/* ------------------------------------------------------------------ */
+
+.r12-question {
+  max-width: 660px;
+  gap: clamp(7px, 1.1vh, 11px);
+}
+
+.r12-question--right {
+  background: linear-gradient(180deg, #fffdf6, #effbf5);
+}
+
+.r12-promptrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.r12-prompt {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(20px, 2.4vw, 25px);
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.r12-readrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.r12-readrow__main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.r12-readrow--small {
+  justify-content: flex-start;
+}
+
+.r12-readrow--small .r12-bigread {
+  width: 100%;
+}
+
+.r12-story {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 22px;
+  background: #f4f0ff;
+  border: 3px solid #d8d0ff;
+}
+
+.r12-story__art {
+  flex: 0 0 auto;
+}
+
+.r12-story__text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.r12-story__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.r12-story__head h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 23px;
+  color: #4f3aa8;
+  line-height: 1.1;
+}
+
+.r12-story__body {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.38;
+  color: var(--ink);
+}
+
+/* choice options */
+.r12-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.r12-options--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.r12-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 20px;
+  background: #fff7e6;
+  border: 3px solid var(--r12-line);
+  box-shadow: 0 4px 0 #ead2ae;
+  transition: transform 0.08s, box-shadow 0.08s, border-color 0.12s;
+}
+
+.r12-option:hover {
+  border-color: var(--lesson-color, #2f9e6a);
+}
+
+.r12-option--right {
+  background: #e1fbf1;
+  border-color: #1fb5a0;
+  box-shadow: 0 4px 0 #0e7c6b;
+}
+
+.r12-option__pick {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  padding: 4px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.r12-option__pick:disabled {
+  opacity: 0.72;
+}
+
+.r12-option--right .r12-option__pick:disabled {
+  opacity: 1;
+}
+
+.r12-option__label {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(21px, 2.6vw, 27px);
+  line-height: 1.1;
+  color: var(--ink);
+  text-align: center;
+  word-break: break-word;
+}
+
+/* letter tiles */
+.r12-tiles {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.r12-word {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.r12-letter {
+  width: clamp(48px, 7vw, 62px);
+  height: clamp(54px, 8vw, 70px);
+  display: inline-grid;
+  place-items: center;
+  border-radius: 16px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(30px, 4.6vw, 42px);
+  line-height: 1;
+  color: var(--ink);
+}
+
+.r12-letter--fixed {
+  background: #fff3dc;
+  border: 3px solid var(--r12-line);
+}
+
+.r12-blank {
+  background: #fffdf5;
+  border: 3px dashed #e6b97f;
+  padding: 0;
+  transition: transform 0.1s, background 0.12s, border-color 0.12s;
+}
+
+.r12-blank--full {
+  background: #cff5ea;
+  border: 3px solid #1fb5a0;
+  color: #0e6b5c;
+  animation: r12-tile-pop 0.25s cubic-bezier(0.3, 1.7, 0.5, 1) both;
+}
+
+.r12-blank__dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ebd7bc;
+}
+
+.r12-bank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.r12-tile {
+  width: clamp(48px, 7vw, 60px);
+  height: clamp(52px, 7.6vw, 66px);
+  border-radius: 15px;
+  border: 4px solid #c98a00;
+  background: #ffd447;
+  box-shadow: 0 4px 0 #b87800;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(28px, 4vw, 36px);
+  color: #4a2a22;
+  display: inline-grid;
+  place-items: center;
+  touch-action: none;
+  cursor: grab;
+  transition: transform 0.08s, box-shadow 0.08s, opacity 0.12s;
+}
+
+.r12-tile:hover {
+  transform: translateY(-2px);
+}
+
+.r12-tile:active {
+  cursor: grabbing;
+}
+
+.r12-tile--dragging {
+  opacity: 0.28;
+}
+
+.r12-tile--used {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.r12-tiles__hint {
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.r12-dragghost {
+  position: fixed;
+  z-index: 120;
+  width: 62px;
+  height: 68px;
+  transform: translate(-50%, -50%) rotate(-4deg) scale(1.08);
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  border: 4px solid #c98a00;
+  background: #ffd447;
+  box-shadow: 0 10px 18px rgba(74, 42, 34, 0.3);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 38px;
+  color: #4a2a22;
+  pointer-events: none;
+}
+
+@keyframes r12-tile-pop {
+  0% {
+    transform: scale(0.82);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* gentle help and smaller question */
+.r12-help {
+  max-width: 620px;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.r12-help__title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(24px, 3vw, 32px);
+  color: var(--ink);
+}
+
+.r12-help__body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.r12-help__say {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.r12-explain {
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: clamp(18px, 2.2vw, 22px);
+  line-height: 1.3;
+  color: var(--ink);
+  text-align: left;
+}
+
+.r12-smallwrong {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 18px;
+  background: #fff3dc;
+  border: 3px solid #f0d5ac;
+}
+
+.r12-question--small {
+  background: linear-gradient(180deg, #fffdf6, #fff8ea);
+}
+
+/* ------------------------------------------------------------------ */
+/* Phone and tablet                                                    */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 700px) {
+  .r4-band--woods .r4-band__tag {
+    font-size: 11px;
+    line-height: 1.2;
+    white-space: normal;
+  }
+
+  .r12-teach-card__title {
+    font-size: 27px;
+  }
+
+  .r12-teach-card__art .r12-pic {
+    width: 128px !important;
+    height: 128px !important;
+  }
+
+  .r12-bigread {
+    padding: 6px 12px;
+    gap: 10px;
+  }
+
+  .r12-bigread__text {
+    font-size: clamp(28px, 9vw, 38px);
+  }
+
+  .r12-bigread__text--small {
+    font-size: 21px;
+  }
+
+  .r12-bigread__label {
+    font-size: 14px;
+  }
+
+  .r12-next {
+    min-width: 190px;
+    padding: 10px 20px;
+    font-size: 20px;
+  }
+
+  .r12-prompt {
+    font-size: 19px;
+  }
+
+  .r12-question {
+    gap: 8px;
+  }
+
+  .r12-readrow {
+    gap: 8px;
+  }
+
+  .r12-readrow .r12-pic {
+    width: 96px !important;
+    height: 96px !important;
+  }
+
+  .r12-readrow--small .r12-pic {
+    width: 76px !important;
+    height: 76px !important;
+  }
+
+  .r12-story {
+    gap: 8px;
+    padding: 8px;
+    border-width: 3px;
+  }
+
+  .r12-story .r12-pic {
+    width: 82px !important;
+    height: 82px !important;
+  }
+
+  .r12-story__head h3 {
+    font-size: 19px;
+  }
+
+  .r12-story__body {
+    font-size: 15.5px;
+    line-height: 1.32;
+  }
+
+  .r12-options {
+    gap: 6px;
+  }
+
+  .r12-option {
+    flex-direction: column;
+    padding: 5px 4px;
+    gap: 4px;
+    border-radius: 16px;
+  }
+
+  .r12-option__pick {
+    width: 100%;
+    padding: 2px;
+    gap: 3px;
+  }
+
+  .r12-option__pick .r12-pic {
+    width: 56px !important;
+    height: 56px !important;
+    border-radius: 18px;
+  }
+
+  .r12-option__label {
+    font-size: 20px;
+  }
+
+  .r12-speak--sm {
+    width: 40px;
+    height: 40px;
+  }
+
+  .r12-speak--lg {
+    width: 52px;
+    height: 52px;
+  }
+
+  .r12-letter {
+    width: 46px;
+    height: 52px;
+    font-size: 30px;
+    border-radius: 13px;
+  }
+
+  .r12-word {
+    gap: 6px;
+  }
+
+  .r12-tile {
+    width: 46px;
+    height: 50px;
+    font-size: 28px;
+    border-width: 3px;
+    border-radius: 13px;
+  }
+
+  .r12-bank {
+    gap: 7px;
+  }
+
+  .r12-help__body {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .r12-help__body .r12-pic {
+    width: 104px !important;
+    height: 104px !important;
+  }
+
+  .r12-help__say {
+    justify-content: center;
+  }
+
+  .r12-explain {
+    font-size: 17px;
+  }
+
+  .r12-smallwrong {
+    flex-direction: column;
+    gap: 6px;
+  }
+}
+
+/* Short laptop windows (1024 x 700) */
+@media (max-height: 780px) and (min-width: 701px) {
+  .r12-teach-card {
+    gap: 6px;
+  }
+
+  .r12-teach-card__title {
+    font-size: 28px;
+  }
+
+  .r12-teach-card__art .r12-pic {
+    width: 118px !important;
+    height: 118px !important;
+  }
+
+  .r12-teach-lines p {
+    font-size: 16px;
+  }
+
+  .r12-bigread {
+    padding: 4px 12px;
+  }
+
+  .r12-bigread__text {
+    font-size: 34px;
+  }
+
+  .r12-question {
+    gap: 6px;
+    padding: 8px 14px 10px;
+  }
+
+  .r12-prompt {
+    font-size: 20px;
+  }
+
+  .r12-readrow .r12-pic {
+    width: 104px !important;
+    height: 104px !important;
+  }
+
+  .r12-story {
+    padding: 6px 10px;
+    gap: 10px;
+  }
+
+  .r12-story .r12-pic {
+    width: 84px !important;
+    height: 84px !important;
+  }
+
+  .r12-story__body {
+    font-size: 15px;
+    line-height: 1.3;
+  }
+
+  .r12-option {
+    padding: 4px;
+  }
+
+  .r12-option__pick .r12-pic {
+    width: 56px !important;
+    height: 56px !important;
+  }
+
+  .r12-option__label {
+    font-size: 22px;
+  }
+
+  .r12-letter {
+    width: 46px;
+    height: 52px;
+    font-size: 30px;
+  }
+
+  .r12-tile {
+    width: 46px;
+    height: 50px;
+    font-size: 28px;
+  }
+
+  .r12-next {
+    padding: 8px 22px;
+    font-size: 20px;
+  }
+}

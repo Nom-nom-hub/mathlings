@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LESSONS, REGIONS, WORLDS, getLesson } from '../game/curriculum';
+import { LESSONS, MATH_WORLDS, REGIONS, WORLDS, getLesson } from '../game/curriculum';
 import { PETS } from '../game/pet-data';
 import {
   buildHelp,
@@ -29,15 +29,16 @@ function complete(save: SaveState, ids: LessonId[]): SaveState {
 }
 
 describe('round 5 worlds', () => {
-  it('has 20 worlds on one journey: the 14 from round 4 stay put and the 3 round 5 worlds continue region 3', () => {
-    expect(WORLDS).toHaveLength(20);
+  it('has 20 math worlds on one journey: the 14 from round 4 stay put and the 3 round 5 worlds continue region 3', () => {
+    expect(MATH_WORLDS).toHaveLength(20);
+    expect(WORLDS).toHaveLength(26);
     expect(WORLDS.slice(0, 14).map((w) => w.id)).toEqual([
       'candy', 'garden', 'orchard', 'picnic', 'bakery',
       'money', 'time', 'shapes', 'measure', 'story',
       'decimal', 'negative', 'ratio', 'mountain',
     ]);
     expect(WORLDS.slice(14, 17).map((w) => w.id)).toEqual(R5);
-    expect(REGIONS.map((r) => r.id)).toEqual(['candy', 'garden', 'mountain', 'shores']);
+    expect(REGIONS.map((r) => r.id)).toEqual(['candy', 'garden', 'mountain', 'shores', 'woods']);
     expect(WORLDS.filter((w) => w.region === 'mountain').map((w) => w.id)).toEqual([
       'decimal', 'negative', 'ratio', 'mountain', 'powers', 'missing', 'grid',
     ]);
@@ -68,7 +69,7 @@ describe('round 5 worlds', () => {
     }
     const ids = LESSONS.map((l) => l.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(LESSONS).toHaveLength(160);
+    expect(LESSONS).toHaveLength(208);
   });
 
   it('every round 5 problem is computed by the app, stays in range and gives a picture help card', () => {
@@ -177,7 +178,7 @@ describe('round 5 worlds', () => {
   });
 
   it('does not add pets in round 5 and Quick Play mixes the new worlds once they are open', () => {
-    expect(PETS).toHaveLength(24);
+    expect(PETS).toHaveLength(30);
     const allIds = WORLDS.flatMap((w) => w.lessons.map((l) => l.id));
     const state = createQuickPlay(complete(createDefaultSave(), allIds), 9);
     expect(state.poolWorlds).toHaveLength(20);
