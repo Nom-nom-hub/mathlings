@@ -56,17 +56,17 @@ describe('Reading Trail curriculum', () => {
     expect(new Set(READING_LESSONS.map((l) => l.id)).size).toBe(48);
     expect(READING_WORLDS.every((w) => w.lessons.length === 8)).toBe(true);
 
-    expect(WORLDS).toHaveLength(32);
-    expect(LESSONS).toHaveLength(256);
+    expect(WORLDS).toHaveLength(38);
+    expect(LESSONS).toHaveLength(304);
     expect(MATH_WORLDS).toHaveLength(20);
-    expect(REGIONS.map((r) => r.id)).toEqual(['candy', 'garden', 'mountain', 'shores', 'woods', 'science']);
+    expect(REGIONS.map((r) => r.id)).toEqual(['candy', 'garden', 'mountain', 'shores', 'woods', 'science', 'world']);
     expect(REGIONS[4].name).toBe('Word Woods');
-    expect(REGIONS[REGIONS.length - 1].name).toBe('Science Trail');
+    expect(REGIONS.find((r) => r.id === 'science')!.name).toBe('Science Trail');
     // The reading region comes after all four math regions.
     const firstReadingIndex = WORLDS.findIndex((w) => w.region === 'woods');
     expect(firstReadingIndex).toBe(20);
     expect(WORLDS.slice(firstReadingIndex, firstReadingIndex + 6).map((w) => w.id)).toEqual(READING_WORLD_IDS);
-    expect(WORLDS.every((w, i) => i < 20 ? w.region !== 'woods' && w.region !== 'science' : i < 26 ? w.region === 'woods' && w.subject === 'reading' : w.region === 'science' && w.subject === 'science')).toBe(true);
+    expect(WORLDS.every((w, i) => i < 20 ? w.region !== 'woods' && w.region !== 'science' && w.region !== 'world' : i < 26 ? w.region === 'woods' && w.subject === 'reading' : i < 32 ? w.region === 'science' && w.subject === 'science' : w.region === 'world' && w.subject === 'world')).toBe(true);
   });
 
   it('all 48 reading lessons load through the app lookup and as normal lesson metadata', () => {
@@ -188,11 +188,11 @@ describe('Reading Trail curriculum', () => {
 });
 
 describe('Reading Trail pets', () => {
-  it('has 36 pets with 6 reading pets earned at reading world milestones', () => {
-    expect(PETS).toHaveLength(36);
-    expect(PET_IDS).toHaveLength(36);
-    expect(new Set(PETS.map((p) => p.name)).size).toBe(36);
-    expect(new Set(PETS.map((p) => p.talk.join(','))).size).toBe(36);
+  it('has 42 pets with 6 reading pets earned at reading world milestones', () => {
+    expect(PETS).toHaveLength(42);
+    expect(PET_IDS).toHaveLength(42);
+    expect(new Set(PETS.map((p) => p.name)).size).toBe(42);
+    expect(new Set(PETS.map((p) => p.talk.join(','))).size).toBe(42);
     const readingPets = PETS.filter((p) => p.milestone.kind === 'world' && READING_WORLD_IDS.includes(p.milestone.worldId));
     expect(readingPets.map((p) => p.milestone.kind === 'world' && p.milestone.worldId)).toEqual(READING_WORLD_IDS);
     for (const pet of readingPets) {
@@ -214,7 +214,7 @@ describe('Reading Trail pets', () => {
     }
     let save = createDefaultSave();
     for (const lesson of LESSONS) save = complete(save, [lesson.id]);
-    expect(pendingEggs(save)).toHaveLength(36);
+    expect(pendingEggs(save)).toHaveLength(42);
   });
 });
 
@@ -245,9 +245,9 @@ describe('Reading Trail saves', () => {
     // Finishing all 32 worlds still gives the full 32 stars.
     let all = fresh;
     for (const lesson of LESSONS) all = complete(all, [lesson.id]);
-    expect(WORLDS).toHaveLength(32);
-    expect(completedCount(all)).toBe(256);
-    expect(completedWorlds(all)).toBe(32);
+    expect(WORLDS).toHaveLength(38);
+    expect(completedCount(all)).toBe(304);
+    expect(completedWorlds(all)).toBe(38);
   });
 
   it('loads an old save with all progress kept and every lesson open', () => {
@@ -311,7 +311,7 @@ describe('Reading Trail saves', () => {
     const quick = createQuickPlay(all, 5);
     expect(quick.poolWorlds).toHaveLength(20);
     for (const id of READING_WORLD_IDS) expect(quick.poolWorlds).not.toContain(id);
-    for (const id of ['weather-watch', 'plant-patch', 'my-body', 'light-sound', 'materials-mixing', 'sky-space']) expect(quick.poolWorlds).not.toContain(id);
+    for (const id of ['weather-watch', 'plant-patch', 'my-body', 'light-sound', 'materials-mixing', 'sky-space', 'our-street', 'maps-compass', 'land-water', 'weather-world', 'people-places', 'taking-care']) expect(quick.poolWorlds).not.toContain(id);
     expect(quick.current.lessonId).not.toMatch(/^(ls|rt|sw|bw|wm|st)-/);
   });
 });

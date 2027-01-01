@@ -23,11 +23,12 @@ const SUBJECT_INFO: Record<SubjectId, { name: string; tagline: string }> = {
   math: { name: 'Math', tagline: 'Pick any world. Every world is open!' },
   reading: { name: 'Reading', tagline: 'Word Woods. Pick any world to start!' },
   science: { name: 'Science', tagline: 'Science Trail. Pick any world to start!' },
+  world: { name: 'World', tagline: 'World Trail. Pick any world to start!' },
 };
 
 export function SubjectScreen({ subject, save, profile, onBack, onOpenWorld, onOpenProfiles, onToggleMute }: Props) {
   const info = SUBJECT_INFO[subject];
-  const subjectWorlds = subject === 'math' ? MATH_WORLDS : WORLDS.filter((w) => w.region === (subject === 'reading' ? 'woods' : 'science'));
+  const subjectWorlds = subject === 'math' ? MATH_WORLDS : WORLDS.filter((w) => w.region === subject);
   const regions = REGIONS.filter((r) => subjectWorlds.some((w) => w.region === r.id));
   const doneHere = subjectWorlds.filter((w) => isWorldCompleted(save, w.id)).length;
   const worldsDone = completedWorlds(save);

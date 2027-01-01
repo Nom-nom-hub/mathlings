@@ -37,7 +37,13 @@ export type PetId =
   | 'pulse'
   | 'spark'
   | 'cork'
-  | 'orbit';
+  | 'orbit'
+  | 'puddle'
+  | 'atlas'
+  | 'river'
+  | 'sunny'
+  | 'momo'
+  | 'fern';
 
 export type PetMilestone =
   | { kind: 'world'; worldId: WorldId; hint: string }
@@ -500,6 +506,79 @@ export const PETS: Pet[] = [
     line: 'Look up! The sky is full of stars!',
     talk: [392, 587, 740, 988, 740],
     milestone: { kind: 'world', worldId: 'sky-space', hint: 'Finish Sky and Space' },
+  },
+  // Round 18: world pets, one for each World Trail world.
+  {
+    id: 'puddle',
+    name: 'Puddle',
+    species: 'Street Puppy',
+    color: '#E8834A',
+    colorDark: '#A04E1A',
+    accent: '#FFE066',
+    personality: 'friendly',
+    line: 'Let us walk down the street together!',
+    talk: [620, 760, 1040, 760],
+    milestone: { kind: 'world', worldId: 'our-street', hint: 'Finish Our Street' },
+  },
+  {
+    id: 'atlas',
+    name: 'Atlas',
+    species: 'Map Cat',
+    color: '#4A9ED8',
+    colorDark: '#1E6498',
+    accent: '#FFD447',
+    personality: 'map-wise',
+    line: 'North is this way! Follow the map.',
+    talk: [480, 610, 860, 610],
+    milestone: { kind: 'world', worldId: 'maps-compass', hint: 'Finish Maps and Compass' },
+  },
+  {
+    id: 'river',
+    name: 'River',
+    species: 'River Otter',
+    color: '#35A7C2',
+    colorDark: '#116A80',
+    accent: '#FFE066',
+    personality: 'flowy',
+    line: 'Follow me along the river!',
+    talk: [540, 680, 1010, 680],
+    milestone: { kind: 'world', worldId: 'land-water', hint: 'Finish Land and Water' },
+  },
+  {
+    id: 'sunny',
+    name: 'Sunny',
+    species: 'Sunny Camel',
+    color: '#FFC857',
+    colorDark: '#B88414',
+    accent: '#FFF1A8',
+    personality: 'sunny',
+    line: 'Warm days are great for a walk!',
+    talk: [720, 880, 1190, 880],
+    milestone: { kind: 'world', worldId: 'weather-world', hint: 'Finish Weather Around the World' },
+  },
+  {
+    id: 'momo',
+    name: 'Momo',
+    species: 'Festival Panda',
+    color: '#E86A8A',
+    colorDark: '#9E2E54',
+    accent: '#FFD447',
+    personality: 'festive',
+    line: 'Let us share food and say hello!',
+    talk: [660, 800, 1080, 800],
+    milestone: { kind: 'world', worldId: 'people-places', hint: 'Finish People and Places' },
+  },
+  {
+    id: 'fern',
+    name: 'Fern',
+    species: 'Care Koala',
+    color: '#5FBF6A',
+    colorDark: '#237A36',
+    accent: '#FFE066',
+    personality: 'gentle',
+    line: 'Small hands can care for our world.',
+    talk: [420, 560, 800, 560],
+    milestone: { kind: 'world', worldId: 'taking-care', hint: 'Finish Taking Care of Our World' },
   },
 ];
 

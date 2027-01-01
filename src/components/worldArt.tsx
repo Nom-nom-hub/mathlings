@@ -24,6 +24,7 @@ import { MissingScene } from './art/MissingScene';
 import { GridScene } from './art/GridScene';
 import { READING_SCENES, ReadingBadge, type ReadingIcon } from './art/ReadingScenes';
 import { SCIENCE_SCENES, ScienceBadge, type ScienceIcon } from './art/ScienceScenes';
+import { WORLD_TRAIL_SCENES, WorldTrailBadge, type TrailIcon } from './art/WorldTrailScenes';
 
 export type WorldIconName =
   | 'candy'
@@ -36,7 +37,8 @@ export type WorldIconName =
   | R5Icon
   | R7Icon
   | ReadingIcon
-  | ScienceIcon;
+  | ScienceIcon
+  | TrailIcon;
 
 /** Full-bleed decorative scene for one world. Hand-built SVG, no text. */
 export function WorldScene({ icon, className }: { icon: WorldIconName; className?: string }) {
@@ -97,6 +99,15 @@ export function WorldScene({ icon, className }: { icon: WorldIconName; className
       const Scene = SCIENCE_SCENES[icon];
       return <Scene className={className} />;
     }
+    case 'street':
+    case 'maps':
+    case 'land':
+    case 'worldweather':
+    case 'people':
+    case 'care': {
+      const Scene = WORLD_TRAIL_SCENES[icon];
+      return <Scene className={className} />;
+    }
     case 'candy':
     default:
       return <CandyScene className={className} />;
@@ -147,6 +158,13 @@ export function WorldBadge({ icon, size, className }: { icon: WorldIconName; siz
     case 'materials':
     case 'space':
       return <ScienceBadge icon={icon} size={size} className={className} />;
+    case 'street':
+    case 'maps':
+    case 'land':
+    case 'worldweather':
+    case 'people':
+    case 'care':
+      return <WorldTrailBadge icon={icon} size={size} className={className} />;
     case 'candy':
     default:
       return <CandyBadge size={size} className={className} />;

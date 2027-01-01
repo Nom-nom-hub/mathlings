@@ -57,11 +57,11 @@ const RAISED: Partial<Record<WorldId, LessonId[]>> = {
 };
 
 describe('round 7 worlds', () => {
-  it('has 32 worlds, 256 lessons, 36 pets and 6 regions', () => {
-    expect(WORLDS).toHaveLength(32);
-    expect(LESSONS).toHaveLength(256);
-    expect(PETS).toHaveLength(36);
-    expect(REGIONS.map((r) => r.id)).toEqual(['candy', 'garden', 'mountain', 'shores', 'woods', 'science']);
+  it('has 38 worlds, 304 lessons, 42 pets and 7 regions', () => {
+    expect(WORLDS).toHaveLength(38);
+    expect(LESSONS).toHaveLength(304);
+    expect(PETS).toHaveLength(42);
+    expect(REGIONS.map((r) => r.id)).toEqual(['candy', 'garden', 'mountain', 'shores', 'woods', 'science', 'world']);
     for (const w of WORLDS) {
       expect(w.lessons, w.id).toHaveLength(8);
       w.lessons.forEach((l, i) => {
@@ -70,7 +70,7 @@ describe('round 7 worlds', () => {
       });
     }
     const ids = LESSONS.map((l) => l.id);
-    expect(new Set(ids).size).toBe(256);
+    expect(new Set(ids).size).toBe(304);
   });
 
   it('adds Lucky Lagoon, Riddle Ruins and Chart Cliffs in Puzzle Shores', () => {
@@ -202,7 +202,7 @@ describe('round 7 saves', () => {
     expect(isLessonCompleted(save, 'candy-doubles')).toBe(true);
   });
 
-  it('keeps every world open from the start and hands out all 36 pets by the end', () => {
+  it('keeps every world open from the start and hands out all 42 pets by the end', () => {
     const fresh = createDefaultSave();
     for (const w of WORLDS) expect(isWorldOpen(fresh, w.id), w.id).toBe(true);
     expect(WORLDS.find((w) => w.id === 'lagoon')).toBeTruthy();
@@ -211,7 +211,7 @@ describe('round 7 saves', () => {
     for (const lesson of LESSONS) save = complete(save, [lesson.id]);
     expect(isWorldOpen(save, 'lagoon')).toBe(true);
     expect(isWorldOpen(save, 'charts')).toBe(true);
-    expect(pendingEggs(save)).toHaveLength(36);
+    expect(pendingEggs(save)).toHaveLength(42);
     for (const id of PET_IDS) expect(eggEarned(save, id), id).toBe(true);
     expect(idsOf('lagoon').length + idsOf('riddle').length + idsOf('charts').length).toBe(24);
   });

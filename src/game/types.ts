@@ -30,7 +30,13 @@ export type WorldId =
   | 'my-body'
   | 'light-sound'
   | 'materials-mixing'
-  | 'sky-space';
+  | 'sky-space'
+  | 'our-street'
+  | 'maps-compass'
+  | 'land-water'
+  | 'weather-world'
+  | 'people-places'
+  | 'taking-care';
 
 export type WorldIcon =
   | 'candy'
@@ -64,10 +70,16 @@ export type WorldIcon =
   | 'body'
   | 'light'
   | 'materials'
-  | 'space';
+  | 'space'
+  | 'street'
+  | 'maps'
+  | 'land'
+  | 'worldweather'
+  | 'people'
+  | 'care';
 
 /** The five regions of the long journey map: four math regions, then the reading woods. */
-export type RegionId = 'candy' | 'garden' | 'mountain' | 'shores' | 'woods' | 'science';
+export type RegionId = 'candy' | 'garden' | 'mountain' | 'shores' | 'woods' | 'science' | 'world';
 
 /** 30 lesson ids. World 1 keeps the round 1 ids. */
 export type LessonId = string;
@@ -200,7 +212,13 @@ export type LessonIcon =
   | 'body'
   | 'light'
   | 'materials'
-  | 'space';
+  | 'space'
+  | 'street'
+  | 'maps'
+  | 'land'
+  | 'worldweather'
+  | 'people'
+  | 'care';
 
 export type Lesson = {
   id: LessonId;
@@ -230,6 +248,6 @@ export type World = {
   /** Which part of the long journey map this world sits in. */
   region: RegionId;
   /** Reading and science worlds use their own lesson screen instead of the math one. */
-  subject?: 'reading' | 'science';
+  subject?: 'reading' | 'science' | 'world';
   lessons: Lesson[];
 };
