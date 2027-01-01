@@ -12,9 +12,9 @@ import {
   completedCount,
   createDefaultSave,
   isLessonCompleted,
-  isLessonUnlocked,
+  isLessonOpen,
   isWorldCompleted,
-  isWorldUnlocked,
+  isWorldOpen,
   loadSave,
   nextLessonId,
   saveGame,
@@ -170,8 +170,8 @@ describe('round 7 saves', () => {
     for (const w of ['candy', 'garden', 'orchard', 'picnic', 'bakery', 'mountain'] as WorldId[]) {
       expect(isWorldCompleted(save, w), w).toBe(true);
     }
-    expect(isWorldUnlocked(save, 'lagoon')).toBe(true);
-    expect(isWorldUnlocked(save, 'riddle')).toBe(false);
+    expect(isWorldOpen(save, 'lagoon')).toBe(true);
+    expect(isWorldOpen(save, 'riddle')).toBe(true);
     // Every new lesson is fresh progress and the first one in candy is open.
     for (const w of Object.keys(RAISED) as WorldId[]) {
       for (const id of RAISED[w]!) {
@@ -179,7 +179,7 @@ describe('round 7 saves', () => {
         expect(save.lessons[id]).toEqual({ completed: false, yummies: 0 });
       }
     }
-    expect(isLessonUnlocked(save, 'candy-doubles')).toBe(true);
+    expect(isLessonOpen(save, 'candy-doubles')).toBe(true);
     expect(nextLessonId(save)).toBe('candy-doubles');
     // Finish the new lessons of candy: the world stays finished and legacyDone is kept on save.
     let next = save;
@@ -202,13 +202,15 @@ describe('round 7 saves', () => {
     expect(isLessonCompleted(save, 'candy-doubles')).toBe(true);
   });
 
-  it('unlocks the new worlds in order and hands out all 30 pets by the end', () => {
+  it('keeps every world open from the start and hands out all 30 pets by the end', () => {
     const fresh = createDefaultSave();
-    expect(isWorldUnlocked(fresh, 'lagoon')).toBe(false);
+    for (const w of WORLDS) expect(isWorldOpen(fresh, w.id), w.id).toBe(true);
+    expect(WORLDS.find((w) => w.id === 'lagoon')).toBeTruthy();
+    expect(WORLDS.find((w) => w.id === 'charts')).toBeTruthy();
     let save = fresh;
     for (const lesson of LESSONS) save = complete(save, [lesson.id]);
-    expect(isWorldUnlocked(save, 'lagoon')).toBe(true);
-    expect(isWorldUnlocked(save, 'charts')).toBe(true);
+    expect(isWorldOpen(save, 'lagoon')).toBe(true);
+    expect(isWorldOpen(save, 'charts')).toBe(true);
     expect(pendingEggs(save)).toHaveLength(30);
     for (const id of PET_IDS) expect(eggEarned(save, id), id).toBe(true);
     expect(idsOf('lagoon').length + idsOf('riddle').length + idsOf('charts').length).toBe(24);

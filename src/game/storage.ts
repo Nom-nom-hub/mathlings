@@ -195,63 +195,50 @@ export function completedWorlds(state: SaveState): number {
   return WORLDS.reduce((n, w) => n + (isWorldCompleted(state, w.id) ? 1 : 0), 0);
 }
 
-/**
- * The first world is always open. Every later world opens when the world before it is finished.
- * The reading trail is a second trail: its first world opens when the first math world is finished,
- * and the rest of the reading worlds then open in order.
- */
-export function isWorldUnlocked(state: SaveState, worldId: WorldId): boolean {
-  const index = WORLDS.findIndex((w) => w.id === worldId);
-  if (index < 0) return false;
-  if (index === 0) return true;
-  const world = WORLDS[index];
-  const previous = WORLDS[index - 1];
-  if (world.region === 'woods' && previous.region !== 'woods') {
-    return isWorldCompleted(state, WORLDS[0].id);
-  }
-  return isWorldCompleted(state, previous.id);
+/** Every real world is open, from the first minute. */
+export function isWorldOpen(_state: SaveState, worldId: WorldId): boolean {
+  return WORLDS.some((w) => w.id === worldId);
 }
 
-/** A lesson is open when its world is open and the lesson before it in the same world is done. */
-export function isLessonUnlockedInWorld(state: SaveState, lessonId: LessonId): boolean {
-  const lesson = LESSONS.find((l) => l.id === lessonId);
-  if (!lesson) return false;
-  const world = WORLDS.find((w) => w.id === lesson.worldId);
-  if (!world || !isWorldUnlocked(state, world.id)) return false;
-  const index = world.lessons.findIndex((l) => l.id === lessonId);
-  if (index <= 0) return true;
-  return state.lessons[world.lessons[index - 1].id]?.completed === true;
+/** Every real lesson is open, from the first minute. */
+export function isLessonOpen(_state: SaveState, lessonId: LessonId): boolean {
+  return LESSONS.some((l) => l.id === lessonId);
 }
 
-/** Kept from round 1: same rule as isLessonUnlockedInWorld. */
-export function isLessonUnlocked(state: SaveState, lessonId: LessonId): boolean {
-  return isLessonUnlockedInWorld(state, lessonId);
-}
-
-/** First lesson in a world that is open and not done yet. Null when the world is finished or locked. */
+/** First lesson in a world that is not done yet, in lesson order. Null when the world is finished. */
 export function nextLessonInWorld(state: SaveState, worldId: WorldId): LessonId | null {
   const world = WORLDS.find((w) => w.id === worldId);
   if (!world) return null;
   for (const lesson of world.lessons) {
-    if (isLessonUnlockedInWorld(state, lesson.id) && !isLessonCompleted(state, lesson.id)) {
-      return lesson.id;
-    }
+    if (!isLessonCompleted(state, lesson.id)) return lesson.id;
   }
   return null;
 }
 
-/** First world that is open and not finished yet. */
+/** The next unfinished lesson in the same world after this one, wrapping round. Used by the Next button. */
+export function nextLessonInWorldAfter(state: SaveState, worldId: WorldId, afterId: LessonId): LessonId | null {
+  const world = WORLDS.find((w) => w.id === worldId);
+  if (!world) return null;
+  const start = world.lessons.findIndex((l) => l.id === afterId);
+  const order = [...world.lessons.slice(start + 1), ...world.lessons.slice(0, start + 1)];
+  for (const lesson of order) {
+    if (!isLessonCompleted(state, lesson.id)) return lesson.id;
+  }
+  return null;
+}
+
+/** First world that is not finished yet, in world order. */
 export function nextWorldId(state: SaveState): WorldId | null {
   for (const world of WORLDS) {
-    if (isWorldUnlocked(state, world.id) && !isWorldCompleted(state, world.id)) return world.id;
+    if (!isWorldCompleted(state, world.id)) return world.id;
   }
   return null;
 }
 
-/** The lesson the big Play button should open. After the whole game, replay lesson 1. */
+/** First lesson that is not finished yet, in lesson order. After the whole game, replay lesson 1. */
 export function nextLessonId(state: SaveState): LessonId {
   for (const lesson of LESSONS) {
-    if (!state.lessons[lesson.id]?.completed && isLessonUnlockedInWorld(state, lesson.id)) return lesson.id;
+    if (!state.lessons[lesson.id]?.completed) return lesson.id;
   }
   return LESSONS[0].id;
 }

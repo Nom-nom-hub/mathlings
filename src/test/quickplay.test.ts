@@ -24,68 +24,28 @@ function saveWithCompleted(ids: string[]): SaveState {
   return loadSave({ getItem: (k: string) => (k === SAVE_KEY ? raw : null), setItem: () => {} });
 }
 
-const worldIds = (w: number) => WORLDS[w].lessons.map((l) => l.id);
 const doneWorlds = (upTo: number) => WORLDS.slice(0, upTo).flatMap((w) => w.lessons.map((l) => l.id));
 
 describe('Quick Play', () => {
-  it('draws only from the worlds the kid has unlocked', () => {
+  it('draws from all 20 math worlds from the first minute, with no locks', () => {
+    const mathIds = WORLDS.filter((w) => w.region !== 'woods').map((w) => w.id);
+    expect(mathIds).toHaveLength(20);
     const fresh = createQuickPlay(saveWithCompleted([]), 1);
-    expect(fresh.poolWorlds).toEqual(['candy']);
+    expect(fresh.poolWorlds).toEqual(mathIds);
     let state = fresh;
     const rng = mulberry32(5);
-    for (let i = 0; i < 200; i++) {
-      expect(WORLD_OF_LESSON[state.current.lessonId]).toBe('candy');
+    for (let i = 0; i < 400; i++) {
+      const worldId = WORLD_OF_LESSON[state.current.lessonId];
+      expect(mathIds).toContain(worldId);
+      expect(worldId).not.toBe('letter-sounds');
+      expect(isValidProblem(state.current)).toBe(true);
       const out = quickSubmit(state, state.current.answer, rng);
       expect(out.result).toBe('correct');
       state = out.next;
     }
-
-    const afterWorld1 = createQuickPlay(saveWithCompleted(doneWorlds(1)), 2);
-    expect(afterWorld1.poolWorlds).toEqual(['candy', 'garden']);
-    state = afterWorld1;
-    const lockedLessons = new Set([...worldIds(2), ...worldIds(3), ...worldIds(4), ...worldIds(5)]);
-    for (let i = 0; i < 300; i++) {
-      expect(['candy', 'garden']).toContain(WORLD_OF_LESSON[state.current.lessonId]);
-      expect(lockedLessons.has(state.current.lessonId)).toBe(false);
-      state = quickSubmit(state, state.current.answer, rng).next;
-    }
-
-    // Four worlds done: world 5 (bakery) opens, world 6 (money) is still locked.
-    const almostAll = createQuickPlay(saveWithCompleted(doneWorlds(4)), 3);
-    expect(almostAll.poolWorlds).toEqual(['candy', 'garden', 'orchard', 'picnic', 'bakery']);
-    state = almostAll;
-    for (let i = 0; i < 300; i++) {
-      expect(state.poolWorlds).not.toContain('money');
-      expect(WORLD_OF_LESSON[state.current.lessonId]).not.toBe('money');
-      state = quickSubmit(state, state.current.answer, rng).next;
-    }
-
-    // Five worlds done: their next world, money, opens too, but the new worlds after it stay locked.
-    const afterWorld5 = createQuickPlay(saveWithCompleted(doneWorlds(5)), 5);
-    expect(afterWorld5.poolWorlds).toEqual(['candy', 'garden', 'orchard', 'picnic', 'bakery', 'money']);
-    state = afterWorld5;
-    for (let i = 0; i < 300; i++) {
-      expect(['candy', 'garden', 'orchard', 'picnic', 'bakery', 'money']).toContain(WORLD_OF_LESSON[state.current.lessonId]);
-      expect(state.current.answer).toBeGreaterThanOrEqual(0);
-      state = quickSubmit(state, state.current.answer, rng).next;
-    }
-
-    // Twelve worlds done: ratio opens as the next world, mountain is still locked.
-    const beforeMountain = createQuickPlay(saveWithCompleted(doneWorlds(12)), 6);
-    expect(beforeMountain.poolWorlds).toContain('ratio');
-    expect(beforeMountain.poolWorlds).not.toContain('mountain');
-    state = beforeMountain;
-    let sawRatio = false;
-    for (let i = 0; i < 400; i++) {
-      const w = WORLD_OF_LESSON[state.current.lessonId];
-      expect(w).not.toBe('mountain');
-      if (w === 'ratio') sawRatio = true;
-      state = quickSubmit(state, state.current.answer, rng).next;
-    }
-    expect(sawRatio).toBe(true);
-
+    // Progress never changes the pool: a save with worlds done still has all 20 math worlds.
     const all = createQuickPlay(saveWithCompleted(doneWorlds(WORLDS.length)), 4);
-    expect(all.poolWorlds).toHaveLength(20);
+    expect(all.poolWorlds).toEqual(mathIds);
   });
 
   it('never asks the same problem twice in a row', () => {

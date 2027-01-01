@@ -6,7 +6,7 @@ import {
   allDone,
   completedWorlds,
   isWorldCompleted,
-  nextLessonId,
+  nextLessonInWorldAfter,
   type SaveState,
 } from '../game/storage';
 import { totalYummies } from '../game/growth';
@@ -42,7 +42,8 @@ export function GrowthScreen({ lesson, save, prevStage, grew, solved, wrongs, on
   const info = stageInfo(stage);
   const world = WORLDS.find((w) => w.id === lesson.worldId);
   const done = allDone(save);
-  const nextLesson = done ? null : LESSONS.find((l) => l.id === nextLessonId(save)) ?? null;
+  const nextId = done ? null : nextLessonInWorldAfter(save, lesson.worldId, lesson.id);
+  const nextLesson = nextId ? LESSONS.find((l) => l.id === nextId) ?? null : null;
 
   useEffect(() => {
     setBurst(1);
@@ -147,10 +148,10 @@ export function GrowthScreen({ lesson, save, prevStage, grew, solved, wrongs, on
 
           <div className="growth__actions">
             <button type="button" className="btn btn--ghost" onClick={onBack}>
-              Back to map
+              Back to world
             </button>
             <button type="button" className="btn btn--primary" onClick={done || !nextLesson ? onBack : onNext}>
-              {done || !nextLesson ? 'Celebrate on the map' : `Next: ${nextLesson.short}`}
+              {done || !nextLesson ? 'Back to world' : `Next: ${nextLesson.short}`}
             </button>
           </div>
         </div>

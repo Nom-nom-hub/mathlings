@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { LESSONS, WORLDS, getLesson } from './game/curriculum';
+import { WORLDS, getLesson } from './game/curriculum';
 import { setAudioMuted, sfx } from './game/audio';
 import { chooseActivePet, hatchPet } from './game/pets';
 import type { PetId } from './game/pet-data';
@@ -8,8 +8,7 @@ import {
   browserStorage,
   completeLesson,
   isLessonCompleted,
-  isWorldUnlocked,
-  nextLessonId,
+  nextLessonInWorldAfter,
   setMuted,
   type SaveState,
   type StorageLike,
@@ -28,7 +27,8 @@ import {
 import type { LessonId, WorldId } from './game/types';
 import { LessonScreen } from './components/LessonScreen';
 import { ReadingScreen } from './components/ReadingScreen';
-import { MapScreen } from './components/MapScreen';
+import { HomeScreen, type SubjectId } from './components/HomeScreen';
+import { SubjectScreen } from './components/SubjectScreen';
 import { WorldScreen } from './components/WorldScreen';
 import { QuickPlayScreen } from './components/QuickPlayScreen';
 import { PetBookScreen } from './components/PetBookScreen';
@@ -36,11 +36,16 @@ import { HatchOverlay } from './components/HatchOverlay';
 import { ProfileScreen } from './components/ProfileScreen';
 
 type Route =
-  | { name: 'map' }
+  | { name: 'home' }
+  | { name: 'subject'; subject: SubjectId }
   | { name: 'world'; worldId: WorldId }
   | { name: 'lesson'; lessonId: LessonId; run: number; wasCompletedBefore: boolean }
   | { name: 'quickplay' }
   | { name: 'petbook' };
+
+function subjectOfWorld(worldId: WorldId): SubjectId {
+  return WORLDS.find((w) => w.id === worldId)?.region === 'woods' ? 'reading' : 'math';
+}
 
 export default function App() {
   const storageRef = useRef<StorageLike | null | undefined>(undefined);
@@ -50,10 +55,8 @@ export default function App() {
   if (initialRef.current === null) initialRef.current = loadProfiles(storageRef.current ?? null);
   const [profiles, setProfiles] = useState<ProfilesState>(initialRef.current);
   const [view, setView] = useState<'game' | 'profiles'>(() => (activeProfile(initialRef.current!) ? 'game' : 'profiles'));
-  const [route, setRoute] = useState<Route>({ name: 'map' });
+  const [route, setRoute] = useState<Route>({ name: 'home' });
   const [hatching, setHatching] = useState<PetId | null>(null);
-  /** The world whose lock just popped off (round 11 map animation). */
-  const [justOpenedWorld, setJustOpenedWorld] = useState<WorldId | null>(null);
   const runRef = useRef(0);
 
   const active = activeProfile(profiles);
@@ -90,15 +93,11 @@ export default function App() {
     [save],
   );
 
-  const openWorld = useCallback((worldId: WorldId) => {
-    setRoute({ name: 'world', worldId });
-  }, []);
-
+  const openSubject = useCallback((subject: SubjectId) => setRoute({ name: 'subject', subject }), []);
+  const openWorld = useCallback((worldId: WorldId) => setRoute({ name: 'world', worldId }), []);
   const openQuickPlay = useCallback(() => setRoute({ name: 'quickplay' }), []);
-
   const openPetBook = useCallback(() => setRoute({ name: 'petbook' }), []);
-
-  const backToMap = useCallback(() => setRoute({ name: 'map' }), []);
+  const backToHome = useCallback(() => setRoute({ name: 'home' }), []);
 
   const handleYum = useCallback((lessonId: LessonId) => {
     changeSave((prev) => addYummies(prev, lessonId, 1));
@@ -106,31 +105,29 @@ export default function App() {
 
   const handleComplete = useCallback((lessonId: LessonId) => {
     if (!save) return;
-    const nextSave = completeLesson(save, lessonId);
-    const before = new Set(WORLDS.filter((w) => isWorldUnlocked(save, w.id)).map((w) => w.id));
-    const newlyOpen = WORLDS.find((w) => isWorldUnlocked(nextSave, w.id) && !before.has(w.id));
-    if (newlyOpen) setJustOpenedWorld(newlyOpen.id);
-    changeSave(() => nextSave);
+    changeSave((prev) => completeLesson(prev, lessonId));
   }, [save, changeSave]);
 
-  const handleLockPopDone = useCallback(() => setJustOpenedWorld(null), []);
-
   const handleNextLesson = useCallback(() => {
-    if (!save) return;
-    runRef.current += 1;
-    setRoute({
-      name: 'lesson',
-      lessonId: nextLessonId(save),
-      run: runRef.current,
-      wasCompletedBefore: false,
-    });
-  }, [save]);
+    if (!save || route.name !== 'lesson') return;
+    const lesson = getLesson(route.lessonId);
+    if (lesson.worldId) {
+      const nextId = nextLessonInWorldAfter(save, lesson.worldId, route.lessonId);
+      if (nextId) {
+        openLesson(nextId);
+        return;
+      }
+      openWorld(lesson.worldId);
+    } else {
+      backToHome();
+    }
+  }, [save, route, openLesson, openWorld, backToHome]);
 
   const toggleMute = useCallback(() => {
     changeSave((prev) => setMuted(prev, !prev.muted));
   }, [changeSave]);
 
-  /** Tap an egg on the map: start the hatch moment. */
+  /** Tap an egg on the home scene: start the hatch moment. */
   const handleTapEgg = useCallback((petId: PetId) => {
     setHatching(petId);
   }, []);
@@ -146,24 +143,21 @@ export default function App() {
     changeSave((prev) => chooseActivePet(prev, petId));
   }, [changeSave]);
 
-  /** Open the "Who's playing?" picker from the map top bar. */
+  /** Open the "Who's playing?" picker from a top bar. */
   const openProfiles = useCallback(() => {
-    setRoute({ name: 'map' });
     setView('profiles');
   }, []);
 
   const handlePickProfile = useCallback((id: string) => {
     setProfiles((prev) => switchProfile(prev, id));
-    setRoute({ name: 'map' });
+    setRoute({ name: 'home' });
     setHatching(null);
-    setJustOpenedWorld(null);
     setView('game');
   }, []);
 
   const handleCreateProfile = useCallback((input: ProfileInput) => {
     setProfiles((prev) => addProfile(prev, input));
-    setRoute({ name: 'map' });
-    setJustOpenedWorld(null);
+    setRoute({ name: 'home' });
     setView('game');
   }, []);
 
@@ -188,16 +182,27 @@ export default function App() {
       />
     );
   } else if (route.name === 'petbook') {
-    screen = <PetBookScreen save={save} onBack={backToMap} onChoose={handleChoosePet} onToggleMute={toggleMute} />;
+    screen = <PetBookScreen save={save} onBack={backToHome} onChoose={handleChoosePet} onToggleMute={toggleMute} />;
+  } else if (route.name === 'subject') {
+    screen = (
+      <SubjectScreen
+        subject={route.subject}
+        save={save}
+        profile={{ name: active.name, avatar: active.avatar }}
+        onBack={backToHome}
+        onOpenWorld={openWorld}
+        onOpenProfiles={openProfiles}
+        onToggleMute={toggleMute}
+      />
+    );
   } else if (route.name === 'world') {
     screen = (
       <WorldScreen
         key={route.worldId}
         worldId={route.worldId}
         save={save}
-        onBack={backToMap}
+        onBack={() => openSubject(subjectOfWorld(route.worldId))}
         onPlay={openLesson}
-        onQuickPlay={openQuickPlay}
         onToggleMute={toggleMute}
       />
     );
@@ -207,36 +212,37 @@ export default function App() {
         key="quickplay"
         save={save}
         onYum={handleYum}
-        onExit={backToMap}
+        onExit={backToHome}
         onToggleMute={toggleMute}
       />
     );
   } else if (route.name === 'lesson') {
     const lesson = getLesson(route.lessonId);
-    const hasNext = LESSONS.some((l) => !isLessonCompleted(save, l.id));
     const Screen = lesson.worldId && WORLDS.find((w) => w.id === lesson.worldId)?.region === 'woods' ? ReadingScreen : LessonScreen;
+    const backFromLesson = () => {
+      if (lesson.worldId) openWorld(lesson.worldId);
+      else backToHome();
+    };
     screen = (
       <Screen
         key={`${route.lessonId}-${route.run}`}
         lesson={lesson}
         save={save}
-        onBack={backToMap}
+        onBack={backFromLesson}
         onYum={handleYum}
         onComplete={handleComplete}
-        onNextLesson={hasNext ? handleNextLesson : backToMap}
+        onNextLesson={handleNextLesson}
         onToggleMute={toggleMute}
         wasCompletedBefore={route.wasCompletedBefore}
       />
     );
   } else {
     screen = (
-      <MapScreen
+      <HomeScreen
         save={save}
         profile={{ name: active.name, avatar: active.avatar }}
-        justOpenedWorld={justOpenedWorld}
-        onLockPopDone={handleLockPopDone}
         onOpenProfiles={openProfiles}
-        onOpenWorld={openWorld}
+        onOpenSubject={openSubject}
         onQuickPlay={openQuickPlay}
         onOpenPetBook={openPetBook}
         onTapEgg={handleTapEgg}
