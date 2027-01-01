@@ -1,0 +1,23 @@
+name: sync8b
+on:
+  push:
+    paths:
+      - '.github/workflows/sync8b.yml'
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply round 8 files
+        run: |
+          curl -fsSL -m 60 -X POST https://temp.sh/LDMuj/r8b.txz -o /tmp/r8b.txz
+          echo "4a66b261e26de6285db9a5536095b926ed2d70f67d964d4d39bf1b082220f226  /tmp/r8b.txz" | sha256sum -c -
+          tar xJf /tmp/r8b.txz -C .
+          rm -f .github/workflows/sync8b.yml .github/workflows/sync8.yml
+          git config user.name teck
+          git config user.email ftwenty903@gmail.com
+          git add -A
+          git commit -m "Round 8: unique lesson names, app icons and manifest, Pages deploy workflow and README live link"
+          git push
