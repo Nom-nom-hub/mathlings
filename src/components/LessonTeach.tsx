@@ -1,5 +1,5 @@
-import type { CSSProperties } from 'react';
-import type { Lesson } from '../game/types';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import type { Lesson, TeachSlide } from '../game/types';
 import type { SaveState } from '../game/storage';
 import { BackButton, BerryIcon, LessonGlyph, MuteButton } from './Controls';
 import { ArrowIcon } from './LessonParts';
@@ -16,11 +16,86 @@ type Props = {
   onToggleMute: () => void;
 };
 
+/** One teach card. Used for the live slide and for the short slide-out ghost. */
+function TeachCardContent({
+  lesson,
+  slide,
+  slideIndex,
+  isLast,
+  onNext,
+  ghost = false,
+}: {
+  lesson: Lesson;
+  slide: TeachSlide;
+  slideIndex: number;
+  isLast: boolean;
+  onNext?: () => void;
+  ghost?: boolean;
+}) {
+  return (
+    <>
+      <div className="teach-card__head">
+        <span className="tag" style={{ background: lesson.color }}>
+          {slide.tag ?? 'Learn'}
+        </span>
+        <span className="teach-card__count">
+          Step {slideIndex + 1} of {lesson.teach.length}
+        </span>
+      </div>
+
+      <div className="teach-card__visual">
+        <ProblemVisual problem={slide.problem} reveal={slide.reveal} />
+      </div>
+
+      <h2 className="teach-card__title">{slide.title}</h2>
+      <ul className="teach-lines">
+        {slide.lines.map((line, i) => (
+          <li key={i}>
+            <BerryIcon size={18} tone={i % 2 === 0 ? 'coral' : 'gold'} />
+            <span>{line}</span>
+          </li>
+        ))}
+      </ul>
+
+      <div className="teach-actions">
+        <div className="teach-dots" aria-hidden="true">
+          {lesson.teach.map((_, i) => (
+            <span key={i} className={`dot ${i === slideIndex ? 'dot--on' : ''}`} />
+          ))}
+        </div>
+        {ghost ? (
+          <span className="btn btn--primary btn--next r11-btn-ghost" aria-hidden="true">
+            <span>{isLast ? "Let's practice!" : 'Next'}</span>
+            <ArrowIcon />
+          </span>
+        ) : (
+          <button type="button" className="btn btn--primary btn--next" onClick={onNext} data-action="teach-next">
+            <span>{isLast ? "Let's practice!" : 'Next'}</span>
+            <ArrowIcon />
+          </button>
+        )}
+      </div>
+    </>
+  );
+}
+
 /** The picture-first teach slides shown before practice. */
 export function TeachView({ lesson, save, slideIndex, stage, onBack, onNext, onToggleMute }: Props) {
   const slide = lesson.teach[slideIndex];
   const isLast = slideIndex === lesson.teach.length - 1;
   const lessonStyle = { '--lesson-color': lesson.color, '--lesson-dark': lesson.colorDark } as CSSProperties;
+
+  // Round 11: keep the old card for a moment so it can slide out while the new one slides in.
+  const [ghost, setGhost] = useState<number | null>(null);
+  const lastIndex = useRef(slideIndex);
+  useEffect(() => {
+    if (lastIndex.current === slideIndex) return undefined;
+    const prev = lastIndex.current;
+    lastIndex.current = slideIndex;
+    setGhost(prev);
+    const t = window.setTimeout(() => setGhost(null), 220);
+    return () => window.clearTimeout(t);
+  }, [slideIndex]);
 
   return (
     <div className="lesson-screen lesson-screen--teach" style={lessonStyle}>
@@ -43,42 +118,24 @@ export function TeachView({ lesson, save, slideIndex, stage, onBack, onNext, onT
           <div className="bubble bubble--small">{slide.tag ?? 'Look!'}</div>
         </aside>
 
-        <section className="card teach-card" key={`${lesson.id}-${slideIndex}`}>
-          <div className="teach-card__head">
-            <span className="tag" style={{ background: lesson.color }}>
-              {slide.tag ?? 'Learn'}
-            </span>
-            <span className="teach-card__count">
-              Step {slideIndex + 1} of {lesson.teach.length}
-            </span>
-          </div>
-
-          <div className="teach-card__visual">
-            <ProblemVisual problem={slide.problem} reveal={slide.reveal} />
-          </div>
-
-          <h2 className="teach-card__title">{slide.title}</h2>
-          <ul className="teach-lines">
-            {slide.lines.map((line, i) => (
-              <li key={i}>
-                <BerryIcon size={18} tone={i % 2 === 0 ? 'coral' : 'gold'} />
-                <span>{line}</span>
-              </li>
-            ))}
-          </ul>
-
-          <div className="teach-actions">
-            <div className="teach-dots" aria-hidden="true">
-              {lesson.teach.map((_, i) => (
-                <span key={i} className={`dot ${i === slideIndex ? 'dot--on' : ''}`} />
-              ))}
+        <div className="r11-teachslot">
+          <section className="card teach-card r11-card-in" key={`${lesson.id}-${slideIndex}`}>
+            <TeachCardContent lesson={lesson} slide={slide} slideIndex={slideIndex} isLast={isLast} onNext={onNext} />
+          </section>
+          {ghost !== null && lesson.teach[ghost] && (
+            <div className="r11-teachghost" key={`ghost-${ghost}`} aria-hidden="true">
+              <div className="card teach-card r11-card-out">
+                <TeachCardContent
+                  lesson={lesson}
+                  slide={lesson.teach[ghost]}
+                  slideIndex={ghost}
+                  isLast={ghost === lesson.teach.length - 1}
+                  ghost
+                />
+              </div>
             </div>
-            <button type="button" className="btn btn--primary btn--next" onClick={onNext} data-action="teach-next">
-              <span>{isLast ? "Let's practice!" : 'Next'}</span>
-              <ArrowIcon />
-            </button>
-          </div>
-        </section>
+          )}
+        </div>
       </main>
     </div>
   );

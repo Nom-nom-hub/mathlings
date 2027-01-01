@@ -4,6 +4,7 @@ import { completedCount } from '../game/storage';
 import { MAX_PROFILES, PROFILE_AVATARS, type Profile, type ProfileInput } from '../game/profiles';
 import { PetArt } from './PetArt';
 import { BackButton, BerryIcon, StarIcon } from './Controls';
+import { WelcomeScene } from './WelcomeScene';
 
 type Props = {
   profiles: Profile[];
@@ -48,6 +49,20 @@ export function ProfileScreen({ profiles, activeId, canClose, onPick, onCreate, 
     }
     setEditing(null);
   };
+
+  // Round 11: first run and adding a new player open the trail scene, not a form card.
+  if (editing && editing.id === null) {
+    return (
+      <WelcomeScene
+        profileCount={profiles.length}
+        onDone={(input) => {
+          setEditing(null);
+          onCreate(input);
+        }}
+        onCancel={profiles.length > 0 ? () => setEditing(null) : undefined}
+      />
+    );
+  }
 
   return (
     <div className="r10-profiles">

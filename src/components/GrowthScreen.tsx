@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { LESSONS, WORLDS } from '../game/curriculum';
 import type { Lesson } from '../game/types';
 import { stageInfo } from '../game/growth';
@@ -9,6 +9,7 @@ import {
   nextLessonId,
   type SaveState,
 } from '../game/storage';
+import { totalYummies } from '../game/growth';
 import { sfx } from '../game/audio';
 import { Confetti } from './Confetti';
 import { BackButton, MuteButton, StarIcon } from './Controls';
@@ -30,6 +31,9 @@ export function GrowthScreen({ lesson, save, prevStage, grew, solved, wrongs, on
   // Stage comes from finished worlds: finishing the last lesson of a world grows Pip.
   void prevStage;
   const [burst, setBurst] = useState(0);
+  const [fly, setFly] = useState<{ dx: number; dy: number } | null>(null);
+  const yumRef = useRef<HTMLDivElement | null>(null);
+  const yummies = totalYummies(save.lessons);
   const worldsDone = completedWorlds(save);
   const stage = Math.max(0, Math.min(5, worldsDone));
   const worldJustDone = grew && isWorldCompleted(save, lesson.worldId);
@@ -47,12 +51,31 @@ export function GrowthScreen({ lesson, save, prevStage, grew, solved, wrongs, on
     if (grewNow) {
       sfx.grow();
     }
+    // Stars pop and fly up into the wummy counter in the top bar.
+    const target = yumRef.current?.getBoundingClientRect();
+    let ft: number | undefined;
+    if (target && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      ft = window.setTimeout(() => {
+        setFly({
+          dx: target.left + target.width / 2 - window.innerWidth / 2,
+          dy: target.top + target.height / 2 - window.innerHeight * 0.46,
+        });
+      }, 120);
+    }
+    const clearFly = window.setTimeout(() => setFly(null), 1100);
     // When the world is finished, a short melody plays as the next world opens.
     if (worldJustDone) {
       const t = window.setTimeout(() => sfx.worldOpen(), 1700);
-      return () => window.clearTimeout(t);
+      return () => {
+        window.clearTimeout(t);
+        if (ft) window.clearTimeout(ft);
+        window.clearTimeout(clearFly);
+      };
     }
-    return undefined;
+    return () => {
+      if (ft) window.clearTimeout(ft);
+      window.clearTimeout(clearFly);
+    };
     // Run once when the growth screen opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -66,6 +89,10 @@ export function GrowthScreen({ lesson, save, prevStage, grew, solved, wrongs, on
           <span>Lesson complete!</span>
         </div>
         <div className="topbar__spacer" />
+        <div ref={yumRef} className={`chip chip--yum r11-yum ${fly ? 'is-wait' : 'is-bump'}`} data-counter="yummies" aria-label={`${yummies} yummies`} title="Yummies fed to Pip">
+          <StarIcon size={18} />
+          <span>{yummies}</span>
+        </div>
         <MuteButton muted={save.muted} onToggle={onToggleMute} />
       </header>
 
@@ -129,6 +156,19 @@ export function GrowthScreen({ lesson, save, prevStage, grew, solved, wrongs, on
         </div>
       </main>
 
+      {fly && (
+        <div className="r11-stars-fly" aria-hidden="true">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <span
+              key={i}
+              className={`r11-stars-fly__star r11-stars-fly__star--${i}`}
+              style={{ '--dx': `${fly.dx}px`, '--dy': `${fly.dy}px`, '--i': String(i) } as CSSProperties}
+            >
+              <StarIcon size={22 + (i % 3) * 5} />
+            </span>
+          ))}
+        </div>
+      )}
       <Confetti burst={burst} />
     </div>
   );

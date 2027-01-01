@@ -1,0 +1,1136 @@
+/* ------------------------------------------------------------------ */
+/* Round 11: trail welcome scene + motion pass                          */
+/* ------------------------------------------------------------------ */
+
+/* ------------------------------------------------------------------ */
+/* Pip animation: idle blink and bob, happy bounce, gentle shrug, wave  */
+/* ------------------------------------------------------------------ */
+
+.mathling {
+  transform-origin: 50% 100%;
+  transform-box: fill-box;
+  animation: r11-pip-bob 3.1s ease-in-out infinite;
+}
+
+.mathling__body,
+.mathling__arm,
+.mathling__antenna,
+.mathling__eyes {
+  transform-box: view-box;
+}
+
+/* Beat the old round-5 idle loop on the world and map screens with the new bob. */
+.r2-world__pip svg.mathling,
+.r4-walker__art svg.mathling,
+.r11-mapbuddy__art svg.mathling {
+  animation: r11-pip-bob 3.1s ease-in-out infinite;
+}
+
+.r2-world__pip svg.mathling--happy,
+.r4-walker__art svg.mathling--happy,
+.r11-mapbuddy__art svg.mathling--happy {
+  animation:
+    r11-pip-happy 0.46s cubic-bezier(0.3, 1.6, 0.5, 1) both,
+    r11-pip-bob 3.1s 0.46s ease-in-out infinite;
+}
+
+/* Old endless body loops are replaced by one calm bob on the whole SVG. */
+.mathling--idle .mathling__body,
+.mathling--think .mathling__body,
+.mathling--kind .mathling__body,
+.mathling--shrug .mathling__body,
+.mathling--wave .mathling__body {
+  animation: none;
+}
+
+.mathling--think .mathling__body {
+  transform: rotate(1.6deg);
+}
+
+.mathling--happy {
+  animation:
+    r11-pip-happy 0.46s cubic-bezier(0.3, 1.6, 0.5, 1) both,
+    r11-pip-bob 3.1s 0.46s ease-in-out infinite;
+}
+
+.mathling--happy .mathling__body {
+  animation: none;
+}
+
+.mathling--happy .mathling__antenna {
+  animation: r11-antenna-wiggle 0.42s ease-in-out 1 alternate;
+}
+
+.mathling--shrug {
+  animation:
+    r11-pip-shrug 0.48s ease-out both,
+    r11-pip-bob 3.4s 0.48s ease-in-out infinite;
+}
+
+.mathling--wave .mathling__arm--right {
+  animation: r11-pip-wave 0.95s ease-in-out 1 both;
+}
+
+.mathling__eyes {
+  animation: r11-pip-blink 4.4s ease-in-out infinite;
+}
+
+@keyframes r11-pip-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes r11-pip-happy {
+  0% {
+    transform: translateY(0) scale(1, 1);
+  }
+  28% {
+    transform: translateY(-16px) scale(1.04, 0.96);
+  }
+  55% {
+    transform: translateY(0) scale(0.97, 1.03);
+  }
+  78% {
+    transform: translateY(-5px) scale(1.01, 0.99);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+
+@keyframes r11-pip-shrug {
+  0% {
+    transform: rotate(0) translateY(0);
+  }
+  35% {
+    transform: rotate(-3deg) translateY(3px) scale(1.02, 0.97);
+  }
+  68% {
+    transform: rotate(2.4deg) translateY(2px);
+  }
+  100% {
+    transform: rotate(0) translateY(0);
+  }
+}
+
+@keyframes r11-pip-wave {
+  0% {
+    transform: rotate(0);
+  }
+  22% {
+    transform: rotate(-16deg);
+  }
+  46% {
+    transform: rotate(6deg);
+  }
+  68% {
+    transform: rotate(-13deg);
+  }
+  86% {
+    transform: rotate(4deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+
+@keyframes r11-pip-blink {
+  0%,
+  88%,
+  100% {
+    transform: scaleY(1);
+  }
+  92% {
+    transform: scaleY(0.08);
+  }
+  96% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes r11-antenna-wiggle {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Calm the old endless corner-of-the-eye loops                         */
+/* ------------------------------------------------------------------ */
+
+.r4-stop__num,
+.r4-stop__label,
+.r4-stop--now .r4-stop__diorama,
+.r2-stop--now .r2-stop__diorama,
+.r2-lstop--now .r2-lstop__disc,
+.growth__arrow,
+.pdot--now,
+.r3-walker-pet,
+.r3-egg,
+.r3-egg__spark,
+.r5-polish .r5-twinkle,
+.r5-polish .r5-drift,
+.sparkle,
+.r4-edge.is-on .r4-edge__arrow,
+.growth__rays,
+.r3-hatch__rays {
+  animation: none !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* Buttons press in under the finger                                    */
+/* ------------------------------------------------------------------ */
+
+.btn,
+.pad__key,
+.round-btn,
+.r2-world__play,
+.r4-stop:not(:disabled),
+.r2-lstop,
+.r10-btn,
+.r10-player--new,
+.r10-player__edit,
+.r10-profile-btn,
+.r11-arrow,
+.r11-go,
+.r11-me {
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+  touch-action: manipulation;
+}
+
+.btn:active:not(:disabled),
+.round-btn:active,
+.r2-world__play:active:not(:disabled),
+.r4-stop:active:not(:disabled),
+.r2-lstop:active:not(:disabled),
+.r10-btn:active:not(:disabled),
+.r10-player--new:active,
+.r10-player__edit:active,
+.r10-profile-btn:active,
+.r11-arrow:active,
+.r11-go:active,
+.r11-me:active {
+  transform: translateY(3px) scale(0.98);
+}
+
+.pad__key:active:not(:disabled) {
+  transform: translateY(4px) scale(0.97);
+}
+
+.r11-go:active {
+  box-shadow: 0 4px 0 #c47a00;
+}
+
+/* ------------------------------------------------------------------ */
+/* Pip stays on screen during teach slides (small helper at the side)   */
+/* ------------------------------------------------------------------ */
+
+.teach__buddy {
+  display: flex;
+  z-index: 4;
+  pointer-events: none;
+  gap: 4px;
+}
+
+.teach__buddy .bubble {
+  font-size: 11px;
+  line-height: 1.1;
+  padding: 3px 8px;
+  border-width: 2.5px;
+  border-radius: 12px;
+  max-width: 108px;
+  text-align: center;
+}
+
+@media (min-width: 901px) {
+  .teach__buddy {
+    left: 10px;
+    bottom: 10px;
+    width: 104px;
+  }
+}
+
+@media (max-width: 900px) {
+  .teach__buddy {
+    position: fixed;
+    left: 14px;
+    bottom: 14px;
+    width: 100px;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Lesson cards: slide in and out with a little overshoot               */
+/* ------------------------------------------------------------------ */
+
+.r11-card-in {
+  animation: r11-card-in 0.34s cubic-bezier(0.22, 1.45, 0.36, 1) both;
+}
+
+.r11-card-out {
+  animation: r11-card-out 0.2s ease-in both;
+}
+
+@keyframes r11-card-in {
+  0% {
+    opacity: 0;
+    transform: translateX(36px) rotate(0.6deg);
+  }
+  62% {
+    opacity: 1;
+    transform: translateX(-5px) rotate(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes r11-card-out {
+  0% {
+    opacity: 1;
+    transform: translateX(0) rotate(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-38px) rotate(-0.8deg);
+  }
+}
+
+.r11-teachslot {
+  position: relative;
+  width: 100%;
+  max-width: 760px;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.r11-teachslot > .teach-card {
+  width: 100%;
+  margin: 0;
+}
+
+.r11-teachghost {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.r11-teachghost .teach-card {
+  width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  margin: 0;
+  pointer-events: none;
+}
+
+.r11-btn-ghost {
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Lesson end: stars pop and fly up to the yummies counter              */
+/* ------------------------------------------------------------------ */
+
+.r11-yum.is-bump {
+  animation: r11-counter-bump 0.3s 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.r11-yum.is-wait {
+  transform-origin: 50% 50%;
+}
+
+@keyframes r11-counter-bump {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.22) rotate(-4deg);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.r11-stars-fly {
+  position: fixed;
+  left: 50%;
+  top: 46%;
+  width: 0;
+  height: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.r11-stars-fly__star {
+  position: absolute;
+  left: -12px;
+  top: -12px;
+  display: block;
+  color: #ffc83d;
+  opacity: 0;
+  animation: r11-fly-star 0.56s cubic-bezier(0.25, 0.6, 0.4, 1) both;
+  animation-delay: calc(var(--i, 0) * 42ms);
+}
+
+@keyframes r11-fly-star {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.2) rotate(-30deg);
+  }
+  16% {
+    opacity: 1;
+    transform: translate(calc(var(--dx) * 0.05 + (var(--i, 0) - 2.5) * 9px), calc(var(--dy) * 0.05 - 24px)) scale(1.25) rotate(12deg);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.15;
+    transform: translate(var(--dx), var(--dy)) scale(0.5) rotate(30deg);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* A newly opened world: the lock pops off                              */
+/* ------------------------------------------------------------------ */
+
+.r4-stop.r11-stop--pop .r4-stop__diorama {
+  animation: r11-world-open 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.r11-lock-pop {
+  position: absolute;
+  top: -8px;
+  right: calc(50% - 49px);
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  z-index: 3;
+  pointer-events: none;
+  animation: r11-lock-pop 0.68s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.r11-lock-pop::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 3px solid #ffd447;
+  animation: r11-lock-ring 0.5s ease-out both;
+}
+
+@keyframes r11-lock-pop {
+  0% {
+    transform: translate(0, 0) rotate(0) scale(0.4);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+    transform: translate(0, -4px) rotate(-12deg) scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(26px, -52px) rotate(38deg) scale(0.8);
+  }
+}
+
+@keyframes r11-lock-ring {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@keyframes r11-world-open {
+  0% {
+    transform: scale(0.9);
+  }
+  55% {
+    transform: scale(1.07);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Round 11 first-run welcome scene                                     */
+/* ------------------------------------------------------------------ */
+
+.r11-welcome {
+  position: relative;
+  height: 100dvh;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: #ffe6a8;
+}
+
+.r11-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.r11-top {
+  position: relative;
+  z-index: 6;
+}
+
+.r11-logo--small {
+  padding: 3px 14px 3px 8px;
+}
+
+.r11-logo--small .r10-logo__word {
+  font-size: 21px;
+}
+
+.r11-main {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(300px, 44%) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(8px, 2vw, 26px);
+  padding: 0 clamp(18px, 4vw, 56px) clamp(10px, 2vh, 24px);
+}
+
+.r11-pipzone {
+  position: relative;
+  align-self: end;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  padding-bottom: clamp(8px, 4vh, 34px);
+}
+
+.r11-pip {
+  width: clamp(210px, 24vw, 300px);
+  flex: 0 0 auto;
+  filter: drop-shadow(0 10px 0 rgba(74, 42, 34, 0.14));
+}
+
+.r11-pip__art {
+  width: 100%;
+  height: auto;
+}
+
+.r11-speech {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  margin-bottom: clamp(44px, 13vh, 120px);
+  max-width: 250px;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 17px;
+  line-height: 1.25;
+  color: var(--ink);
+  background: #fffdf6;
+  border: 3px solid #fff;
+  border-radius: 22px;
+  padding: 8px 14px 11px;
+  box-shadow: 0 5px 0 rgba(74, 42, 34, 0.16);
+  animation: bubble-pop 0.34s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.r11-speech .bubble__name {
+  font-size: 13px;
+  line-height: 1.1;
+}
+
+.r11-speech::after {
+  content: '';
+  position: absolute;
+  left: -11px;
+  bottom: 18px;
+  width: 18px;
+  height: 18px;
+  background: #fffdf6;
+  border-left: 3px solid #fff;
+  border-bottom: 3px solid #fff;
+  transform: rotate(45deg);
+  border-bottom-left-radius: 5px;
+}
+
+.r11-playzone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(4px, 1.1vh, 10px);
+  min-width: 0;
+  padding-right: clamp(0px, 2vw, 18px);
+}
+
+.r11-name {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  max-width: 540px;
+}
+
+.r11-pilllabel {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 18px;
+  line-height: 1.1;
+  color: #5a3214;
+  background: rgba(255, 253, 246, 0.92);
+  padding: 2px 16px 4px;
+  border-radius: 999px;
+  border: 2.5px solid #fff;
+  box-shadow: 0 3px 0 rgba(74, 42, 34, 0.14);
+}
+
+.r11-namerow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.r11-nameinput {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 300px;
+  min-height: 62px;
+  padding: 6px 18px;
+  border-radius: 22px;
+  border: 4px solid #fff;
+  background: #fffdf6;
+  box-shadow: 0 6px 0 rgba(74, 42, 34, 0.2);
+  font-family: var(--font-body);
+  font-weight: 900;
+  font-size: 27px;
+  color: var(--ink);
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.r11-nameinput::placeholder {
+  color: #b99b86;
+  font-weight: 700;
+  font-size: 22px;
+}
+
+.r11-nameinput:focus {
+  outline: none;
+  border-color: #ffcf5c;
+  box-shadow:
+    0 6px 0 rgba(200, 120, 0, 0.35),
+    0 0 0 5px rgba(255, 207, 92, 0.4);
+}
+
+.r11-nameinput.is-ok {
+  border-color: #7bd3a2;
+  box-shadow: 0 6px 0 rgba(47, 158, 110, 0.3);
+}
+
+.r11-nameinput.is-nudge {
+  animation: r11-nudge 0.3s ease-in-out 1;
+}
+
+@keyframes r11-nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-6px);
+  }
+  60% {
+    transform: translateX(5px);
+  }
+  85% {
+    transform: translateX(-3px);
+  }
+}
+
+.r11-me {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 62px;
+  padding: 6px 16px 6px 8px;
+  border-radius: 999px;
+  border: 3px solid #fff;
+  background: linear-gradient(180deg, #8fe3bd, #4fc493);
+  color: #144a33;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 19px;
+  box-shadow: 0 6px 0 #2f8f67;
+  cursor: pointer;
+}
+
+.r11-me__tick {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #2f8f67;
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+
+.r11-me.is-done {
+  background: linear-gradient(180deg, #ffe38a, #ffc53d);
+  color: #5a3214;
+  box-shadow: 0 6px 0 #c47a00;
+}
+
+.r11-me.is-done .r11-me__tick {
+  background: #c47a00;
+}
+
+.r11-petpick {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2vw, 22px);
+  width: 100%;
+}
+
+.r11-arrow {
+  flex: 0 0 auto;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  background: #fff3d8;
+  color: #8a4a1c;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 0 #d9a45e;
+  cursor: pointer;
+}
+
+.r11-petstage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+.r11-pet {
+  width: clamp(118px, 13vw, 152px);
+  height: clamp(118px, 13vw, 152px);
+  padding: 8px;
+  border-radius: 50%;
+  border: 5px solid #fff;
+  background: radial-gradient(circle at 50% 35%, #fff6dd 0%, #ffe2ac 70%, #ffd08a 100%);
+  box-shadow:
+    0 8px 0 rgba(74, 42, 34, 0.2),
+    0 12px 18px rgba(74, 42, 34, 0.14);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+}
+
+.r11-pet__hop {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: r11-pet-hop 0.42s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+@keyframes r11-pet-hop {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  35% {
+    transform: translateY(-16px) scale(1.06, 0.94);
+  }
+  68% {
+    transform: translateY(0) scale(0.97, 1.05);
+  }
+  84% {
+    transform: translateY(-5px) scale(1.01, 0.99);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+.r11-petname {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 24px;
+  line-height: 1.1;
+  color: #5a3214;
+  background: linear-gradient(180deg, #fffdf6, #ffe9bf);
+  border: 3px solid #fff;
+  border-radius: 999px;
+  padding: 3px 20px 5px;
+  box-shadow: 0 4px 0 rgba(74, 42, 34, 0.18);
+  margin-top: -12px;
+  z-index: 2;
+  animation: card-in 0.28s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+.r11-dots {
+  display: flex;
+  gap: 7px;
+  margin-top: 6px;
+}
+
+.r11-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(90, 50, 20, 0.25);
+}
+
+.r11-dot.is-on {
+  width: 22px;
+  border-radius: 999px;
+  background: #ff9f1c;
+}
+
+.r11-go {
+  position: relative;
+  width: clamp(104px, 11vw, 128px);
+  height: clamp(104px, 11vw, 128px);
+  padding: 0 0 6px;
+  border-radius: 50%;
+  border: 5px solid #fff;
+  background: radial-gradient(circle at 50% 30%, #ffe27a 0%, #ffbf2e 60%, #ff9f1c 100%);
+  color: #5a3214;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(22px, 2.4vw, 27px);
+  line-height: 1.02;
+  box-shadow:
+    0 9px 0 #c47a00,
+    0 16px 26px rgba(74, 42, 34, 0.25);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  margin-top: 2px;
+}
+
+.r11-go__ring {
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  border: 3px dashed rgba(255, 255, 255, 0.65);
+  pointer-events: none;
+}
+
+.r11-go__text {
+  position: relative;
+  z-index: 1;
+  display: block;
+}
+
+.r11-popstars {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 8;
+}
+
+.r11-popstar {
+  position: absolute;
+  left: -14px;
+  top: -14px;
+  display: block;
+  animation: r11-star-pop 0.46s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.r11-popstar--0 {
+  --dx: -110px;
+  --dy: -118px;
+  --rot: -40deg;
+}
+.r11-popstar--1 {
+  --dx: -44px;
+  --dy: -150px;
+  --rot: 24deg;
+}
+.r11-popstar--2 {
+  --dx: 52px;
+  --dy: -144px;
+  --rot: 46deg;
+}
+.r11-popstar--3 {
+  --dx: 122px;
+  --dy: -96px;
+  --rot: -18deg;
+}
+.r11-popstar--4 {
+  --dx: -132px;
+  --dy: -54px;
+  --rot: 30deg;
+}
+.r11-popstar--5 {
+  --dx: 104px;
+  --dy: -28px;
+  --rot: -34deg;
+}
+.r11-popstar--6 {
+  --dx: -8px;
+  --dy: -168px;
+  --rot: 10deg;
+}
+
+@keyframes r11-star-pop {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.2) rotate(0);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(calc(var(--dx) * 0.25), calc(var(--dy) * 0.25 - 18px)) scale(1.25) rotate(calc(var(--rot) * 0.4));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(0.7) rotate(var(--rot));
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Phone map: a small waving Pip above Quick Play (outside the scroller) */
+/* ------------------------------------------------------------------ */
+
+.r11-mapbuddy {
+  display: none;
+}
+
+@media (max-width: 820px) {
+  .r11-mapbuddy {
+    position: absolute;
+    left: 8px;
+    bottom: 84px;
+    z-index: 8;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    pointer-events: none;
+  }
+
+  .r11-mapbuddy__bubble {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    max-width: 190px;
+    font-size: 11px;
+    line-height: 1.15;
+    padding: 4px 9px 5px;
+    border-width: 2.5px;
+    border-radius: 14px;
+    margin-bottom: 1px;
+  }
+
+  .r11-mapbuddy__row {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+  }
+
+  .r11-mapbuddy__art {
+    width: 72px;
+  }
+
+  .r11-mapbuddy__art svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .r11-mapbuddy__pet {
+    pointer-events: auto;
+    width: 44px;
+    padding: 0;
+    border: none;
+    background: none;
+    box-shadow: none;
+  }
+
+  .r11-mapbuddy__pet .r3-walker-pet__art {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Phone: stacked trail welcome that fits 390 x 844                     */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 820px) {
+  .r11-main {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    padding: 0 12px 20px;
+  }
+
+  .r11-pipzone {
+    order: 0;
+    width: 100%;
+    align-items: flex-end;
+    justify-content: flex-start;
+    gap: 0;
+    padding-bottom: 0;
+  }
+
+  .r11-pip {
+    width: 158px;
+  }
+
+  .r11-speech {
+    margin-bottom: 42px;
+    max-width: 208px;
+    font-size: 15px;
+    padding: 7px 11px 9px;
+    border-width: 2.5px;
+    border-radius: 18px;
+  }
+
+  .r11-speech::after {
+    bottom: 14px;
+  }
+
+  .r11-playzone {
+    order: 1;
+    width: 100%;
+    gap: 6px;
+    padding-right: 0;
+  }
+
+  .r11-pilllabel {
+    font-size: 15px;
+    padding: 2px 12px 3px;
+  }
+
+  .r11-namerow {
+    gap: 7px;
+  }
+
+  .r11-nameinput {
+    min-height: 54px;
+    padding: 4px 12px;
+    font-size: 23px;
+    border-width: 3px;
+    border-radius: 18px;
+    box-shadow: 0 4px 0 rgba(74, 42, 34, 0.2);
+  }
+
+  .r11-nameinput::placeholder {
+    font-size: 19px;
+  }
+
+  .r11-me {
+    min-height: 54px;
+    padding: 4px 11px 4px 6px;
+    gap: 5px;
+    font-size: 16px;
+    border-width: 2.5px;
+    box-shadow: 0 4px 0 #2f8f67;
+  }
+
+  .r11-me.is-done {
+    box-shadow: 0 4px 0 #c47a00;
+  }
+
+  .r11-me__tick {
+    width: 36px;
+    height: 36px;
+  }
+
+  .r11-arrow {
+    width: 54px;
+    height: 54px;
+    border-width: 3px;
+    box-shadow: 0 4px 0 #d9a45e;
+  }
+
+  .r11-petpick {
+    gap: 10px;
+  }
+
+  .r11-pet {
+    width: 128px;
+    height: 128px;
+    padding: 6px;
+    border-width: 4px;
+    box-shadow:
+      0 6px 0 rgba(74, 42, 34, 0.2),
+      0 8px 12px rgba(74, 42, 34, 0.14);
+  }
+
+  .r11-petname {
+    font-size: 21px;
+    padding: 2px 16px 4px;
+    margin-top: -10px;
+  }
+
+  .r11-go {
+    width: 104px;
+    height: 104px;
+    font-size: 22px;
+    border-width: 4px;
+    box-shadow:
+      0 7px 0 #c47a00,
+      0 10px 16px rgba(74, 42, 34, 0.25);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Reduced motion: no looping or flying, taps still work at once        */
+/* ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .r11-teachghost,
+  .r11-stars-fly,
+  .r11-popstars {
+    display: none !important;
+  }
+}

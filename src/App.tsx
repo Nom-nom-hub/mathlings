@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { LESSONS, getLesson } from './game/curriculum';
+import { LESSONS, WORLDS, getLesson } from './game/curriculum';
 import { setAudioMuted, sfx } from './game/audio';
 import { chooseActivePet, hatchPet } from './game/pets';
 import type { PetId } from './game/pet-data';
@@ -8,6 +8,7 @@ import {
   browserStorage,
   completeLesson,
   isLessonCompleted,
+  isWorldUnlocked,
   nextLessonId,
   setMuted,
   type SaveState,
@@ -50,6 +51,8 @@ export default function App() {
   const [view, setView] = useState<'game' | 'profiles'>(() => (activeProfile(initialRef.current!) ? 'game' : 'profiles'));
   const [route, setRoute] = useState<Route>({ name: 'map' });
   const [hatching, setHatching] = useState<PetId | null>(null);
+  /** The world whose lock just popped off (round 11 map animation). */
+  const [justOpenedWorld, setJustOpenedWorld] = useState<WorldId | null>(null);
   const runRef = useRef(0);
 
   const active = activeProfile(profiles);
@@ -101,8 +104,15 @@ export default function App() {
   }, [changeSave]);
 
   const handleComplete = useCallback((lessonId: LessonId) => {
-    changeSave((prev) => completeLesson(prev, lessonId));
-  }, [changeSave]);
+    if (!save) return;
+    const nextSave = completeLesson(save, lessonId);
+    const before = new Set(WORLDS.filter((w) => isWorldUnlocked(save, w.id)).map((w) => w.id));
+    const newlyOpen = WORLDS.find((w) => isWorldUnlocked(nextSave, w.id) && !before.has(w.id));
+    if (newlyOpen) setJustOpenedWorld(newlyOpen.id);
+    changeSave(() => nextSave);
+  }, [save, changeSave]);
+
+  const handleLockPopDone = useCallback(() => setJustOpenedWorld(null), []);
 
   const handleNextLesson = useCallback(() => {
     if (!save) return;
@@ -145,12 +155,14 @@ export default function App() {
     setProfiles((prev) => switchProfile(prev, id));
     setRoute({ name: 'map' });
     setHatching(null);
+    setJustOpenedWorld(null);
     setView('game');
   }, []);
 
   const handleCreateProfile = useCallback((input: ProfileInput) => {
     setProfiles((prev) => addProfile(prev, input));
     setRoute({ name: 'map' });
+    setJustOpenedWorld(null);
     setView('game');
   }, []);
 
@@ -219,6 +231,8 @@ export default function App() {
       <MapScreen
         save={save}
         profile={{ name: active.name, avatar: active.avatar }}
+        justOpenedWorld={justOpenedWorld}
+        onLockPopDone={handleLockPopDone}
         onOpenProfiles={openProfiles}
         onOpenWorld={openWorld}
         onQuickPlay={openQuickPlay}
