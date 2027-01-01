@@ -270,7 +270,7 @@ export function MapScreen({ save, onOpenWorld, onQuickPlay, onOpenPetBook, onTap
                 data-world={world.id}
                 aria-label={
                   !unlocked
-                    ? `World ${i + 1}. Locked.`
+                    ? `World ${i + 1}: ${world.name}. Locked.`
                     : `World ${i + 1}: ${world.name}${isDone ? '. Done. Play again.' : '. Play.'}`
                 }
               >
@@ -278,7 +278,9 @@ export function MapScreen({ save, onOpenWorld, onQuickPlay, onOpenPetBook, onTap
                   <WorldScene icon={world.icon} className="r4-stop__scene" />
                   {!unlocked && (
                     <span className="r4-stop__lock">
-                      <LockIcon size={32} />
+                      <span className="r4-stop__lockbadge">
+                        <LockIcon size={28} fill="#6B4230" stroke="#4A2A22" />
+                      </span>
                     </span>
                   )}
                 </span>
@@ -294,7 +296,12 @@ export function MapScreen({ save, onOpenWorld, onQuickPlay, onOpenPetBook, onTap
                   </span>
                 )}
                 <span className={`r4-stop__label ${unlocked ? '' : 'r4-stop__label--locked'}`}>
-                  {unlocked ? world.name : 'Locked'}
+                  {!unlocked && (
+                    <span className="r4-stop__label__lock" aria-hidden="true">
+                      <LockIcon size={13} fill="#6B4230" stroke="#4A2A22" />
+                    </span>
+                  )}
+                  {world.name}
                 </span>
               </button>
             );

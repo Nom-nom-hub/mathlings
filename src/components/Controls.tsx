@@ -279,12 +279,12 @@ export function BerryIcon({ size = 24, tone = 'coral' }: { size?: number; tone?:
   );
 }
 
-export function LockIcon({ size = 22 }: { size?: number }) {
+export function LockIcon({ size = 22, fill = '#FFF1D6', stroke = '#B98A6A' }: { size?: number; fill?: string; stroke?: string }) {
   return (
     <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden="true">
-      <rect x="7" y="14" width="18" height="13" rx="4" fill="#FFF1D6" stroke="#B98A6A" strokeWidth="3" />
-      <path d="M11 14 V11 a5 5 0 0 1 10 0 V14" fill="none" stroke="#B98A6A" strokeWidth="3.2" strokeLinecap="round" />
-      <circle cx="16" cy="20.5" r="2.4" fill="#B98A6A" />
+      <rect x="7" y="14" width="18" height="13" rx="4" fill={fill} stroke={stroke} strokeWidth="3" />
+      <path d="M11 14 V11 a5 5 0 0 1 10 0 V14" fill="none" stroke={stroke} strokeWidth="3.2" strokeLinecap="round" />
+      <circle cx="16" cy="20.5" r="2.4" fill={stroke} />
     </svg>
   );
 }

@@ -199,17 +199,19 @@
   box-shadow: 0 3px 0 var(--wcd);
 }
 
+/* A locked stop keeps its real scene under a soft dark veil, so a kid can
+   still see what is coming next. The lock badge sits on top of the veil. */
 .r4-stop--locked .r4-stop__diorama {
-  border-color: rgba(255, 248, 234, 0.85);
-  background: #b9a898;
+  border-color: #fffaf0;
+  background: #8a7668;
   box-shadow:
-    0 6px 0 rgba(74, 42, 34, 0.18),
-    0 10px 18px rgba(74, 42, 34, 0.14);
+    0 6px 0 rgba(74, 42, 34, 0.3),
+    0 10px 18px rgba(74, 42, 34, 0.2);
 }
 
 .r4-stop--locked .r4-stop__scene {
-  filter: grayscale(0.9) brightness(0.5) contrast(0.9);
-  opacity: 0.5;
+  filter: none;
+  opacity: 1;
 }
 
 .r4-stop__lock {
@@ -217,7 +219,21 @@
   inset: 0;
   display: grid;
   place-items: center;
-  background: rgba(60, 40, 34, 0.34);
+  background: rgba(40, 26, 22, 0.4);
+}
+
+.r4-stop__lockbadge {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: rgba(255, 253, 246, 0.97);
+  border: 2.5px solid #fff;
+  display: grid;
+  place-items: center;
+  line-height: 0;
+  box-shadow:
+    0 3px 0 rgba(40, 26, 22, 0.3),
+    0 5px 12px rgba(40, 26, 22, 0.28);
 }
 
 .r4-stop__num {
@@ -287,6 +303,9 @@
   white-space: nowrap;
   line-height: 1.25;
   box-shadow: 0 3px 0 rgba(74, 42, 34, 0.12);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .r4-stop--now .r4-stop__diorama {
@@ -309,9 +328,16 @@
 }
 
 .r4-stop__label--locked {
-  color: #8a6e58;
-  background: rgba(240, 228, 210, 0.82);
-  font-weight: 700;
+  color: #5b4436;
+  background: rgba(255, 250, 240, 0.96);
+  font-weight: 800;
+}
+
+.r4-stop__label__lock {
+  display: inline-grid;
+  place-items: center;
+  line-height: 0;
+  flex: none;
 }
 
 /* Pip and her pets walk the road */
@@ -717,9 +743,20 @@
       0 8px 14px rgba(74, 42, 34, 0.22);
   }
 
-  .r4-stop__lock svg {
-    width: 24px;
-    height: 24px;
+  .r4-stop__lockbadge {
+    width: 38px;
+    height: 38px;
+    border-width: 2px;
+  }
+
+  .r4-stop__lockbadge svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .r4-stop__label__lock svg {
+    width: 10px;
+    height: 10px;
   }
 
   .r4-stop__num {
