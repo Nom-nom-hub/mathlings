@@ -1,0 +1,24 @@
+name: Sync round15
+on:
+  push:
+    branches: [round15-fitting]
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: round15-fitting
+      - name: Apply round 15 files
+        run: |
+          curl -fsSL -X POST https://temp.sh/lYRKz/r15.txz -o /tmp/r15.txz
+          tar -xJf /tmp/r15.txz -C .
+          git config user.name "Freebuff"
+          git config user.email "noreply@freebuff.com"
+          git add src/components/interactive/AddPlay.tsx src/components/interactive/shared.tsx src/main.tsx src/styles-round15.css
+          git commit -m "Round 15: fit lesson and world screens on phones and tablets"
+          git rm .github/workflows/syncR15.yml
+          git commit -m "Remove round 15 sync workflow"
+          git push origin HEAD:round15-fitting
