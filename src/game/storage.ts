@@ -60,20 +60,11 @@ function cleanPets(value: unknown): PetId[] {
   return PETS.filter((p) => found.includes(p.id)).map((p) => p.id);
 }
 
-/** Read the save. A missing or broken save gives a fresh game, never a crash. */
-export function loadSave(storage: StorageLike | null, now: number = Date.now()): SaveState {
-  const fresh = createDefaultSave(now);
-  if (!storage) return fresh;
-  let raw: string | null = null;
+/** Turn unknown JSON into a clean save. Returns null when it is not a version 1 save. */
+export function sanitizeSave(input: unknown, now: number = Date.now()): SaveState | null {
   try {
-    raw = storage.getItem(SAVE_KEY);
-  } catch {
-    return fresh;
-  }
-  if (!raw) return fresh;
-  try {
-    const parsed = JSON.parse(raw) as Partial<SaveState> | null;
-    if (!parsed || typeof parsed !== 'object' || parsed.version !== 1) return fresh;
+    const parsed = input as Partial<SaveState> | null;
+    if (!parsed || typeof parsed !== 'object' || parsed.version !== 1) return null;
     const lessons = emptyLessons();
     const savedLessons = (parsed.lessons ?? {}) as Record<string, Partial<LessonProgress>>;
     for (const lesson of LESSONS) {
@@ -117,6 +108,24 @@ export function loadSave(storage: StorageLike | null, now: number = Date.now()):
       activePet,
       legacyDone,
     };
+  } catch {
+    return null;
+  }
+}
+
+/** Read the save. A missing or broken save gives a fresh game, never a crash. */
+export function loadSave(storage: StorageLike | null, now: number = Date.now()): SaveState {
+  const fresh = createDefaultSave(now);
+  if (!storage) return fresh;
+  let raw: string | null = null;
+  try {
+    raw = storage.getItem(SAVE_KEY);
+  } catch {
+    return fresh;
+  }
+  if (!raw) return fresh;
+  try {
+    return sanitizeSave(JSON.parse(raw), now) ?? fresh;
   } catch {
     return fresh;
   }

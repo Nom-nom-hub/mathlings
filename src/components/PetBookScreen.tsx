@@ -39,7 +39,7 @@ export function PetBookScreen({ save, onBack, onChoose, onToggleMute }: Props) {
       <main className="r3-book__main">
         <div className="r3-book__head">
           <div>
-            <h1 className="r3-book__title">My Mathlings</h1>
+            <h1 className="r3-book__title">My Pets</h1>
             <p className="r3-book__sub">Tap a pet to walk beside Pip on the map. Fill the book to win them all!</p>
           </div>
           <div className="r3-book__count" data-count={owned.length} aria-label={petCountLabel(save)}>

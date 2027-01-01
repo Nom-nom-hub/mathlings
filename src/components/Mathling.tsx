@@ -85,7 +85,7 @@ export function Mathling({ stage, pose = 'idle', className = '', title, feed = 0
       viewBox="0 0 260 300"
       className={`mathling mathling--${pose} ${className}`}
       role="img"
-      aria-label={title ?? 'Pip the Mathling'}
+      aria-label={title ?? 'Pip your buddy'}
     >
       <defs>
         <linearGradient id={bodyGrad} x1="0" y1="0" x2="0.8" y2="1">

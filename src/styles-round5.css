@@ -197,6 +197,10 @@
     overflow-x: hidden;
     overflow-y: auto;
     padding-bottom: 14px;
+    /* Round 10: names and art fade out at the bottom and top edge of the map window,
+       so nothing is ever cut in half while scrolling. */
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18px, #000 calc(100% - 36px), transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 18px, #000 calc(100% - 36px), transparent 100%);
   }
 
   .r4-scroller::-webkit-scrollbar {

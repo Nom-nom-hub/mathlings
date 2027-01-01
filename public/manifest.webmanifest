@@ -1,6 +1,6 @@
 {
-  "name": "Mathlings",
-  "short_name": "Mathlings",
+  "name": "PipTrail",
+  "short_name": "PipTrail",
   "description": "A kids' math game: solve real math problems to feed and grow your number buddy.",
   "start_url": "./",
   "scope": "./",

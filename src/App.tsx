@@ -8,13 +8,22 @@ import {
   browserStorage,
   completeLesson,
   isLessonCompleted,
-  loadSave,
   nextLessonId,
-  saveGame,
   setMuted,
   type SaveState,
   type StorageLike,
 } from './game/storage';
+import {
+  activeProfile,
+  addProfile,
+  loadProfiles,
+  saveProfiles,
+  switchProfile,
+  updateActiveSave,
+  updateProfile,
+  type ProfileInput,
+  type ProfilesState,
+} from './game/profiles';
 import type { LessonId, WorldId } from './game/types';
 import { LessonScreen } from './components/LessonScreen';
 import { MapScreen } from './components/MapScreen';
@@ -22,6 +31,7 @@ import { WorldScreen } from './components/WorldScreen';
 import { QuickPlayScreen } from './components/QuickPlayScreen';
 import { PetBookScreen } from './components/PetBookScreen';
 import { HatchOverlay } from './components/HatchOverlay';
+import { ProfileScreen } from './components/ProfileScreen';
 
 type Route =
   | { name: 'map' }
@@ -34,16 +44,27 @@ export default function App() {
   const storageRef = useRef<StorageLike | null | undefined>(undefined);
   if (storageRef.current === undefined) storageRef.current = browserStorage();
 
-  const [save, setSave] = useState<SaveState>(() => loadSave(storageRef.current ?? null));
+  const initialRef = useRef<ProfilesState | null>(null);
+  if (initialRef.current === null) initialRef.current = loadProfiles(storageRef.current ?? null);
+  const [profiles, setProfiles] = useState<ProfilesState>(initialRef.current);
+  const [view, setView] = useState<'game' | 'profiles'>(() => (activeProfile(initialRef.current!) ? 'game' : 'profiles'));
   const [route, setRoute] = useState<Route>({ name: 'map' });
   const [hatching, setHatching] = useState<PetId | null>(null);
   const runRef = useRef(0);
 
-  // Every save change is written straight to localStorage, so a reload keeps all progress.
+  const active = activeProfile(profiles);
+  const save: SaveState | null = active ? active.save : null;
+
+  // Every change to any profile is written straight to localStorage, so a reload keeps all progress.
   useEffect(() => {
-    saveGame(storageRef.current ?? null, save);
-    setAudioMuted(save.muted);
-  }, [save]);
+    saveProfiles(storageRef.current ?? null, profiles);
+    setAudioMuted(activeProfile(profiles)?.save.muted ?? false);
+  }, [profiles]);
+
+  /** Change only the active profile's save. Other profiles keep theirs. */
+  const changeSave = useCallback((change: (prev: SaveState) => SaveState) => {
+    setProfiles((prev) => updateActiveSave(prev, change));
+  }, []);
 
   // A soft pop on every tap anywhere in the game.
   useEffect(() => {
@@ -59,7 +80,7 @@ export default function App() {
         name: 'lesson',
         lessonId,
         run: runRef.current,
-        wasCompletedBefore: isLessonCompleted(save, lessonId),
+        wasCompletedBefore: save ? isLessonCompleted(save, lessonId) : false,
       });
     },
     [save],
@@ -76,14 +97,15 @@ export default function App() {
   const backToMap = useCallback(() => setRoute({ name: 'map' }), []);
 
   const handleYum = useCallback((lessonId: LessonId) => {
-    setSave((prev) => addYummies(prev, lessonId, 1));
-  }, []);
+    changeSave((prev) => addYummies(prev, lessonId, 1));
+  }, [changeSave]);
 
   const handleComplete = useCallback((lessonId: LessonId) => {
-    setSave((prev) => completeLesson(prev, lessonId));
-  }, []);
+    changeSave((prev) => completeLesson(prev, lessonId));
+  }, [changeSave]);
 
   const handleNextLesson = useCallback(() => {
+    if (!save) return;
     runRef.current += 1;
     setRoute({
       name: 'lesson',
@@ -94,8 +116,8 @@ export default function App() {
   }, [save]);
 
   const toggleMute = useCallback(() => {
-    setSave((prev) => setMuted(prev, !prev.muted));
-  }, []);
+    changeSave((prev) => setMuted(prev, !prev.muted));
+  }, [changeSave]);
 
   /** Tap an egg on the map: start the hatch moment. */
   const handleTapEgg = useCallback((petId: PetId) => {
@@ -105,16 +127,54 @@ export default function App() {
   /** The hatch moment finished: the pet joins the book and walks beside the kid. */
   const handleHatchDone = useCallback(() => {
     if (!hatching) return;
-    setSave((prev) => hatchPet(prev, hatching));
+    changeSave((prev) => hatchPet(prev, hatching));
     setHatching(null);
-  }, [hatching]);
+  }, [hatching, changeSave]);
 
   const handleChoosePet = useCallback((petId: PetId | null) => {
-    setSave((prev) => chooseActivePet(prev, petId));
+    changeSave((prev) => chooseActivePet(prev, petId));
+  }, [changeSave]);
+
+  /** Open the "Who's playing?" picker from the map top bar. */
+  const openProfiles = useCallback(() => {
+    setRoute({ name: 'map' });
+    setView('profiles');
   }, []);
 
+  const handlePickProfile = useCallback((id: string) => {
+    setProfiles((prev) => switchProfile(prev, id));
+    setRoute({ name: 'map' });
+    setHatching(null);
+    setView('game');
+  }, []);
+
+  const handleCreateProfile = useCallback((input: ProfileInput) => {
+    setProfiles((prev) => addProfile(prev, input));
+    setRoute({ name: 'map' });
+    setView('game');
+  }, []);
+
+  const handleUpdateProfile = useCallback((id: string, input: ProfileInput) => {
+    setProfiles((prev) => updateProfile(prev, id, input));
+  }, []);
+
+  const closeProfiles = useCallback(() => setView('game'), []);
+
   let screen: JSX.Element;
-  if (route.name === 'petbook') {
+  if (view === 'profiles' || !save || !active) {
+    screen = (
+      <ProfileScreen
+        key={view === 'profiles' ? 'picker' : 'first'}
+        profiles={profiles.profiles}
+        activeId={profiles.activeId}
+        canClose={!!save}
+        onPick={handlePickProfile}
+        onCreate={handleCreateProfile}
+        onUpdate={handleUpdateProfile}
+        onClose={closeProfiles}
+      />
+    );
+  } else if (route.name === 'petbook') {
     screen = <PetBookScreen save={save} onBack={backToMap} onChoose={handleChoosePet} onToggleMute={toggleMute} />;
   } else if (route.name === 'world') {
     screen = (
@@ -158,6 +218,8 @@ export default function App() {
     screen = (
       <MapScreen
         save={save}
+        profile={{ name: active.name, avatar: active.avatar }}
+        onOpenProfiles={openProfiles}
         onOpenWorld={openWorld}
         onQuickPlay={openQuickPlay}
         onOpenPetBook={openPetBook}
@@ -170,7 +232,7 @@ export default function App() {
   return (
     <>
       {screen}
-      {hatching && <HatchOverlay key={hatching} petId={hatching} onDone={handleHatchDone} />}
+      {view === 'game' && save && hatching && <HatchOverlay key={hatching} petId={hatching} onDone={handleHatchDone} />}
     </>
   );
 }

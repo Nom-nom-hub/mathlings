@@ -8,9 +8,9 @@ const extraHosts = (process.env.__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS ?? '')
   .filter(Boolean);
 
 // The dev server runs at the root. The GitHub Pages build is a project site,
-// so it lives under /mathlings/.
+// so it lives under /piptrail/.
 export default defineConfig(({ command }) => ({
-  base: command === 'build' ? '/mathlings/' : '/',
+  base: command === 'build' ? '/piptrail/' : '/',
   plugins: [react()],
   server: {
     host: '0.0.0.0',

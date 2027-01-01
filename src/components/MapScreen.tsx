@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { REGIONS, WORLDS, worldsInRegion } from '../game/curriculum';
 import { PET_BY_ID, type PetId } from '../game/pet-data';
+import type { Profile } from '../game/profiles';
 import { activePetId, pendingEggs, petCountLabel } from '../game/pets';
 import {
   allDone,
@@ -21,6 +22,8 @@ import { BerryIcon, BoltIcon, LockIcon, MuteButton, StarIcon } from './Controls'
 
 type Props = {
   save: SaveState;
+  profile: Pick<Profile, 'name' | 'avatar'>;
+  onOpenProfiles: () => void;
   onOpenWorld: (worldId: WorldId) => void;
   onQuickPlay: () => void;
   onOpenPetBook: () => void;
@@ -87,7 +90,7 @@ function pathFor(phone: boolean): string {
   return d;
 }
 
-export function MapScreen({ save, onOpenWorld, onQuickPlay, onOpenPetBook, onTapEgg, onToggleMute }: Props) {
+export function MapScreen({ save, profile, onOpenProfiles, onOpenWorld, onQuickPlay, onOpenPetBook, onTapEgg, onToggleMute }: Props) {
   const [petLine, setPetLine] = useState<string | null>(null);
   const [edges, setEdges] = useState({ left: false, right: false });
   const phone = usePhone();
@@ -164,7 +167,7 @@ export function MapScreen({ save, onOpenWorld, onQuickPlay, onOpenPetBook, onTap
       <header className="topbar topbar--map">
         <div className="brand">
           <BerryIcon size={30} tone="coral" />
-          <span className="brand__word">Mathlings</span>
+          <span className="brand__word">PipTrail</span>
         </div>
         <div className="topbar__right">
           <div className="chip chip--yum r2-chip-worlds" title="Worlds finished" aria-label={`${worldsDone} of ${WORLDS.length} worlds done`}>
@@ -177,6 +180,18 @@ export function MapScreen({ save, onOpenWorld, onQuickPlay, onOpenPetBook, onTap
             <BerryIcon size={20} tone="gold" />
             <span>{yummies}</span>
           </div>
+          <button
+            type="button"
+            className="r10-profile-btn"
+            onClick={onOpenProfiles}
+            data-action="open-profiles"
+            aria-label={`Who's playing? ${profile.name}. Switch player.`}
+            title={`Player: ${profile.name}. Switch player.`}
+          >
+            <span className="r10-profile-btn__art" aria-hidden="true">
+              <PetArt id={profile.avatar} className="r10-pet" />
+            </span>
+          </button>
           <MuteButton muted={save.muted} onToggle={onToggleMute} />
         </div>
       </header>
@@ -344,7 +359,7 @@ export function MapScreen({ save, onOpenWorld, onQuickPlay, onOpenPetBook, onTap
                   stage={stage}
                   pose={done || currentIndex > 0 ? 'happy' : 'idle'}
                   feed={feed}
-                  title={`${info.title}, your Mathling`}
+                  title={`${info.title}, your buddy`}
                 />
               </div>
               {buddy && buddyPet && (

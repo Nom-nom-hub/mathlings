@@ -103,7 +103,7 @@ export function HatchOverlay({ petId, onDone }: Props) {
               <PetArt id={pet.id} className="r3-pet" />
             </div>
             <div className="r3-hatch__card pop-in">
-              <span className="r3-hatch__tag">New Mathling!</span>
+              <span className="r3-hatch__tag">New pet!</span>
               <h2 className="r3-hatch__name">{pet.name}</h2>
               <p className="r3-hatch__species">
                 {pet.species} · {pet.personality}
