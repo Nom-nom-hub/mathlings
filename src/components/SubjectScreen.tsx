@@ -31,7 +31,7 @@ const SUBJECT_INFO: Record<SubjectId, { name: string; tagline: string }> = {
 
 export function SubjectScreen({ subject, save, profile, onBack, onOpenWorld, onOpenProfiles, onToggleMute }: Props) {
   const info = SUBJECT_INFO[subject];
-  const subjectWorlds = subject === 'math' ? MATH_WORLDS : WORLDS.filter((w) => w.region === subject);
+  const subjectWorlds = subject === 'math' ? MATH_WORLDS : WORLDS.filter((w) => w.region === (subject === 'reading' ? 'woods' : subject));
   const regions = REGIONS.filter((r) => subjectWorlds.some((w) => w.region === r.id));
   const doneHere = subjectWorlds.filter((w) => isWorldCompleted(save, w.id)).length;
   const worldsDone = completedWorlds(save);
@@ -121,6 +121,16 @@ export function SubjectScreen({ subject, save, profile, onBack, onOpenWorld, onO
                       </span>
                       <span className="r14-world__name">{world.name}</span>
                       <span className="r14-world__meta">{lessonsDone} of {world.lessons.length} lessons</span>
+                      <span
+                        className="r23-worldbar"
+                        data-world-progress={world.id}
+                        data-lessons-done={lessonsDone}
+                        aria-hidden="true"
+                      >
+                        {world.lessons.map((l, i) => (
+                          <span key={l.id} className={`r23-worldbar__seg ${i < lessonsDone ? 'is-on' : ''}`} />
+                        ))}
+                      </span>
                     </button>
                   );
                 })}

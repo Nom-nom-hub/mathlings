@@ -7,7 +7,8 @@ import type { ReadingOption } from '../game/reading';
 import { Confetti } from './Confetti';
 import { BackButton, LessonGlyph, MuteButton } from './Controls';
 import { GrowthScreen } from './GrowthScreen';
-import { Mathling, type MathlingPose } from './Mathling';
+import { Mathling } from './Mathling';
+import { usePipPose } from './usePipPose';
 import { ReadingPicture } from './ReadingPicture';
 import { PRAISE } from './LessonParts';
 
@@ -112,6 +113,12 @@ export function ReadingScreen({
 
   const q = questions[qIndex];
   const smallQ = q?.small;
+  const answeredRight = flash === 'right';
+  const pose = usePipPose({
+    correct: stage.name === 'practice' && answeredRight,
+    wrong: stage.name === 'practice' && (sub === 'help' || (sub === 'small' && smallWrong)),
+    resetKey: `${qIndex}-${sub}-${stage.name}`,
+  });
 
   // Read each teach slide aloud when it opens, and clear any lingering speech.
   useEffect(() => {
@@ -428,8 +435,6 @@ export function ReadingScreen({
   /* ---------------- practice ---------------- */
 
   const shown = sub === 'small' && smallQ ? smallQ : q;
-  const answeredRight = flash === 'right';
-  const pose: MathlingPose = answeredRight ? 'happy' : sub === 'help' ? 'shrug' : sub === 'small' && smallWrong ? 'shrug' : 'think';
   const buddyStage = Math.max(prevStage, completedCount(save));
   const fallbackPic = q?.picture ?? q?.story?.picture;
   const helpPic = q?.picture ?? q?.story?.picture;

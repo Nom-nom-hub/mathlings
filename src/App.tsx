@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { WORLDS, getLesson } from './game/curriculum';
+import { MATH_WORLDS, WORLDS, getLesson, getWorld } from './game/curriculum';
 import { setAudioMuted, setChosenVoice, sfx } from './game/audio';
 import { chooseActivePet, hatchPet } from './game/pets';
 import type { PetId } from './game/pet-data';
@@ -8,6 +8,7 @@ import {
   browserStorage,
   completeLesson,
   isLessonCompleted,
+  isWorldCompleted,
   nextLessonInWorldAfter,
   setMuted,
   setVoice,
@@ -38,6 +39,7 @@ import { WorldScreen } from './components/WorldScreen';
 import { QuickPlayScreen } from './components/QuickPlayScreen';
 import { PetBookScreen } from './components/PetBookScreen';
 import { ProfileScreen } from './components/ProfileScreen';
+import { WorldCelebration } from './components/WorldCelebration';
 
 type Route =
   | { name: 'home' }
@@ -64,6 +66,7 @@ export default function App() {
   const [profiles, setProfiles] = useState<ProfilesState>(initialRef.current);
   const [view, setView] = useState<'game' | 'profiles'>(() => (activeProfile(initialRef.current!) ? 'game' : 'profiles'));
   const [route, setRoute] = useState<Route>({ name: 'home' });
+  const [celebration, setCelebration] = useState<{ worldId: WorldId } | null>(null);
   const runRef = useRef(0);
 
   const active = activeProfile(profiles);
@@ -113,9 +116,38 @@ export default function App() {
   }, [changeSave]);
 
   const handleComplete = useCallback((lessonId: LessonId) => {
-    if (!save) return;
+    const current = save;
+    if (!current) return;
+    const lesson = getLesson(lessonId);
+    const worldId = lesson.worldId;
+    const wasDone = worldId ? isWorldCompleted(current, worldId) : true;
     changeSave((prev) => completeLesson(prev, lessonId));
+    // The last lesson of a world opens the big world-finish celebration.
+    if (worldId && !wasDone && isWorldCompleted(completeLesson(current, lessonId), worldId)) {
+      setCelebration({ worldId });
+    }
   }, [save, changeSave]);
+
+  const handleWorldKeepGoing = useCallback(() => {
+    if (!celebration || !save) return;
+    const { worldId } = celebration;
+    setCelebration(null);
+    const subject = subjectOfWorld(worldId);
+    const region = subject === 'reading' ? 'woods' : subject;
+    const list = subject === 'math' ? MATH_WORLDS : WORLDS.filter((w) => w.region === region);
+    const at = list.findIndex((w) => w.id === worldId);
+    const order = at >= 0 ? [...list.slice(at + 1), ...list.slice(0, at)] : list;
+    const next = order.find((w) => !isWorldCompleted(save, w.id));
+    if (next) openWorld(next.id);
+    else openSubject(subject);
+  }, [celebration, save, openWorld, openSubject]);
+
+  const handleWorldBackToTrail = useCallback(() => {
+    if (!celebration) return;
+    const subject = subjectOfWorld(celebration.worldId);
+    setCelebration(null);
+    openSubject(subject);
+  }, [celebration, openSubject]);
 
   const handleNextLesson = useCallback(() => {
     if (!save || route.name !== 'lesson') return;
@@ -269,6 +301,14 @@ export default function App() {
   return (
     <>
       {screen}
+      {celebration && save && (
+        <WorldCelebration
+          world={getWorld(celebration.worldId)}
+          save={save}
+          onKeepGoing={handleWorldKeepGoing}
+          onBackToTrail={handleWorldBackToTrail}
+        />
+      )}
     </>
   );
 }

@@ -20,7 +20,8 @@ import { HelpCard } from './LessonHelp';
 import { InteractivePlay, supportsHandsOn } from './InteractivePlay';
 import { BackspaceIcon, PRAISE, fullReveal, isSentencePrompt, longPromptStyle } from './LessonParts';
 import { TeachView } from './LessonTeach';
-import { Mathling, type MathlingPose } from './Mathling';
+import { Mathling } from './Mathling';
+import { usePipPose } from './usePipPose';
 import { ProblemVisual } from './Visual';
 
 type Props = {
@@ -76,6 +77,15 @@ export function LessonScreen({
   }, []);
 
   useEffect(() => clearTimers, [clearTimers]);
+
+  // Pip's face follows the lesson: think, hop, shrug or a sleepy blink when idle.
+  const answeredRight = feedback?.correct === true;
+  const helpMode = session.awaiting === 'help' && session.help !== null;
+  const pose = usePipPose({
+    correct: step.name === 'practice' && answeredRight,
+    wrong: step.name === 'practice' && helpMode,
+    resetKey: `${session.current.id}-${session.slot}-${step.name}`,
+  });
 
   // Hands-on widgets report the number the picture shows; it fills the answer slot.
   const setHandsAnswer = useCallback((v: number | null) => {
@@ -282,16 +292,13 @@ export function LessonScreen({
 
   /* ---------------- practice ---------------- */
 
-  const helpMode = session.awaiting === 'help' && session.help !== null;
   const shown = feedback?.problem ?? session.current;
-  const answeredRight = feedback?.correct === true;
   const isStretch = session.phase === 'stretch' && !session.onFollowUp;
   const isChallenge = (session.phase === 'challenge' || isStretch) && !session.onFollowUp;
   const locked = !!feedback || session.awaiting !== 'answer';
   const showVisual = !isChallenge || hintShown || !!feedback;
   // Hands-on drag and tap play replaces the static picture on guided and follow-up problems.
   const handsOn = !isChallenge && supportsHandsOn(shown) && !answeredRight;
-  const pose: MathlingPose = answeredRight ? 'happy' : helpMode ? 'shrug' : 'think';
   const buddyStage = Math.max(prevStage, completedCount(save));
 
   let speech: string;
