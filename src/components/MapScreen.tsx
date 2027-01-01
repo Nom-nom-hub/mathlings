@@ -276,14 +276,13 @@ export function MapScreen({ save, onOpenWorld, onQuickPlay, onOpenPetBook, onTap
               >
                 <span className="r4-stop__diorama">
                   <WorldScene icon={world.icon} className="r4-stop__scene" />
-                  {!unlocked && (
-                    <span className="r4-stop__lock">
-                      <span className="r4-stop__lockbadge">
-                        <LockIcon size={28} fill="#6B4230" stroke="#4A2A22" />
-                      </span>
-                    </span>
-                  )}
+                  {!unlocked && <span className="r4-stop__lock" aria-hidden="true" />}
                 </span>
+                {!unlocked && (
+                  <span className="r4-stop__lockbadge" aria-hidden="true">
+                    <LockIcon size={15} fill="#6B4230" stroke="#4A2A22" />
+                  </span>
+                )}
                 <span className="r4-stop__num">{i + 1}</span>
                 {isDone && (
                   <span className="r4-stop__star">
