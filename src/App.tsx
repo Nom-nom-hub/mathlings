@@ -31,6 +31,7 @@ import { ReadingScreen } from './components/ReadingScreen';
 import { ScienceScreen } from './components/ScienceScreen';
 import { WorldTrailScreen } from './components/WorldTrailScreen';
 import { ArtScreen } from './components/ArtScreen';
+import { LifeScreen } from './components/LifeScreen';
 import { HomeScreen, type SubjectId } from './components/HomeScreen';
 import { SubjectScreen } from './components/SubjectScreen';
 import { WorldScreen } from './components/WorldScreen';
@@ -232,7 +233,7 @@ export default function App() {
   } else if (route.name === 'lesson') {
     const lesson = getLesson(route.lessonId);
     const region = lesson.worldId ? WORLDS.find((w) => w.id === lesson.worldId)?.region : undefined;
-    const Screen = region === 'woods' ? ReadingScreen : region === 'science' ? ScienceScreen : region === 'world' ? WorldTrailScreen : region === 'art' ? ArtScreen : LessonScreen;
+    const Screen = region === 'woods' ? ReadingScreen : region === 'science' ? ScienceScreen : region === 'world' ? WorldTrailScreen : region === 'art' ? ArtScreen : region === 'life' ? LifeScreen : LessonScreen;
     const backFromLesson = () => {
       if (lesson.worldId) openWorld(lesson.worldId);
       else backToHome();

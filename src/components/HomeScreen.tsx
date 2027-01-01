@@ -13,10 +13,11 @@ import { LettersScene } from './art/ReadingScenes';
 import { ScienceDoorScene } from './art/ScienceScenes';
 import { WorldTrailDoorScene } from './art/WorldTrailScenes';
 import { ArtDoorScene } from './art/ArtScenes';
+import { LifeDoorScene } from './art/LifeScenes';
 import { WorldScene } from './worldArt';
 import { BerryIcon, BoltIcon, MuteButton, StarIcon } from './Controls';
 
-export type SubjectId = 'math' | 'reading' | 'science' | 'world' | 'art';
+export type SubjectId = 'math' | 'reading' | 'science' | 'world' | 'art' | 'life';
 
 type Props = {
   save: SaveState;
@@ -33,6 +34,7 @@ const READING_WORLDS = WORLDS.filter((w) => w.region === 'woods');
 const SCIENCE_WORLDS = WORLDS.filter((w) => w.region === 'science');
 const WORLD_TRAIL_WORLDS = WORLDS.filter((w) => w.region === 'world');
 const ART_WORLDS = WORLDS.filter((w) => w.region === 'art');
+const LIFE_WORLDS = WORLDS.filter((w) => w.region === 'life');
 
 export function HomeScreen({ save, profile, onOpenProfiles, onOpenSubject, onQuickPlay, onOpenPetBook, onHatchEgg, onToggleMute }: Props) {
   const eggs = pendingEggs(save);
@@ -48,6 +50,7 @@ export function HomeScreen({ save, profile, onOpenProfiles, onOpenSubject, onQui
   const scienceDone = SCIENCE_WORLDS.filter((w) => isWorldCompleted(save, w.id)).length;
   const worldDone = WORLD_TRAIL_WORLDS.filter((w) => isWorldCompleted(save, w.id)).length;
   const artDone = ART_WORLDS.filter((w) => isWorldCompleted(save, w.id)).length;
+  const lifeDone = LIFE_WORLDS.filter((w) => isWorldCompleted(save, w.id)).length;
   const [greet, setGreet] = useState(true);
 
   useEffect(() => {
@@ -252,6 +255,29 @@ export function HomeScreen({ save, profile, onOpenProfiles, onOpenSubject, onQui
               <span className="r14-door__name">Art and Music</span>
               <span className="r14-door__sub">Art and Music Trail</span>
               <span className="r14-door__progress" data-progress="art">{artDone} of {ART_WORLDS.length} worlds done</span>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className="r14-door r14-door--life"
+            onClick={() => onOpenSubject('life')}
+            data-subject="life"
+            aria-label={`Life Skills. ${lifeDone} of ${LIFE_WORLDS.length} worlds done. Open Life Skills.`}
+          >
+            <span className="r14-door__art" aria-hidden="true">
+              <LifeDoorScene className="r14-door__scene" />
+              <span className="r14-door__badge">
+                <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">
+                  <path d="M16 27 C 8 21, 5 16, 5 12 C 5 8, 8 6, 11 6 C 13.4 6, 15 7.4, 16 9 C 17 7.4, 18.6 6, 21 6 C 24 6, 27 8, 27 12 C 27 16, 24 21, 16 27 Z" fill="#FFFDF6" stroke="#1F6A4A" strokeWidth="2.6" strokeLinejoin="round" />
+                  <path d="M16 11 V17 M13 14 H19" stroke="#3B9E72" strokeWidth="2.6" strokeLinecap="round" />
+                </svg>
+              </span>
+            </span>
+            <span className="r14-door__body">
+              <span className="r14-door__name">Life Skills</span>
+              <span className="r14-door__sub">Life Skills Trail</span>
+              <span className="r14-door__progress" data-progress="life">{lifeDone} of {LIFE_WORLDS.length} worlds done</span>
             </span>
           </button>
         </section>

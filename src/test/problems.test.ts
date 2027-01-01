@@ -116,12 +116,12 @@ describe('checkAnswer', () => {
 });
 
 describe('worlds and curriculum', () => {
-  it('has 44 worlds: every world has 8 lessons, 352 lessons in total', () => {
-    expect(WORLDS).toHaveLength(44);
+  it('has 50 worlds: every world has 8 lessons, 400 lessons in total', () => {
+    expect(WORLDS).toHaveLength(50);
     expect(MATH_WORLDS).toHaveLength(20);
-    expect(LESSONS).toHaveLength(352);
+    expect(LESSONS).toHaveLength(400);
     expect(IDS).toHaveLength(160);
-    expect(new Set(LESSONS.map((l) => l.id)).size).toBe(352);
+    expect(new Set(LESSONS.map((l) => l.id)).size).toBe(400);
     for (const world of WORLDS) {
       expect(world.lessons).toHaveLength(8);
       world.lessons.forEach((lesson, i) => {
@@ -174,6 +174,12 @@ describe('worlds and curriculum', () => {
       'beat-rhythm',
       'sing-play',
       'look-talk-art',
+      'all-about-me',
+      'keeping-clean',
+      'dressed-ready',
+      'food-kitchen',
+      'money-shops',
+      'getting-along',
     ]);
   });
 

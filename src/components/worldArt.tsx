@@ -26,6 +26,7 @@ import { READING_SCENES, ReadingBadge, type ReadingIcon } from './art/ReadingSce
 import { SCIENCE_SCENES, ScienceBadge, type ScienceIcon } from './art/ScienceScenes';
 import { WORLD_TRAIL_SCENES, WorldTrailBadge, type TrailIcon } from './art/WorldTrailScenes';
 import { ART_SCENES, ArtBadge, type ArtIcon } from './art/ArtScenes';
+import { LIFE_SCENES, LifeBadge, type LifeIcon } from './art/LifeScenes';
 
 export type WorldIconName =
   | 'candy'
@@ -40,7 +41,8 @@ export type WorldIconName =
   | ReadingIcon
   | ScienceIcon
   | TrailIcon
-  | ArtIcon;
+  | ArtIcon
+  | LifeIcon;
 
 /** Full-bleed decorative scene for one world. Hand-built SVG, no text. */
 export function WorldScene({ icon, className }: { icon: WorldIconName; className?: string }) {
@@ -119,6 +121,15 @@ export function WorldScene({ icon, className }: { icon: WorldIconName; className
       const Scene = ART_SCENES[icon];
       return <Scene className={className} />;
     }
+    case 'me':
+    case 'clean':
+    case 'dress':
+    case 'food':
+    case 'coins':
+    case 'friends': {
+      const Scene = LIFE_SCENES[icon];
+      return <Scene className={className} />;
+    }
     case 'candy':
     default:
       return <CandyScene className={className} />;
@@ -183,6 +194,13 @@ export function WorldBadge({ icon, size, className }: { icon: WorldIconName; siz
     case 'sing':
     case 'gallery':
       return <ArtBadge icon={icon} size={size} className={className} />;
+    case 'me':
+    case 'clean':
+    case 'dress':
+    case 'food':
+    case 'coins':
+    case 'friends':
+      return <LifeBadge icon={icon} size={size} className={className} />;
     case 'candy':
     default:
       return <CandyBadge size={size} className={className} />;

@@ -165,11 +165,11 @@ describe('save game', () => {
       expect(completedCount(save)).toBe(completed);
     }
     expect(allDone(save)).toBe(true);
-    expect(completedCount(save)).toBe(352);
-    expect(completedWorlds(save)).toBe(44);
-    expect(totalYummies(save.lessons)).toBe(2112);
+    expect(completedCount(save)).toBe(400);
+    expect(completedWorlds(save)).toBe(50);
+    expect(totalYummies(save.lessons)).toBe(2400);
     expect(stageForCompleted(completedWorlds(save))).toBe(5);
-    expect(stageForWorlds(44)).toBe(5);
+    expect(stageForWorlds(50)).toBe(5);
     expect(nextLessonId(save)).toBe('count-on');
     expect(nextWorldId(save)).toBeNull();
   });

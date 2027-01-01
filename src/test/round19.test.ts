@@ -106,13 +106,14 @@ describe('Art and Music Trail curriculum', () => {
       'Sing and Play',
       'Look and Talk About Art',
     ]);
-    expect(WORLDS).toHaveLength(44);
-    expect(LESSONS).toHaveLength(352);
+    expect(WORLDS).toHaveLength(50);
+    expect(LESSONS).toHaveLength(400);
     expect(MATH_WORLDS).toHaveLength(20);
-    expect(REGIONS.map((r) => r.id)).toEqual(['candy', 'garden', 'mountain', 'shores', 'woods', 'science', 'world', 'art']);
-    expect(REGIONS[REGIONS.length - 1].name).toBe('Art and Music Trail');
-    expect(WORLDS.slice(38).map((w) => w.id)).toEqual(ART_IDS);
-    expect(WORLDS.slice(38).every((w) => w.region === 'art' && w.subject === 'art')).toBe(true);
+    expect(REGIONS.map((r) => r.id)).toEqual(['candy', 'garden', 'mountain', 'shores', 'woods', 'science', 'world', 'art', 'life']);
+    expect(REGIONS[REGIONS.length - 2].name).toBe('Art and Music Trail');
+    expect(REGIONS[REGIONS.length - 1].name).toBe('Life Skills Trail');
+    expect(WORLDS.slice(38, 44).map((w) => w.id)).toEqual(ART_IDS);
+    expect(WORLDS.slice(38, 44).every((w) => w.region === 'art' && w.subject === 'art')).toBe(true);
     expect(WORLDS.slice(0, 38).every((w) => w.subject !== 'art')).toBe(true);
     expect(WORLDS.slice(32, 38).map((w) => w.id)).toEqual(WORLD_TRAIL_WORLD_IDS);
     expect(new Set(ART_WORLDS.map((w) => w.icon)).size).toBe(6);
@@ -214,7 +215,7 @@ describe('Art and Music Trail curriculum', () => {
 describe('Art and Music Trail stars and pets', () => {
   it('counts art worlds in the one star total while subject counts stay whole', () => {
     const fresh = createDefaultSave();
-    expect(WORLDS).toHaveLength(44);
+    expect(WORLDS).toHaveLength(50);
     expect(completedWorlds(fresh)).toBe(0);
     expect(MATH_WORLDS).toHaveLength(20);
     expect(WORLDS.filter((w) => w.region === 'woods')).toHaveLength(6);
@@ -242,17 +243,17 @@ describe('Art and Music Trail stars and pets', () => {
 
     let all = fresh;
     for (const lesson of LESSONS) all = complete(all, [lesson.id]);
-    expect(completedCount(all)).toBe(352);
-    expect(completedWorlds(all)).toBe(44);
+    expect(completedCount(all)).toBe(400);
+    expect(completedWorlds(all)).toBe(50);
   });
 
-  it('has 48 pets with 6 art pets, one per art world, earned only when that world is finished', () => {
-    expect(PETS).toHaveLength(48);
-    expect(PET_IDS).toHaveLength(48);
-    expect(new Set(PETS.map((p) => p.name)).size).toBe(48);
-    expect(new Set(PETS.map((p) => p.talk.join(','))).size).toBe(48);
-    expect(new Set(PETS.map((p) => p.color)).size).toBe(48);
-    const artPets = PETS.slice(42);
+  it('has 54 pets with 6 art pets, one per art world, earned only when that world is finished', () => {
+    expect(PETS).toHaveLength(54);
+    expect(PET_IDS).toHaveLength(54);
+    expect(new Set(PETS.map((p) => p.name)).size).toBe(54);
+    expect(new Set(PETS.map((p) => p.talk.join(','))).size).toBe(54);
+    expect(new Set(PETS.map((p) => p.color)).size).toBe(54);
+    const artPets = PETS.slice(42, 48);
     expect(artPets).toHaveLength(6);
     expect(artPets.map((p) => (p.milestone.kind === 'world' ? p.milestone.worldId : null))).toEqual(ART_IDS);
     expect(artPets.map((p) => p.name)).toEqual(['Crayon', 'Sketch', 'Foldy', 'Tempo', 'Melody', 'Frame']);
@@ -328,7 +329,7 @@ describe('Art and Music Trail saves', () => {
     expect(completedCount(reloaded)).toBe(304);
     expect(completedWorlds(reloaded)).toBe(38);
     expect(reloaded.voice).toBe('google.uk.female|en-GB');
-    expect(LESSONS).toHaveLength(352);
+    expect(LESSONS).toHaveLength(400);
     const older: Record<string, { completed: boolean; yummies: number }> = {};
     for (const world of WORLDS.slice(0, 26)) for (const lesson of world.lessons) older[lesson.id] = { completed: true, yummies: 6 };
     const oldRaw = JSON.stringify({ version: 1, name: 'Sam', muted: false, createdAt: 5, lessons: older });
@@ -351,19 +352,19 @@ describe('Home door layout at five doors', () => {
     return rows;
   }
 
-  it('renders 5 subject doors and puts the fifth door alone on row three', () => {
-    expect(homeSrc.match(/className="r14-door r14-door--/g) || []).toHaveLength(5);
-    for (const subject of ['math', 'reading', 'science', 'world', 'art']) {
+  it('renders 6 subject doors and puts Art and Music and Life Skills on row three', () => {
+    expect(homeSrc.match(/className="r14-door r14-door--/g) || []).toHaveLength(6);
+    for (const subject of ['math', 'reading', 'science', 'world', 'art', 'life']) {
       expect(homeSrc).toContain(`data-subject="${subject}"`);
     }
     expect(homeSrc).toContain('data-progress="art"');
     expect(homeSrc).toContain('className="r14-door r14-door--art"');
     expect(homeSrc).toContain('ArtDoorScene');
     expect(homeSrc).toContain('Art and Music');
-    expect(doorRows(5)).toEqual([[0, 1], [2, 3], [4]]);
+    expect(doorRows(6)).toEqual([[0, 1], [2, 3], [4, 5]]);
   });
 
-  it('keeps two columns, big cards and no blank band with five doors', () => {
+  it('keeps two columns, big cards and no blank band with six doors', () => {
     expect(mainSrc.lastIndexOf("import './styles-round19.css';")).toBeGreaterThan(mainSrc.lastIndexOf("import './styles-round18.css';"));
     expect(css).toMatch(/\.r14-doors\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/s);
     expect(css).toMatch(/\.r14-doors\s*\{[^}]*grid-auto-rows:\s*minmax\(0,\s*1fr\)/s);

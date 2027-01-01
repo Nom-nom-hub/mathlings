@@ -1,0 +1,337 @@
+import {
+  lifeLesson,
+  labelQ,
+  mc,
+  orderQ,
+  sortQ,
+  type LifeLesson,
+  type LifeStyle,
+} from './life';
+
+const ME: LifeStyle = { worldId: 'all-about-me', icon: 'me', color: '#F0785A', colorDark: '#B04624' };
+const CL: LifeStyle = { worldId: 'keeping-clean', icon: 'clean', color: '#3EB8C8', colorDark: '#1A7888' };
+const DR: LifeStyle = { worldId: 'dressed-ready', icon: 'dress', color: '#E8A64A', colorDark: '#A26A14' };
+
+/* ------------------------------------------------------------------ */
+/* 1. All About Me                                                     */
+/* ------------------------------------------------------------------ */
+
+export const ME_LESSONS: LifeLesson[] = [
+  lifeLesson(
+    ME, 0, 'me-name', 'My Name and Age', 'My Name and Age', 'Everyone has a name and an age.', 'mep-name',
+    { title: 'My name is mine', lines: ['My name tells people who I am.', 'I can say my name and my age.'], read: 'My name tells people who I am. I can say my name and my age.' },
+    { tag: 'Look', title: 'Names and ages', lines: ['A name is something people call you.', 'Your age tells how many years you have lived.'], read: 'A name is something people call you. Your age tells how many years you have lived.' },
+    [
+      mc('me-name-q1', 'What is a name?', 'Something people call you', 'A colour', 'A shape', 'A name is what people call you.', 'A colour', 'mep-name'),
+      mc('me-name-q2', 'What does your age tell?', 'How many years you have lived', 'Your favourite food', 'Your shoe size', 'Your age tells how many years you have lived.', 'Your favourite food'),
+      labelQ('me-name-q3', 'Drag the word to finish the sentence.', 'I am ___ years old.', 'six', 'blue', 'apple', 'You can say how old you are.'),
+      orderQ('me-name-q4', 'Put these ages in order from youngest to oldest.', [['Baby'], ['Child'], ['Grown-up']], 'A baby is youngest, then a child, then a grown-up.'),
+      mc('me-name-q5', 'Who can you tell your name to?', 'A grown-up you trust', 'No one at all', 'A closed door', 'Tell your name to a grown-up you trust.', 'No one at all'),
+      sortQ('me-name-q6', 'Sort each thing into about me or not about me.', ['About me', 'Not about me'], [['My name', 'About me'], ['My age', 'About me'], ['A cloud name', 'Not about me']], 'Your name and age are about you.'),
+    ],
+  ),
+  lifeLesson(
+    ME, 1, 'me-family', 'My Family', 'My Family', 'Families come in different shapes and sizes.', 'mep-family',
+    { title: 'Families care for each other', lines: ['A family can be big or small.', 'Families help each other.'], read: 'A family can be big or small. Families help each other.' },
+    { tag: 'Look', title: 'Who is in a family?', lines: ['Some families have a mum, a dad or carers.', 'Some have brothers, sisters or grandparents.'], read: 'Some families have a mum, a dad or carers. Some have brothers, sisters or grandparents.' },
+    [
+      mc('me-family-q1', 'Who is a family member?', 'A sister', 'A shopkeeper', 'A bus driver', 'A sister is a family member.', 'A shopkeeper', 'mep-family'),
+      mc('me-family-q2', 'What do families do?', 'Help and care for each other', 'Always ignore each other', 'Never share food', 'Families help and care for each other.', 'Always ignore each other'),
+      sortQ('me-family-q3', 'Sort each person into family or not family.', ['Family', 'Not family'], [['My carer', 'Family'], ['My brother', 'Family'], ['A shopkeeper', 'Not family']], 'Your carer and brother are in your family.'),
+      orderQ('me-family-q4', 'Put these family jobs in order for a kind home.', [['Help at home'], ['Listen to each other'], ['Say thank you']], 'Helping, listening and saying thank you make a kind home.'),
+      labelQ('me-family-q5', 'Drag the word to finish the sentence.', 'My family looks after ___.', 'me', 'the moon', 'a shop', 'Your family looks after you.'),
+      mc('me-family-q6', 'What can you do for your family?', 'Help with a small job', 'Make a big mess', 'Hide all the cups', 'You can help with a small job at home.', 'Make a big mess'),
+    ],
+  ),
+  lifeLesson(
+    ME, 2, 'me-feelings', 'How I Feel', 'How I Feel', 'Everyone has feelings, and we can name them.', 'mep-feelings',
+    { title: 'Feelings have names', lines: ['You can feel happy, sad, angry or calm.', 'Naming a feeling can help you.'], read: 'You can feel happy, sad, angry or calm. Naming a feeling can help you.' },
+    { tag: 'Look', title: 'Faces show feelings', lines: ['A smile can show a happy feeling.', 'Tears can show a sad feeling.'], read: 'A smile can show a happy feeling. Tears can show a sad feeling.' },
+    [
+      mc('me-feelings-q1', 'How do you feel when you smile?', 'Happy', 'Angry', 'Sleepy', 'A smile often shows you feel happy.', 'Angry', 'mep-feelings'),
+      mc('me-feelings-q2', 'What is a feeling?', 'Something you feel inside', 'A kind of shoe', 'A number', 'A feeling is something you feel inside.', 'A kind of shoe'),
+      sortQ('me-feelings-q3', 'Sort each face by the feeling it shows.', ['Happy', 'Sad'], [['A big smile', 'Happy'], ['Laughing', 'Happy'], ['Crying', 'Sad']], 'Smiling and laughing look happy. Crying looks sad.'),
+      orderQ('me-feelings-q4', 'Put these steps in order when a feeling is big.', [['Stop and notice'], ['Name the feeling'], ['Tell a grown-up you trust']], 'Stop, name the feeling, then tell a grown-up you trust.'),
+      labelQ('me-feelings-q5', 'Drag the word to finish the sentence.', 'My face can show how I ___.', 'feel', 'walk', 'read', 'Your face can show how you feel.'),
+      mc('me-feelings-q6', 'What can you say when you feel sad?', 'I feel sad', 'I am a chair', 'I feel purple', 'You can say “I feel sad.”', 'I am a chair'),
+    ],
+  ),
+  lifeLesson(
+    ME, 3, 'me-calm', 'Calming Down', 'Calming Down', 'There are simple ways to calm down when upset.', 'mep-calm',
+    { title: 'Calm down step by step', lines: ['Stop and take a slow breath.', 'Count to five, then speak.'], read: 'Stop and take a slow breath. Count to five, then speak.' },
+    { tag: 'Look', title: 'Calm choices', lines: ['A slow breath helps your body feel calm.', 'A grown-up you trust can help too.'], read: 'A slow breath helps your body feel calm. A grown-up you trust can help too.' },
+    [
+      mc('me-calm-q1', 'What can help you calm down?', 'Take a slow breath', 'Shout very loud', 'Throw a toy', 'A slow breath helps you calm down.', 'Shout very loud', 'mep-calm'),
+      sortQ('me-calm-q2', 'Sort each choice into calm or not calm.', ['Calm choice', 'Not calm choice'], [['Take a breath', 'Calm choice'], ['Count to five', 'Calm choice'], ['Hit a toy', 'Not calm choice']], 'Breathing and counting are calm choices.'),
+      orderQ('me-calm-q3', 'Put these calm-down steps in order.', [['Stop'], ['Take a slow breath'], ['Count to five'], ['Tell a grown-up you trust']], 'Stop, breathe slowly, count, then tell a grown-up you trust.'),
+      labelQ('me-calm-q4', 'Drag the word to finish the sentence.', 'Take a slow ___.', 'breath', 'race', 'sandwich', 'A slow breath helps you calm down.'),
+      mc('me-calm-q5', 'When should you ask for help to calm down?', 'When it is hard to calm down alone', 'Never', 'Only at bedtime', 'Ask for help when it is hard to calm down alone.', 'Never'),
+      mc('me-calm-q6', 'What can you say when you need space?', 'I need a quiet minute', 'Go away forever', 'You are bad', 'You can say “I need a quiet minute.”', 'Go away forever'),
+    ],
+  ),
+  lifeLesson(
+    ME, 4, 'me-help', 'Asking for Help', 'Asking for Help', 'It is smart and safe to ask a grown-up you trust for help.', 'mep-help',
+    { title: 'Asking for help is okay', lines: ['Some jobs are too hard to do alone.', 'Ask a grown-up you trust.'], read: 'Some jobs are too hard to do alone. Ask a grown-up you trust.' },
+    { tag: 'Look', title: 'How to ask', lines: ['Say “Can you help me, please?”', 'Then say what is hard.'], read: 'Say “Can you help me, please?” Then say what is hard.' },
+    [
+      mc('me-help-q1', 'Who can you ask for help?', 'A grown-up you trust', 'No one', 'A closed door', 'Ask a grown-up you trust when you need help.', 'No one', 'mep-help'),
+      mc('me-help-q2', 'When should you ask for help?', 'When something is hard or unsafe', 'Never', 'Only when you are happy', 'Ask for help when something is hard or unsafe.', 'Never'),
+      sortQ('me-help-q3', 'Sort each job into ask a grown-up or try alone.', ['Ask a grown-up you trust', 'Try alone'], [['Cross a busy road', 'Ask a grown-up you trust'], ['Open a high cupboard', 'Ask a grown-up you trust'], ['Put a book away', 'Try alone']], 'Ask a grown-up you trust for busy roads and high cupboards.'),
+      orderQ('me-help-q4', 'Put these steps in order to ask for help.', [['Stop and find a grown-up you trust'], ['Say “Can you help me?”'], ['Say what is hard']], 'Find a grown-up you trust, ask for help, then say what is hard.'),
+      labelQ('me-help-q5', 'Drag the word to finish the sentence.', 'Say “Can you ___ me, please?”', 'help', 'hide', 'shout', 'You can say “Can you help me, please?”'),
+      mc('me-help-q6', 'What do you do if a grown-up is busy?', 'Wait, then ask another grown-up you trust', 'Run into the road', 'Give up and hide', 'Wait, then ask another grown-up you trust.', 'Run into the road'),
+    ],
+  ),
+  lifeLesson(
+    ME, 5, 'me-kind', 'Being Kind', 'Being Kind', 'Small kind acts make people feel good.', 'mep-kind',
+    { title: 'Kind words and kind hands', lines: ['Say please and thank you.', 'Share and speak gently.'], read: 'Say please and thank you. Share and speak gently.' },
+    { tag: 'Look', title: 'Kind acts', lines: ['You can hold a door for someone.', 'You can ask “Are you okay?”'], read: 'You can hold a door for someone. You can ask “Are you okay?”' },
+    [
+      mc('me-kind-q1', 'Which is a kind act?', 'Share a toy', 'Push in line', 'Take a snack without asking', 'Sharing is a kind act.', 'Push in line', 'mep-kind'),
+      sortQ('me-kind-q2', 'Sort each act into kind or not kind.', ['Kind', 'Not kind'], [['Say please', 'Kind'], ['Share a toy', 'Kind'], ['Push a friend', 'Not kind']], 'Saying please and sharing are kind. Pushing is not kind.'),
+      orderQ('me-kind-q3', 'Put these steps in order when a friend is sad.', [['Notice your friend'], ['Ask “Are you okay?”'], ['Listen to your friend']], 'Notice, ask, then listen.'),
+      labelQ('me-kind-q4', 'Drag the word to finish the sentence.', 'Say “___” when someone helps you.', 'thanks', 'stop', 'later', 'Say “thanks” when someone helps you.'),
+      mc('me-kind-q5', 'What can you say when you want a turn?', 'Can I have a turn next, please?', 'Give me that now!', 'You never play!', 'You can ask “Can I have a turn next, please?”', 'Give me that now!'),
+      mc('me-kind-q6', 'How can you be kind to a new child?', 'Say hello and ask them to play', 'Ignore them all day', 'Tell them to go away', 'Say hello and ask them to play.', 'Tell them to go away'),
+    ],
+  ),
+  lifeLesson(
+    ME, 6, 'me-things', 'My Things', 'My Things', 'Look after your things so they last.', 'mep-things',
+    { title: 'Look after your things', lines: ['Put your things where they belong.', 'Keep your things clean and safe.'], read: 'Put your things where they belong. Keep your things clean and safe.' },
+    { tag: 'Look', title: 'A place for everything', lines: ['Books go on the shelf.', 'Toys go in the box.'], read: 'Books go on the shelf. Toys go in the box.' },
+    [
+      mc('me-things-q1', 'Where should toys go after play?', 'In the toy box', 'Under the bed forever', 'On the floor in the doorway', 'Toys go back in the toy box.', 'On the floor in the doorway', 'mep-things'),
+      sortQ('me-things-q2', 'Sort each choice into look after it or not.', ['Look after it', 'Not look after it'], [['Put books on the shelf', 'Look after it'], ['Wipe muddy shoes', 'Look after it'], ['Leave crayons on the floor', 'Not look after it']], 'Putting things away looks after them.'),
+      orderQ('me-things-q3', 'Put these steps in order after playing.', [['Finish your game'], ['Put your toys away'], ['Choose your next thing']], 'Finish, tidy up, then choose what is next.'),
+      labelQ('me-things-q4', 'Drag the word to finish the sentence.', 'Put my toys in the ___.', 'box', 'window', 'sink', 'Toys go in the box.'),
+      mc('me-things-q5', 'What can you do if your book gets wet?', 'Tell a grown-up you trust and dry it', 'Hide it and say nothing', 'Throw it in the bin', 'Tell a grown-up you trust so the book can be dried.', 'Throw it in the bin'),
+      mc('me-things-q6', 'Why should you put your things away?', 'So you can find them later', 'So they are lost', 'So they get dirty', 'Putting things away helps you find them later.', 'So they get lost'),
+    ],
+  ),
+  lifeLesson(
+    ME, 7, 'me-special', 'What Makes Me Special', 'What Makes Me Special', 'You are special in your own way.', 'mep-special',
+    { title: 'You are unique', lines: ['You have your own ideas and talents.', 'You are kind and you keep learning.'], read: 'You have your own ideas and talents. You are kind and you keep learning.' },
+    { tag: 'Look', title: 'Everyone is different', lines: ['Some people like to draw.', 'Some people like to run.'], read: 'Some people like to draw. Some people like to run.' },
+    [
+      mc('me-special-q1', 'What makes you special?', 'Your own ideas and kind heart', 'The same as everyone', 'Nothing at all', 'Your own ideas and kind heart make you special.', 'Nothing at all', 'mep-special'),
+      labelQ('me-special-q2', 'Drag the word to finish the sentence.', 'Everyone is ___.', 'different', 'the same', 'invisible', 'Everyone is different in their own way.'),
+      sortQ('me-special-q3', 'Sort each thing into what you can do or what you are learning.', ['I can do', 'I am learning'], [['Say my name', 'I can do'], ['Draw a circle', 'I can do'], ['Tie a bow', 'I am learning']], 'Some things you can do, and some you are learning.'),
+      orderQ('me-special-q4', 'Put these steps in order to share something special.', [['Think of something you like'], ['Say what it is'], ['Listen to a friend']], 'Think, say, then listen.'),
+      mc('me-special-q5', 'What can you do when someone is good at something you are learning?', 'Say “Well done!”', 'Say “That is not fair!”', 'Take their work', 'Say “Well done!” and keep practising.', 'Take their work'),
+      mc('me-special-q6', 'What helps you learn something new?', 'Practice a little each day', 'Give up after one try', 'Never ask for help', 'Practice a little each day.', 'Give up after one try'),
+    ],
+  ),
+];
+
+export const CLEAN_LESSONS: LifeLesson[] = [
+  lifeLesson(
+    CL, 0, 'cl-hands', 'Washing Hands', 'Washing Hands', 'Clean hands keep germs away.', 'clp-hands',
+    { title: 'Wash hands with soap', lines: ['Wet your hands and use soap.', 'Rub all over, then rinse and dry.'], read: 'Wet your hands and use soap. Rub all over, then rinse and dry.' },
+    { tag: 'Look', title: 'When to wash hands', lines: ['Wash before you eat.', 'Wash after you use the toilet.'], read: 'Wash before you eat. Wash after you use the toilet.' },
+    [
+      mc('cl-hands-q1', 'What do you use to wash your hands?', 'Soap and water', 'Sand and glue', 'Paint and paper', 'Use soap and water to wash your hands.', 'Sand and glue', 'clp-hands'),
+      orderQ('cl-hands-q2', 'Put these hand-washing steps in order.', [['Wet your hands'], ['Use soap and rub'], ['Rinse and dry']], 'Wet, soap, rub, rinse and dry.'),
+      sortQ('cl-hands-q3', 'Sort each time into wash hands or no need.', ['Wash hands', 'No need'], [['Before eating', 'Wash hands'], ['After using the toilet', 'Wash hands'], ['Before watching TV', 'No need']], 'Wash hands before eating and after the toilet.'),
+      labelQ('cl-hands-q4', 'Drag the word to finish the sentence.', 'Use ___ to wash your hands.', 'soap', 'sand', 'salt', 'Use soap to wash your hands.'),
+      mc('cl-hands-q5', 'How long should you rub your hands?', 'While you sing a short song', 'One second', 'No time at all', 'Rub your hands while you sing a short song.', 'One second'),
+      mc('cl-hands-q6', 'What do you do last?', 'Dry your hands', 'Put them in mud', 'Lick your fingers', 'Dry your hands with a clean towel.', 'Put them in mud'),
+    ],
+  ),
+  lifeLesson(
+    CL, 1, 'cl-teeth', 'Brushing Teeth', 'Brushing Teeth', 'Brushing keeps teeth clean and strong.', 'clp-teeth',
+    { title: 'Brush teeth twice a day', lines: ['Brush in the morning and before bed.', 'Use a small amount of toothpaste.'], read: 'Brush in the morning and before bed. Use a small amount of toothpaste.' },
+    { tag: 'Look', title: 'All around the teeth', lines: ['Brush the front, top and sides.', 'Then rinse and spit into the sink.'], read: 'Brush the front, top and sides. Then rinse and spit into the sink.' },
+    [
+      mc('cl-teeth-q1', 'How often should you brush your teeth?', 'Two times a day', 'Once a month', 'Never', 'Brush your teeth two times a day.', 'Once a month', 'clp-teeth'),
+      orderQ('cl-teeth-q2', 'Put these tooth-brushing steps in order.', [['Put toothpaste on the brush'], ['Brush all your teeth'], ['Rinse and spit']], 'Add toothpaste, brush, then rinse and spit.'),
+      sortQ('cl-teeth-q3', 'Sort each thing into good for teeth or not good.', ['Good for teeth', 'Not good for teeth'], [['Brushing every day', 'Good for teeth'], ['Milk', 'Good for teeth'], ['Sweets all day', 'Not good for teeth']], 'Brushing and milk are good for teeth.'),
+      labelQ('cl-teeth-q4', 'Drag the word to finish the sentence.', 'Brush for about ___ minutes.', 'two', 'ten', 'fifty', 'Brush for about two minutes.'),
+      mc('cl-teeth-q5', 'What do you do with the toothpaste?', 'Spit it into the sink', 'Eat it all', 'Put it on the floor', 'Spit it into the sink after brushing.', 'Put it on the floor'),
+      mc('cl-teeth-q6', 'When should you get a new toothbrush?', 'When the bristles look bent', 'Never', 'After one brush', 'Get a new brush when the bristles look bent.', 'Never'),
+    ],
+  ),
+  lifeLesson(
+    CL, 2, 'cl-bath', 'Bath Time', 'Bath Time', 'A bath or wash keeps your body clean.', 'clp-bath',
+    { title: 'Wash your body', lines: ['Use warm water and soap.', 'Wash your face, arms and feet.'], read: 'Use warm water and soap. Wash your face, arms and feet.' },
+    { tag: 'Look', title: 'After the bath', lines: ['Dry yourself with a clean towel.', 'Put on clean clothes.'], read: 'Dry yourself with a clean towel. Put on clean clothes.' },
+    [
+      mc('cl-bath-q1', 'What do you use after a bath?', 'A clean towel', 'A muddy shoe', 'A paper cup', 'Use a clean towel to dry off.', 'A muddy shoe', 'clp-bath'),
+      orderQ('cl-bath-q2', 'Put these bath-time steps in order.', [['Add warm water'], ['Wash with soap'], ['Dry with a towel']], 'Warm water, wash, then dry.'),
+      sortQ('cl-bath-q3', 'Sort each thing into bath time or not.', ['Bath time', 'Not bath time'], [['Shampoo', 'Bath time'], ['Towel', 'Bath time'], ['School shoe', 'Not bath time']], 'Shampoo and a towel are for bath time.'),
+      labelQ('cl-bath-q4', 'Drag the word to finish the sentence.', 'Use a ___ to dry your face.', 'towel', 'plate', 'coat', 'Use a towel to dry your face.'),
+      mc('cl-bath-q5', 'What should a grown-up check first?', 'That the water is warm, not too hot', 'That the bath is full of mud', 'That the water is icy', 'A grown-up checks that the water is warm, not too hot.', 'That the water is icy'),
+      mc('cl-bath-q6', 'Why do we wash?', 'To keep dirt and germs off our body', 'To make more dirt', 'To hide our hands', 'Washing keeps dirt and germs off our body.', 'To make more dirt'),
+    ],
+  ),
+  lifeLesson(
+    CL, 3, 'cl-clothes', 'Clean Clothes', 'Clean Clothes', 'Clean clothes feel good and smell fresh.', 'clp-clothes',
+    { title: 'Choose clean clothes', lines: ['Put on clothes that are clean and dry.', 'Put dirty clothes in the laundry basket.'], read: 'Put on clothes that are clean and dry. Put dirty clothes in the laundry basket.' },
+    { tag: 'Look', title: 'Dirty clothes go in the basket', lines: ['Socks and shirts get sweaty.', 'A grown-up can help you wash them.'], read: 'Socks and shirts get sweaty. A grown-up can help you wash them.' },
+    [
+      mc('cl-clothes-q1', 'Where do dirty clothes go?', 'In the laundry basket', 'In the fridge', 'On the dinner plate', 'Put dirty clothes in the laundry basket.', 'In the fridge', 'clp-clothes'),
+      sortQ('cl-clothes-q2', 'Sort each item into clean clothes or dirty clothes.', ['Clean clothes', 'Dirty clothes'], [['A shirt from the wash', 'Clean clothes'], ['Muddy socks', 'Dirty clothes'], ['Fresh trousers', 'Clean clothes']], 'Clothes from the wash are clean. Muddy socks are dirty.'),
+      orderQ('cl-clothes-q3', 'Put these steps in order after playing outside.', [['Take off muddy shoes'], ['Put dirty clothes in the basket'], ['Put on clean clothes']], 'Take off muddy shoes, basket the dirty clothes, then put on clean clothes.'),
+      labelQ('cl-clothes-q4', 'Drag the word to finish the sentence.', 'Put dirty clothes in the ___.', 'basket', 'fridge', 'window', 'Dirty clothes go in the laundry basket.'),
+      mc('cl-clothes-q5', 'How can you tell clothes are clean?', 'They smell fresh and look clean', 'They have mud on them', 'They are wet with juice', 'Clean clothes smell fresh and look clean.', 'They have mud on them'),
+      mc('cl-clothes-q6', 'What do you do with a button that falls off?', 'Tell a grown-up you trust', 'Eat it', 'Hide it in your shoe', 'Give the button to a grown-up you trust.', 'Eat it'),
+    ],
+  ),
+  lifeLesson(
+    CL, 4, 'cl-sleep', 'Sleep and Rest', 'Sleep and Rest', 'Sleep helps your body and brain rest.', 'clp-sleep',
+    { title: 'Rest every night', lines: ['Children need lots of sleep.', 'A calm bedtime helps you sleep well.'], read: 'Children need lots of sleep. A calm bedtime helps you sleep well.' },
+    { tag: 'Look', title: 'A calm bedtime', lines: ['Brush your teeth and put on pyjamas.', 'Read a quiet story with a grown-up.'], read: 'Brush your teeth and put on pyjamas. Read a quiet story with a grown-up.' },
+    [
+      mc('cl-sleep-q1', 'Why do we sleep?', 'To rest our body and brain', 'To get more tired', 'To avoid eating', 'Sleep rests your body and brain.', 'To get more tired', 'clp-sleep'),
+      orderQ('cl-sleep-q2', 'Put these bedtime steps in order.', [['Brush your teeth'], ['Put on pyjamas'], ['Read a story'], ['Go to sleep']], 'Teeth, pyjamas, story, sleep.'),
+      sortQ('cl-sleep-q3', 'Sort each thing into helps sleep or makes sleep hard.', ['Helps sleep', 'Makes sleep hard'], [['A quiet story', 'Helps sleep'], ['A dark room', 'Helps sleep'], ['A loud screen', 'Makes sleep hard']], 'Quiet and dark help sleep. Loud screens make it hard.'),
+      labelQ('cl-sleep-q4', 'Drag the word to finish the sentence.', 'A good bedtime is ___.', 'calm', 'loud', 'late', 'A good bedtime is calm.'),
+      mc('cl-sleep-q5', 'How do you feel after a good sleep?', 'Ready for the day', 'More sleepy all day', 'Angry all day', 'After a good sleep you feel ready for the day.', 'More sleepy all day'),
+      mc('cl-sleep-q6', 'What can you do if you cannot sleep?', 'Stay in bed and take slow breaths', 'Run outside alone', 'Turn on a loud film', 'Stay in bed and take slow breaths. A grown-up you trust can help.', 'Run outside alone'),
+    ],
+  ),
+  lifeLesson(
+    CL, 5, 'cl-food', 'Healthy Food and Treats', 'Healthy Food and Treats', 'Some foods help us grow, and treats are just for sometimes.', 'clp-food',
+    { title: 'Everyday food and treats', lines: ['Fruit, vegetables and bread help us grow.', 'Sweets and cake are treats for sometimes.'], read: 'Fruit, vegetables and bread help us grow. Sweets and cake are treats for sometimes.' },
+    { tag: 'Look', title: 'A mix on your plate', lines: ['Try fruit and vegetables each day.', 'A treat is fine now and then.'], read: 'Try fruit and vegetables each day. A treat is fine now and then.' },
+    [
+      mc('cl-food-q1', 'Which is a healthy snack?', 'An apple', 'A bag of sweets', 'A fizzy drink', 'An apple is a healthy snack.', 'A bag of sweets', 'clp-food'),
+      sortQ('cl-food-q2', 'Sort each food into everyday food or sometimes treat.', ['Everyday food', 'Sometimes treat'], [['Carrot', 'Everyday food'], ['Apple', 'Everyday food'], ['Cake', 'Sometimes treat']], 'Carrots and apples are everyday food. Cake is a treat.'),
+      orderQ('cl-food-q3', 'Put these snack-time steps in order.', [['Wash your hands'], ['Wash the fruit'], ['Eat slowly']], 'Wash hands, wash fruit, then eat slowly.'),
+      labelQ('cl-food-q4', 'Drag the word to finish the sentence.', 'Fruit and vegetables help us stay ___.', 'healthy', 'sleepy', 'sad', 'Fruit and vegetables help us stay healthy.'),
+      mc('cl-food-q5', 'What drink goes well with a snack?', 'Water', 'Cola all day', 'Ice cream', 'Water is a good drink with a snack.', 'Cola all day'),
+      mc('cl-food-q6', 'Why do we eat different foods?', 'To get the things our body needs', 'To make our plate heavy', 'To skip drinking water', 'Different foods give our body what it needs.', 'To make our plate heavy'),
+    ],
+  ),
+  lifeLesson(
+    CL, 6, 'cl-water', 'Water and Drinking', 'Water and Drinking', 'Water helps your body work well.', 'clp-water',
+    { title: 'Drink water every day', lines: ['Water helps you think and move.', 'Drink water when you feel thirsty.'], read: 'Water helps you think and move. Drink water when you feel thirsty.' },
+    { tag: 'Look', title: 'Clean water', lines: ['Fill your cup from the tap.', 'Clean water is safe to drink.'], read: 'Fill your cup from the tap. Clean water is safe to drink.' },
+    [
+      mc('cl-water-q1', 'What should you drink most days?', 'Water', 'Fizzy sweets drink', 'Ice cream', 'Water is the best drink most days.', 'Fizzy sweets drink', 'clp-water'),
+      sortQ('cl-water-q2', 'Sort each drink into good every day or not every day.', ['Good every day', 'Not every day'], [['Water', 'Good every day'], ['Milk', 'Good every day'], ['Fizzy drink', 'Not every day']], 'Water and milk are good every day. Fizzy drinks are not.'),
+      orderQ('cl-water-q3', 'Put these steps in order when you are thirsty.', [['Get a clean cup'], ['Fill it with water'], ['Drink slowly']], 'Get a cup, fill it, then drink slowly.'),
+      labelQ('cl-water-q4', 'Drag the word to finish the sentence.', 'Drink ___ when you are thirsty.', 'water', 'sand', 'paint', 'Drink water when you are thirsty.'),
+      mc('cl-water-q5', 'How do you know you need a drink?', 'Your mouth feels dry or you feel thirsty', 'Your shoes are too small', 'You feel sleepy at night', 'A dry mouth or feeling thirsty tells you to drink.', 'Your shoes are too small'),
+      mc('cl-water-q6', 'What do you do with a cup after you drink?', 'Put it where dirty dishes go', 'Leave it on the stairs', 'Put it in the toy box', 'Put it where dirty dishes go.', 'Leave it on the stairs'),
+    ],
+  ),
+  lifeLesson(
+    CL, 7, 'cl-sneeze', 'Sneezing and Coughing Safely', 'Sneezing and Coughing Safely', 'Cover a sneeze or cough to keep germs from spreading.', 'clp-sneeze',
+    { title: 'Cover it up', lines: ['Use a tissue or your elbow.', 'Then wash your hands.'], read: 'Use a tissue or your elbow. Then wash your hands.' },
+    { tag: 'Look', title: 'Tissue in the bin', lines: ['Put used tissues in the bin.', 'Wash your hands with soap.'], read: 'Put used tissues in the bin. Wash your hands with soap.' },
+    [
+      mc('cl-sneeze-q1', 'What do you do after sneezing?', 'Wash your hands', 'Wipe them on the sofa', 'High-five a friend', 'Wash your hands with soap after sneezing.', 'High-five a friend', 'clp-sneeze'),
+      orderQ('cl-sneeze-q2', 'Put these steps in order when you sneeze.', [['Grab a tissue'], ['Cover your nose and mouth'], ['Put the tissue in the bin'], ['Wash your hands']], 'Tissue, cover, bin, then wash hands.'),
+      sortQ('cl-sneeze-q3', 'Sort each choice into safe or not safe.', ['Safe', 'Not safe'], [['Sneeze into a tissue', 'Safe'], ['Cough into your elbow', 'Safe'], ['Sneeze into a friend’s face', 'Not safe']], 'Tissues and elbows are safe. Do not sneeze on a friend.'),
+      labelQ('cl-sneeze-q4', 'Drag the word to finish the sentence.', 'Catch a sneeze in a ___.', 'tissue', 'hat', 'book', 'Catch a sneeze in a tissue.'),
+      mc('cl-sneeze-q5', 'What can you use if you have no tissue?', 'Your elbow', 'Your friend’s sleeve', 'The table', 'Use your elbow if you have no tissue.', 'Your friend’s sleeve'),
+      mc('cl-sneeze-q6', 'Why do we cover a cough?', 'So germs do not go to other people', 'To make a loud noise', 'To wake the house', 'Covering a cough stops germs going to other people.', 'To wake the house'),
+    ],
+  ),
+];
+export const DRESS_LESSONS: LifeLesson[] = [
+  lifeLesson(
+    DR, 0, 'dr-weather', 'Clothes for the Weather', 'Clothes for the Weather', 'Pick clothes that suit the weather outside.', 'drp-weather',
+    { title: 'Match clothes to weather', lines: ['A coat keeps you warm on a cold day.', 'A sun hat helps on a hot day.'], read: 'A coat keeps you warm on a cold day. A sun hat helps on a hot day.' },
+    { tag: 'Look', title: 'Look out the window', lines: ['Rain needs a raincoat or umbrella.', 'Snow needs warm gloves and boots.'], read: 'Rain needs a raincoat or umbrella. Snow needs warm gloves and boots.' },
+    [
+      mc('dr-weather-q1', 'What do you wear on a rainy day?', 'A raincoat', 'A swim suit', 'A sun hat only', 'A raincoat keeps you dry in the rain.', 'A swim suit', 'drp-weather'),
+      sortQ('dr-weather-q2', 'Sort each item into cold day or hot day.', ['Cold day', 'Hot day'], [['Warm coat', 'Cold day'], ['Gloves', 'Cold day'], ['Sun hat', 'Hot day']], 'Coats and gloves are for cold days. A sun hat is for a hot day.'),
+      orderQ('dr-weather-q3', 'Put these steps in order before going out in the rain.', [['Look at the sky'], ['Put on a raincoat'], ['Open the umbrella']], 'Check the sky, put on a coat, then open the umbrella.'),
+      labelQ('dr-weather-q4', 'Drag the word to finish the sentence.', 'On a sunny day wear a ___.', 'sun hat', 'woolly hat', 'thick scarf', 'A sun hat helps on a sunny day.'),
+      mc('dr-weather-q5', 'What should you do if you are unsure about the weather?', 'Ask a grown-up you trust', 'Wear only socks', 'Take no coat in the snow', 'Ask a grown-up you trust what the weather will be like.', 'Take no coat in the snow'),
+      mc('dr-weather-q6', 'Why wear boots in the snow?', 'To keep your feet warm and dry', 'To make your feet wet', 'To run faster in sandals', 'Boots keep your feet warm and dry in snow.', 'To make your feet wet'),
+    ],
+  ),
+  lifeLesson(
+    DR, 1, 'dr-fasteners', 'Buttons and Zips', 'Buttons and Zips', 'Buttons and zips keep clothes closed.', 'drp-fasteners',
+    { title: 'Button and zip carefully', lines: ['Push a button through its hole.', 'Join a zip at the bottom, then pull up.'], read: 'Push a button through its hole. Join a zip at the bottom, then pull up.' },
+    { tag: 'Look', title: 'Take your time', lines: ['A grown-up can show you once.', 'With practice you can do it yourself.'], read: 'A grown-up can show you once. With practice you can do it yourself.' },
+    [
+      mc('dr-fasteners-q1', 'Which fastening pulls up?', 'A zip', 'A button', 'A pocket', 'A zip pulls up to close.', 'A button', 'drp-fasteners'),
+      orderQ('dr-fasteners-q2', 'Put these zip steps in order.', [['Find the bottom of the zip'], ['Join the two ends'], ['Pull the zip up']], 'Find the bottom, join the ends, then pull up.'),
+      sortQ('dr-fasteners-q3', 'Sort each fastening into button or zip.', ['Button', 'Zip'], [['Round and flat', 'Button'], ['Has a metal pull', 'Zip'], ['Goes through a hole', 'Button']], 'Buttons go through holes. Zips have a pull.'),
+      labelQ('dr-fasteners-q4', 'Drag the word to finish the sentence.', 'A ___ goes through a button hole.', 'button', 'zip', 'shoe', 'A button goes through a button hole.'),
+      mc('dr-fasteners-q5', 'What do you do if a zip gets stuck?', 'Ask a grown-up you trust for help', 'Pull very hard and shout', 'Cut your coat', 'Ask a grown-up you trust if a zip is stuck.', 'Cut your coat'),
+      mc('dr-fasteners-q6', 'Why should you take your time?', 'So you do not miss a button hole', 'So you get dressed in a rush', 'So you tear your shirt', 'Taking your time helps you line up every button.', 'So you tear your shirt'),
+    ],
+  ),
+  lifeLesson(
+    DR, 2, 'dr-shoes', 'Shoes on the Right Feet', 'Shoes on the Right Feet', 'Shoes feel best on the right feet.', 'drp-shoes',
+    { title: 'Left shoe, right shoe', lines: ['Each shoe is made for one foot.', 'The curved side fits your big toe.'], read: 'Each shoe is made for one foot. The curved side fits your big toe.' },
+    { tag: 'Look', title: 'Check before you fasten', lines: ['Sit down to put shoes on.', 'Fasten the strap or laces.'], read: 'Sit down to put shoes on. Fasten the strap or laces.' },
+    [
+      mc('dr-shoes-q1', 'How do you know if shoes are on the wrong feet?', 'They feel tight or twisted', 'They feel just right', 'They are shiny', 'Shoes on the wrong feet feel tight or twisted.', 'They are shiny', 'drp-shoes'),
+      orderQ('dr-shoes-q2', 'Put these steps in order to put shoes on.', [['Sit down'], ['Open the strap'], ['Push your foot in'], ['Fasten the strap']], 'Sit, open, push in, then fasten.'),
+      labelQ('dr-shoes-q3', 'Drag the word to finish the sentence.', 'Put your shoes on the right ___.', 'feet', 'hands', 'head', 'Shoes go on your feet.'),
+      sortQ('dr-shoes-q4', 'Sort each shoe into left foot or right foot.', ['Left foot', 'Right foot'], [['Left shoe', 'Left foot'], ['Right shoe', 'Right foot'], ['Left boot', 'Left foot']], 'Each left shoe goes on the left foot.'),
+      mc('dr-shoes-q5', 'What can help if you cannot tell left from right?', 'Look for a mark inside the shoe', 'Put them on backwards', 'Wear them on your hands', 'A mark inside the shoe can show which foot it fits.', 'Wear them on your hands'),
+      mc('dr-shoes-q6', 'What do you do with shoes when you come inside?', 'Put them neatly by the door', 'Throw them on the sofa', 'Put them on the table', 'Put shoes neatly by the door.', 'Put them on the table'),
+    ],
+  ),
+  lifeLesson(
+    DR, 3, 'dr-bag', 'Packing a Bag', 'Packing a Bag', 'A packed bag helps you have what you need.', 'drp-bag',
+    { title: 'Pack what you need', lines: ['Check your list before you pack.', 'Put in books, a drink and a snack.'], read: 'Check your list before you pack. Put in books, a drink and a snack.' },
+    { tag: 'Look', title: 'Close the bag', lines: ['Close the zip or button.', 'Put the bag by the door.'], read: 'Close the zip or button. Put the bag by the door.' },
+    [
+      mc('dr-bag-q1', 'What should you pack first?', 'The things you need for the day', 'A heavy toy', 'A pillow', 'Pack the things you need for the day first.', 'A pillow', 'drp-bag'),
+      orderQ('dr-bag-q2', 'Put these packing steps in order.', [['Check your list'], ['Put in your books'], ['Add a water bottle'], ['Close the zip']], 'Check the list, add books and a drink, then close the bag.'),
+      sortQ('dr-bag-q3', 'Sort each thing into goes in the bag or does not.', ['Goes in the bag', 'Does not go'], [['Books', 'Goes in the bag'], ['Water bottle', 'Goes in the bag'], ['Pillow', 'Does not go']], 'Books and a water bottle go in the bag.'),
+      labelQ('dr-bag-q4', 'Drag the word to finish the sentence.', 'Put your water bottle in your ___.', 'bag', 'shoe', 'hat', 'A water bottle goes in your bag.'),
+      mc('dr-bag-q5', 'What can you do the night before?', 'Pack your bag early', 'Wait until you are late', 'Empty the bag on the floor', 'Pack your bag the night before to be ready.', 'Wait until you are late'),
+      mc('dr-bag-q6', 'Why check your list?', 'So you do not forget something important', 'So the bag gets heavier', 'So you can leave books at home', 'A list helps you remember important things.', 'So the bag gets heavier'),
+    ],
+  ),
+  lifeLesson(
+    DR, 4, 'dr-hair', 'Tidy Hair', 'Tidy Hair', 'A quick brush keeps hair neat and out of your eyes.', 'drp-hair',
+    { title: 'Brush your hair', lines: ['Brush gently from the top.', 'Tie long hair back if it helps.'], read: 'Brush gently from the top. Tie long hair back if it helps.' },
+    { tag: 'Look', title: 'Your own brush', lines: ['Use your own brush or comb.', 'Wash your hands after.'], read: 'Use your own brush or comb. Wash your hands after.' },
+    [
+      mc('dr-hair-q1', 'What helps you tidy your hair?', 'A brush or comb', 'A spoon', 'A shoe', 'A brush or comb tidies your hair.', 'A spoon', 'drp-hair'),
+      orderQ('dr-hair-q2', 'Put these hair steps in order.', [['Start at the top'], ['Brush gently through'], ['Tie it back if you like']], 'Start at the top, brush gently, then tie it back.'),
+      labelQ('dr-hair-q3', 'Drag the word to finish the sentence.', 'Use a ___ to comb your hair.', 'comb', 'sock', 'spoon', 'Use a comb for your hair.'),
+      sortQ('dr-hair-q4', 'Sort each choice into tidy hair or not tidy hair.', ['Tidy hair', 'Not tidy hair'], [['Brush your hair', 'Tidy hair'], ['Tie long hair back', 'Tidy hair'], ['Cover hair in mud', 'Not tidy hair']], 'Brushing and tying hair back keep it tidy.'),
+      mc('dr-hair-q5', 'What do you do if a knot hurts?', 'Stop and ask a grown-up you trust', 'Pull very hard', 'Cut it yourself', 'Stop and ask a grown-up you trust to help with a knot.', 'Pull very hard'),
+      mc('dr-hair-q6', 'Why keep hair out of your eyes?', 'So you can see clearly', 'So you cannot see', 'So it gets wet', 'Tidy hair helps you see clearly.', 'So you cannot see'),
+    ],
+  ),
+  lifeLesson(
+    DR, 5, 'dr-tidy', 'Putting Things Away', 'Putting Things Away', 'Put things back where they belong.', 'drp-tidy',
+    { title: 'A tidy space', lines: ['Put each thing in its place.', 'A tidy room is easier to use.'], read: 'Put each thing in its place. A tidy room is easier to use.' },
+    { tag: 'Look', title: 'Tidy steps', lines: ['Clear your table.', 'Wipe it and put the cloth away.'], read: 'Clear your table. Wipe it and put the cloth away.' },
+    [
+      mc('dr-tidy-q1', 'Where should your coat go?', 'On a hook', 'On the floor', 'In the sink', 'Hang your coat on a hook.', 'In the sink', 'drp-tidy'),
+      sortQ('dr-tidy-q2', 'Sort each thing into tidy or untidy.', ['Tidy', 'Untidy'], [['Books on the shelf', 'Tidy'], ['Toys in the box', 'Tidy'], ['Shoes in the doorway', 'Untidy']], 'Books on a shelf and toys in a box are tidy.'),
+      orderQ('dr-tidy-q3', 'Put these table-clearing steps in order.', [['Clear the plates'], ['Wipe the table'], ['Put the cloth away']], 'Clear, wipe, then put the cloth away.'),
+      labelQ('dr-tidy-q4', 'Drag the word to finish the sentence.', 'Put your coat on the ___.', 'hook', 'floor', 'plate', 'A coat goes on a hook.'),
+      mc('dr-tidy-q5', 'What can you do with a toy you no longer use?', 'Put it away or give it to someone who needs it', 'Throw it at the wall', 'Leave it on the stairs', 'Put it away or share it with someone who needs it.', 'Leave it on the stairs'),
+      mc('dr-tidy-q6', 'Why should the floor stay clear?', 'So nobody trips over things', 'So it is harder to walk', 'So toys get lost', 'A clear floor helps people walk safely.', 'So it is harder to walk'),
+    ],
+  ),
+  lifeLesson(
+    DR, 6, 'dr-morning', 'Morning Order', 'Morning Order', 'A simple morning order helps you start well.', 'drp-morning',
+    { title: 'Morning steps', lines: ['Wake up and brush your teeth.', 'Get dressed and eat breakfast.'], read: 'Wake up and brush your teeth. Get dressed and eat breakfast.' },
+    { tag: 'Look', title: 'One job at a time', lines: ['Finish one step before the next.', 'Ask for help if you need it.'], read: 'Finish one step before the next. Ask for help if you need it.' },
+    [
+      mc('dr-morning-q1', 'What is a morning job?', 'Getting dressed', 'Going to sleep', 'Watching the stars', 'Getting dressed is a morning job.', 'Going to sleep', 'drp-morning'),
+      orderQ('dr-morning-q2', 'Put these morning steps in order.', [['Wake up'], ['Brush your teeth'], ['Get dressed'], ['Eat breakfast']], 'Wake up, brush teeth, get dressed, then eat breakfast.'),
+      sortQ('dr-morning-q3', 'Sort each thing into morning or bedtime.', ['Morning', 'Bedtime'], [['Breakfast', 'Morning'], ['Put on shoes', 'Morning'], ['Put on pyjamas', 'Bedtime']], 'Breakfast and shoes are for morning. Pyjamas are for bedtime.'),
+      labelQ('dr-morning-q4', 'Drag the word to finish the sentence.', 'In the morning I eat ___.', 'breakfast', 'dinner', 'moon', 'Breakfast is the morning meal.'),
+      mc('dr-morning-q5', 'What if you wake up late?', 'Do the next step and ask for help', 'Panic and stop', 'Skip brushing teeth', 'Do the next step and ask a grown-up you trust for help.', 'Skip brushing teeth'),
+      mc('dr-morning-q6', 'Why have a morning order?', 'So you get everything done', 'So you forget your bag', 'So you stay in bed', 'A morning order helps you get everything done.', 'So you forget your bag'),
+    ],
+  ),
+  lifeLesson(
+    DR, 7, 'dr-time', 'Ready on Time', 'Ready on Time', 'Getting ready early helps you stay calm.', 'drp-time',
+    { title: 'Be ready on time', lines: ['Check the time with a grown-up.', 'Get dressed and pack early.'], read: 'Check the time with a grown-up. Get dressed and pack early.' },
+    { tag: 'Look', title: 'Plan ahead', lines: ['Put your bag by the door.', 'Put your shoes where you can find them.'], read: 'Put your bag by the door. Put your shoes where you can find them.' },
+    [
+      mc('dr-time-q1', 'What can you do the night before?', 'Pack your bag', 'Wait until the morning', 'Hide your shoes', 'Packing your bag the night before helps you be ready.', 'Hide your shoes', 'drp-time'),
+      orderQ('dr-time-q2', 'Put these steps in order to be ready on time.', [['Check the clock'], ['Pack your bag'], ['Put on your shoes'], ['Say goodbye']], 'Check the clock, pack, shoes, goodbye.'),
+      sortQ('dr-time-q3', 'Sort each choice into helps you be ready or makes you late.', ['Helps you be ready', 'Makes you late'], [['Clothes ready', 'Helps you be ready'], ['Bag packed', 'Helps you be ready'], ['Looking for lost shoes', 'Makes you late']], 'Ready clothes and a packed bag help you be on time.'),
+      labelQ('dr-time-q4', 'Drag the word to finish the sentence.', 'Start getting ready ___.', 'early', 'late', 'never', 'Start early so you are ready on time.'),
+      mc('dr-time-q5', 'What if you are running late?', 'Tell a grown-up you trust and stay calm', 'Run into the road', 'Scream and blame a friend', 'Tell a grown-up you trust and stay calm.', 'Run into the road'),
+      mc('dr-time-q6', 'Why put your bag by the door?', 'So you do not forget it', 'So it gets dirty', 'So nobody can find it', 'A bag by the door is easy to grab and hard to forget.', 'So it gets dirty'),
+    ],
+  ),
+];

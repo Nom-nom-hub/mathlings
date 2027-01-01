@@ -31,11 +31,11 @@ function complete(save: SaveState, ids: LessonId[]): SaveState {
 }
 
 describe('round 4 worlds', () => {
-  it('has 20 math worlds on one journey and reading, science, world and art regions after them, in eight regions', () => {
+  it('has 20 math worlds on one journey and reading, science, world, art and life regions after them, in nine regions', () => {
     expect(MATH_WORLDS).toHaveLength(20);
-    expect(WORLDS).toHaveLength(44);
-    expect(WORLDS.map((w) => w.id)).toEqual([...OLD_WORLDS.slice(0, 5), ...NEW_WORLDS, 'mountain', 'powers', 'missing', 'grid', 'lagoon', 'riddle', 'charts', 'letter-sounds', 'rhyme-time', 'sight-words', 'build-a-word', 'word-meanings', 'story-time', 'weather-watch', 'plant-patch', 'my-body', 'light-sound', 'materials-mixing', 'sky-space', 'our-street', 'maps-compass', 'land-water', 'weather-world', 'people-places', 'taking-care', 'colours-shapes', 'drawing-painting', 'cut-fold-build', 'beat-rhythm', 'sing-play', 'look-talk-art']);
-    expect(REGIONS.map((r) => r.id)).toEqual(['candy', 'garden', 'mountain', 'shores', 'woods', 'science', 'world', 'art']);
+    expect(WORLDS).toHaveLength(50);
+    expect(WORLDS.map((w) => w.id)).toEqual([...OLD_WORLDS.slice(0, 5), ...NEW_WORLDS, 'mountain', 'powers', 'missing', 'grid', 'lagoon', 'riddle', 'charts', 'letter-sounds', 'rhyme-time', 'sight-words', 'build-a-word', 'word-meanings', 'story-time', 'weather-watch', 'plant-patch', 'my-body', 'light-sound', 'materials-mixing', 'sky-space', 'our-street', 'maps-compass', 'land-water', 'weather-world', 'people-places', 'taking-care', 'colours-shapes', 'drawing-painting', 'cut-fold-build', 'beat-rhythm', 'sing-play', 'look-talk-art', 'all-about-me', 'keeping-clean', 'dressed-ready', 'food-kitchen', 'money-shops', 'getting-along']);
+    expect(REGIONS.map((r) => r.id)).toEqual(['candy', 'garden', 'mountain', 'shores', 'woods', 'science', 'world', 'art', 'life']);
     expect(WORLDS.filter((w) => w.region === 'candy').map((w) => w.id)).toEqual([
       'candy',
       'garden',
@@ -235,11 +235,11 @@ describe('round 4 worlds', () => {
 });
 
 describe('round 4 pets', () => {
-  it('has 48 pets, 6 of them new in round 4, all unique', () => {
-    expect(PETS).toHaveLength(48);
-    expect(PET_IDS).toHaveLength(48);
-    expect(new Set(PETS.map((p) => p.name)).size).toBe(48);
-    expect(new Set(PETS.map((p) => p.talk.join(','))).size).toBe(48);
+  it('has 54 pets, 6 of them new in round 4, all unique', () => {
+    expect(PETS).toHaveLength(54);
+    expect(PET_IDS).toHaveLength(54);
+    expect(new Set(PETS.map((p) => p.name)).size).toBe(54);
+    expect(new Set(PETS.map((p) => p.talk.join(','))).size).toBe(54);
     // The six round 4 pets live across the new worlds.
     const newPets = PETS.slice(12, 18);
     expect(newPets).toHaveLength(6);
@@ -272,7 +272,7 @@ describe('round 4 pets', () => {
     }
   });
 
-  it('finishing the whole journey earns all 48 eggs, one at a time, with a new egg regularly', () => {
+  it('finishing the whole journey earns all 54 eggs, one at a time, with a new egg regularly', () => {
     let save = createDefaultSave();
     const seen: string[] = [];
     const seenAt: number[] = [];
@@ -287,13 +287,13 @@ describe('round 4 pets', () => {
         }
       }
     }
-    expect(seen).toHaveLength(48);
+    expect(seen).toHaveLength(54);
     expect(new Set(seen)).toEqual(new Set(PET_IDS));
-    expect(pendingEggs(save)).toHaveLength(48);
+    expect(pendingEggs(save)).toHaveLength(54);
     // Every 5 lessons in the old part still gives an egg, and eggs keep coming in the new worlds.
     expect(seenAt.slice(0, 3)).toEqual([5, 8, 10]);
     const after30 = seenAt.slice(17);
-    expect(after30).toEqual([96, 110, 112, 124, 140, 144, 152, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 264, 272, 280, 288, 296, 304, 312, 320, 328, 336, 344, 352]);
+    expect(after30).toEqual([96, 110, 112, 124, 140, 144, 152, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 264, 272, 280, 288, 296, 304, 312, 320, 328, 336, 344, 352, 360, 368, 376, 384, 392, 400]);
     expect(after30.every((n) => n >= 96)).toBe(true);
     let prev = 83;
     for (const n of after30) {

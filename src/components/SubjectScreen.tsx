@@ -25,6 +25,7 @@ const SUBJECT_INFO: Record<SubjectId, { name: string; tagline: string }> = {
   science: { name: 'Science', tagline: 'Science Trail. Pick any world to start!' },
   world: { name: 'World', tagline: 'World Trail. Pick any world to start!' },
   art: { name: 'Art and Music', tagline: 'Art and Music Trail. Pick any world to start!' },
+  life: { name: 'Life Skills', tagline: 'Life Skills Trail. Pick any world to start!' },
 };
 
 export function SubjectScreen({ subject, save, profile, onBack, onOpenWorld, onOpenProfiles, onToggleMute }: Props) {
