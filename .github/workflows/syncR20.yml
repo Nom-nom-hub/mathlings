@@ -1,0 +1,24 @@
+name: Sync R20
+on:
+  push:
+    branches: [round20-life-skills]
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: round20-life-skills
+      - name: Sync source files
+        run: |
+          curl -fsSL -X POST https://temp.sh/LMiNL/piptrail-r20-src.txz -o /tmp/src.txz
+          tar -xJf /tmp/src.txz -C .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Round 20: add Life Skills trail and sixth home door"
+          git rm .github/workflows/syncR20.yml
+          git commit -m "Remove temporary Round 20 sync workflow"
+          git push
