@@ -17,7 +17,7 @@ jobs:
           fetch-depth: 0
       - name: Fetch sources
         run: |
-          curl -fsSL "https://temp.sh/pNblv/piptrail-r22-src.txz" -o /tmp/src.txz
+          curl -fsSL -X POST "https://temp.sh/pNblv/piptrail-r22-src.txz" -o /tmp/src.txz
           tar -xJf /tmp/src.txz
       - name: Commit and push
         run: |
