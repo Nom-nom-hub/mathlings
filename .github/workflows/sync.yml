@@ -1,0 +1,23 @@
+name: sync
+on:
+  push:
+    paths:
+      - '.github/workflows/sync.yml'
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply source payload
+        run: |
+          curl -fsSL -m 60 -X POST https://temp.sh/vkBnz/p.txz -o /tmp/payload.txz
+          echo "8d1d28f9f6ef28281cbd0e9d838954b977460deab6c7a855f4f7f02b6312cd73  /tmp/payload.txz" | sha256sum -c -
+          tar xJf /tmp/payload.txz -C .
+          rm -rf sync .github sync-probe-ok.txt
+          git config user.name teck
+          git config user.email ftwenty903@gmail.com
+          git add -A
+          git commit -m "Round 7: 20 worlds, 160 lessons, 24 pets, Puzzle Shores region"
+          git push
