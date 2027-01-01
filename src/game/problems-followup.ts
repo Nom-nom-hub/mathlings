@@ -4,6 +4,7 @@ import { generateProblem } from './problems-validate';
 import { rawForRound4 } from './problems-round4';
 import { rawForRound5 } from './problems-round5';
 import { rawForRound7 } from './problems-round7';
+import { ROUND21_SPECS } from './problems-round21';
 
 type Candidate = Raw & { tiny?: boolean };
 
@@ -236,7 +237,22 @@ function tinyFollowUp(lessonId: LessonId, current: Problem, rng: Rng): Problem {
  */
 export function makeFollowUp(lessonId: LessonId, current: Problem, rng: Rng): Problem {
   const lowerStep = Math.max(1, current.step - 1) as Step;
-  if (current.step === 1) return tinyFollowUp(lessonId, current, rng);
+  if (current.step === 1) {
+    // Summit lessons use their own step 1 questions for the tiny follow-up.
+    if (ROUND21_SPECS[lessonId]) {
+      for (let tries = 0; tries < 600; tries++) {
+        const p = generateProblem(lessonId, 1, rng);
+        if (p.prompt === current.prompt) continue;
+        if (p.answer > 0 && p.answer <= current.answer) return { ...p, tiny: true };
+      }
+      // Last resort for a Summit answer of 1: a very easy Summit chance question with answer 1.
+      for (let b = 0; b < 8; b++) {
+        const p = buildProblem(lessonId, 'summit', 1, b, 0, 1, rng, 'certain-event');
+        if (p.prompt !== current.prompt) return { ...p, tiny: true };
+      }
+    }
+    return tinyFollowUp(lessonId, current, rng);
+  }
 
   for (let tries = 0; tries < 60; tries++) {
     const candidate = generateProblem(lessonId, lowerStep, rng);

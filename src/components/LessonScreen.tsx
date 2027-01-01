@@ -2,7 +2,10 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 import { sfx, speakText } from '../game/audio';
 import { mulberry32 } from '../game/problems';
 import {
+  CHALLENGE_COUNT,
+  GUIDED_COUNT,
   LESSON_SLOTS,
+  STRETCH_COUNT,
   acceptHelp,
   createSession,
   submitAnswer,
@@ -143,7 +146,7 @@ export function LessonScreen({
     (digit: string) => {
       if (feedback || session.awaiting !== 'answer' || session.phase === 'done') return;
       setTyped((prev) => {
-        if (prev.length >= 3) return prev;
+        if (prev.length >= 4) return prev;
         return prev + digit;
       });
       sfx.pick();
@@ -282,7 +285,8 @@ export function LessonScreen({
   const helpMode = session.awaiting === 'help' && session.help !== null;
   const shown = feedback?.problem ?? session.current;
   const answeredRight = feedback?.correct === true;
-  const isChallenge = session.phase === 'challenge' && !session.onFollowUp;
+  const isStretch = session.phase === 'stretch' && !session.onFollowUp;
+  const isChallenge = (session.phase === 'challenge' || isStretch) && !session.onFollowUp;
   const locked = !!feedback || session.awaiting !== 'answer';
   const showVisual = !isChallenge || hintShown || !!feedback;
   // Hands-on drag and tap play replaces the static picture on guided and follow-up problems.
@@ -293,6 +297,7 @@ export function LessonScreen({
   let speech: string;
   if (answeredRight) speech = PRAISE[(praiseIndex - 1 + PRAISE.length) % PRAISE.length];
   else if (helpMode) speech = "That's okay! Let's look together.";
+  else if (isStretch) speech = 'Stretch time! You can do it.';
   else if (isChallenge) speech = 'Challenge time! You can do it.';
   else if (session.onFollowUp) speech = 'Nice try! Here is an easier one.';
   else speech = 'Think, think, think!';
@@ -332,9 +337,13 @@ export function LessonScreen({
           {helpMode && help ? (
             <HelpCard help={help} helpStep={helpStep} onNext={advanceHelp} />
           ) : (
-            <div key={`${shown.id}-${session.onFollowUp ? 'f' : 'g'}-${session.slot}`} className={`card problem-card r11-card-in ${isChallenge ? 'problem-card--challenge' : ''}`}>
+            <div key={`${shown.id}-${session.onFollowUp ? 'f' : 'g'}-${session.slot}`} className={`card problem-card r11-card-in ${isChallenge ? 'problem-card--challenge' : ''}`} data-phase={session.phase} data-stretch={isStretch ? 'yes' : 'no'}>
               <div className="problem-card__chips">
-                {isChallenge ? (
+                {isStretch ? (
+                  <span className="chip chip--challenge chip--stretch">
+                    <StarIcon size={18} /> Stretch!
+                  </span>
+                ) : isChallenge ? (
                   <span className="chip chip--challenge">
                     <StarIcon size={18} /> Challenge!
                   </span>
@@ -343,11 +352,15 @@ export function LessonScreen({
                 ) : (
                   <span className="chip chip--guided">Guided practice</span>
                 )}
-                {session.phase === 'challenge' && (
+                {isStretch ? (
                   <span className="problem-card__count">
-                    {Math.min(session.slot - 3, 2)} of 2
+                    {session.slot - GUIDED_COUNT - CHALLENGE_COUNT + 1} of {STRETCH_COUNT}
                   </span>
-                )}
+                ) : session.phase === 'challenge' ? (
+                  <span className="problem-card__count">
+                    {session.slot - GUIDED_COUNT + 1} of {CHALLENGE_COUNT}
+                  </span>
+                ) : null}
               </div>
 
               <div

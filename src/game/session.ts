@@ -1,12 +1,13 @@
 import { createAdaptive, recordResult, type AdaptiveState } from './adaptive';
-import { buildHelp, checkAnswer, generateProblem, mulberry32, type Rng } from './problems';
+import { buildHelp, checkAnswer, generateProblem, generateStretchProblem, mulberry32, type Rng } from './problems';
 import type { Help, LessonId, Problem, Step } from './types';
 
 export const GUIDED_COUNT = 4;
 export const CHALLENGE_COUNT = 2;
-export const LESSON_SLOTS = GUIDED_COUNT + CHALLENGE_COUNT;
+export const STRETCH_COUNT = 2;
+export const LESSON_SLOTS = GUIDED_COUNT + CHALLENGE_COUNT + STRETCH_COUNT;
 
-export type SessionPhase = 'guided' | 'challenge' | 'done';
+export type SessionPhase = 'guided' | 'challenge' | 'stretch' | 'done';
 
 export type LessonSession = {
   lessonId: LessonId;
@@ -27,7 +28,17 @@ export type LessonSession = {
 
 function phaseForSlot(slot: number): SessionPhase {
   if (slot >= LESSON_SLOTS) return 'done';
-  return slot < GUIDED_COUNT ? 'guided' : 'challenge';
+  if (slot < GUIDED_COUNT) return 'guided';
+  if (slot < GUIDED_COUNT + CHALLENGE_COUNT) return 'challenge';
+  return 'stretch';
+}
+
+/** Problem for a slot: guided/challenge adapt, the last two slots are always stretch. */
+function problemForSlot(lessonId: LessonId, slot: number, adaptiveStep: Step, rng: Rng): Problem {
+  if (slot >= GUIDED_COUNT + CHALLENGE_COUNT) {
+    return generateStretchProblem(lessonId, rng, (slot - GUIDED_COUNT - CHALLENGE_COUNT) as 0 | 1);
+  }
+  return generateProblem(lessonId, adaptiveStep, rng);
 }
 
 export function createSession(lessonId: LessonId, seed: number = Date.now()): LessonSession {
@@ -94,10 +105,9 @@ export function submitAnswer(session: LessonSession, given: number | null, rng: 
   if (phase === 'done') {
     return { result: 'correct', next: base };
   }
-  const nextStep: Step = adaptive.step;
   return {
     result: 'correct',
-    next: { ...base, current: generateProblem(session.lessonId, nextStep, rng) },
+    next: { ...base, current: problemForSlot(session.lessonId, nextSlot, adaptive.step, rng) },
   };
 }
 

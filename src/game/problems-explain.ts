@@ -3,6 +3,7 @@ import { MINUS, FRAC, fracKey, fracCompareParts, shareOf, wordFor, type FracInfo
 import { explainRound4 } from './problems-explain4';
 import { explainRound5 } from './problems-explain5';
 import { explainRound7 } from './problems-explain7';
+import { explainRound21Math } from './round21-math';
 
 /* ------------------------------------------------------------------ */
 /* Explain: one kid-friendly sentence and 2-4 picture steps            */
@@ -31,6 +32,8 @@ function wordInfo(word: string): FracInfo {
 /** A step by step picture story for a problem, plus one friendly sentence. */
 export function explainProblem(problem: Problem): { sentence: string; steps: HelpStep[] } {
   const { kind, a, b, c, answer, variant } = problem;
+  const round21 = explainRound21Math(problem);
+  if (round21) return round21;
   const round7 = explainRound7(problem);
   if (round7) return round7;
   const round5 = explainRound5(problem);

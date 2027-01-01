@@ -106,13 +106,14 @@ describe('Life Skills Trail curriculum', () => {
       'Money and Shops',
       'Getting Along',
     ]);
-    expect(WORLDS).toHaveLength(50);
-    expect(LESSONS).toHaveLength(400);
-    expect(MATH_WORLDS).toHaveLength(20);
-    expect(REGIONS.map((r) => r.id)).toEqual(['candy', 'garden', 'mountain', 'shores', 'woods', 'science', 'world', 'art', 'life']);
-    expect(REGIONS[REGIONS.length - 1].name).toBe('Life Skills Trail');
-    expect(WORLDS.slice(44).map((w) => w.id)).toEqual(LIFE_IDS);
-    expect(WORLDS.slice(44).every((w) => w.region === 'life' && w.subject === 'life')).toBe(true);
+    expect(WORLDS).toHaveLength(54);
+    expect(LESSONS).toHaveLength(432);
+    expect(MATH_WORLDS).toHaveLength(24);
+    expect(REGIONS.map((r) => r.id)).toEqual(['candy', 'garden', 'mountain', 'shores', 'woods', 'science', 'world', 'art', 'life', 'summit']);
+    expect(REGIONS.find((r) => r.id === 'life')!.name).toBe('Life Skills Trail');
+    expect(WORLDS.slice(44, 50).map((w) => w.id)).toEqual(LIFE_IDS);
+    expect(WORLDS.slice(44, 50).every((w) => w.region === 'life' && w.subject === 'life')).toBe(true);
+    expect(WORLDS.slice(50).map((w) => w.id)).toEqual(['unknown-garden', 'step-by-step', 'chance-and-data', 'big-numbers-patterns']);
     expect(WORLDS.slice(0, 44).every((w) => w.subject !== 'life')).toBe(true);
     expect(WORLDS.slice(38, 44).map((w) => w.id)).toEqual(ART_WORLD_IDS);
     expect(WORLDS.slice(38, 44).every((w) => w.region === 'art' && w.subject === 'art')).toBe(true);
@@ -215,9 +216,9 @@ describe('Life Skills Trail curriculum', () => {
 describe('Life Skills Trail stars and pets', () => {
   it('counts life worlds in the one star total while subject counts stay whole', () => {
     const fresh = createDefaultSave();
-    expect(WORLDS).toHaveLength(50);
+    expect(WORLDS).toHaveLength(54);
     expect(completedWorlds(fresh)).toBe(0);
-    expect(MATH_WORLDS).toHaveLength(20);
+    expect(MATH_WORLDS).toHaveLength(24);
     expect(WORLDS.filter((w) => w.region === 'woods')).toHaveLength(6);
     expect(WORLDS.filter((w) => w.region === 'science')).toHaveLength(6);
     expect(WORLDS.filter((w) => w.region === 'world')).toHaveLength(6);
@@ -241,18 +242,18 @@ describe('Life Skills Trail stars and pets', () => {
 
     let all = fresh;
     for (const lesson of LESSONS) all = complete(all, [lesson.id]);
-    expect(completedCount(all)).toBe(400);
-    expect(completedWorlds(all)).toBe(50);
+    expect(completedCount(all)).toBe(432);
+    expect(completedWorlds(all)).toBe(54);
   });
 
-  it('has 54 pets with 6 life pets, one per life world, earned only when that world is finished', () => {
-    expect(PETS).toHaveLength(54);
-    expect(PET_IDS).toHaveLength(54);
-    expect(new Set(PETS.map((p) => p.name)).size).toBe(54);
-    expect(new Set(PETS.map((p) => p.talk.join(','))).size).toBe(54);
-    expect(new Set(PETS.map((p) => p.color)).size).toBe(54);
-    expect(new Set(PETS.map((p) => p.colorDark)).size).toBe(54);
-    const lifePets = PETS.slice(48);
+  it('has 58 pets with 6 life pets, one per life world, earned only when that world is finished', () => {
+    expect(PETS).toHaveLength(58);
+    expect(PET_IDS).toHaveLength(58);
+    expect(new Set(PETS.map((p) => p.name)).size).toBe(58);
+    expect(new Set(PETS.map((p) => p.talk.join(','))).size).toBe(58);
+    expect(new Set(PETS.map((p) => p.color)).size).toBe(58);
+    expect(new Set(PETS.map((p) => p.colorDark)).size).toBe(58);
+    const lifePets = PETS.slice(48, 54);
     expect(lifePets).toHaveLength(6);
     expect(lifePets.map((p) => (p.milestone.kind === 'world' ? p.milestone.worldId : null))).toEqual(LIFE_IDS);
     expect(lifePets.map((p) => p.name)).toEqual(['Dot', 'Bubbles', 'Zippy', 'Pepper', 'Penny', 'Huggy']);
@@ -329,7 +330,7 @@ describe('Life Skills Trail saves', () => {
     expect(completedCount(reloaded)).toBe(352);
     expect(completedWorlds(reloaded)).toBe(44);
     expect(reloaded.voice).toBe('google.uk.female|en-GB');
-    expect(LESSONS).toHaveLength(400);
+    expect(LESSONS).toHaveLength(432);
     const older: Record<string, { completed: boolean; yummies: number }> = {};
     for (const world of WORLDS.slice(0, 26)) for (const lesson of world.lessons) older[lesson.id] = { completed: true, yummies: 6 };
     const oldRaw = JSON.stringify({ version: 1, name: 'Sam', muted: false, createdAt: 5, lessons: older });

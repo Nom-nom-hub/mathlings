@@ -4,6 +4,7 @@ import {
   CHALLENGE_COUNT,
   GUIDED_COUNT,
   LESSON_SLOTS,
+  STRETCH_COUNT,
   acceptHelp,
   createSession,
   submitAnswer,
@@ -15,9 +16,9 @@ import { MATH_WORLDS, WORLDS } from '../game/curriculum';
 
 const IDS: LessonId[] = MATH_WORLDS.flatMap((w) => w.lessons.map((l) => l.id));
 
-it('covers all 160 math lessons (and the 48 reading, 48 science, 48 world and 48 art lessons sit beside them)', () => {
-  expect(IDS).toHaveLength(160);
-  expect(WORLDS.flatMap((w) => w.lessons)).toHaveLength(400);
+it('covers all 192 math lessons (and the 48 reading, 48 science, 48 world, 48 art and 48 life lessons sit beside them)', () => {
+  expect(IDS).toHaveLength(192);
+  expect(WORLDS.flatMap((w) => w.lessons)).toHaveLength(432);
 });
 
 function answerRight(session: LessonSession, seed: number) {
@@ -25,10 +26,11 @@ function answerRight(session: LessonSession, seed: number) {
 }
 
 describe('lesson session', () => {
-  it('has 4 guided problems then 2 challenge problems', () => {
+  it('has 4 guided problems then 2 challenge problems then 2 stretch problems', () => {
     expect(GUIDED_COUNT).toBe(4);
     expect(CHALLENGE_COUNT).toBe(2);
-    expect(LESSON_SLOTS).toBe(6);
+    expect(STRETCH_COUNT).toBe(2);
+    expect(LESSON_SLOTS).toBe(8);
 
     let session = createSession('make-ten', 11);
     expect(session.phase).toBe('guided');
@@ -46,6 +48,14 @@ describe('lesson session', () => {
     for (let i = 0; i < CHALLENGE_COUNT; i++) {
       expect(session.phase).toBe('challenge');
       const out = answerRight(session, 200 + i);
+      expect(out.result).toBe('correct');
+      session = out.next;
+    }
+    expect(session.phase).toBe('stretch');
+    for (let i = 0; i < STRETCH_COUNT; i++) {
+      expect(session.phase).toBe('stretch');
+      expect(session.current.stretch).toBe(true);
+      const out = answerRight(session, 300 + i);
       expect(out.result).toBe('correct');
       session = out.next;
     }

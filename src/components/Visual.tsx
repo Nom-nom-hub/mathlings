@@ -6,6 +6,7 @@ import { DivGroupVisual, DivVisual, MulMissingVisual, MulVisual } from './visual
 import { Round4Visual } from './visuals/Round4Visual';
 import { Round5Visual } from './visuals/Round5Visual';
 import { Round7Visual } from './visuals/Round7Visual';
+import { Round21Visual } from './visuals/Round21Visual';
 import {
   CompareVisual,
   HundredsVisual,
@@ -489,6 +490,9 @@ export function ProblemVisual({ problem, reveal, className = '' }: VisualProps &
     case 'logic':
     case 'data':
       inner = <Round7Visual problem={problem} reveal={reveal} />;
+      break;
+    case 'summit':
+      inner = <Round21Visual problem={problem} reveal={reveal} />;
       break;
   }
   return <div className={`visual ${className}`}>{inner}</div>;

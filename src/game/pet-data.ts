@@ -55,7 +55,11 @@ export type PetId =
   | 'zippy'
   | 'pepper'
   | 'penny'
-  | 'huggy';
+  | 'huggy'
+  | 'ridge'
+  | 'trek'
+  | 'odds'
+  | 'digit';
 
 export type PetMilestone =
   | { kind: 'world'; worldId: WorldId; hint: string }
@@ -737,6 +741,55 @@ export const PETS: Pet[] = [
     line: 'Let us take turns and share!',
     talk: [500, 640, 880, 640],
     milestone: { kind: 'world', worldId: 'getting-along', hint: 'Finish Getting Along' },
+  },
+  // Round 21: Summit pets, one for each Summit world.
+  {
+    id: 'ridge',
+    name: 'Ridge',
+    species: 'Summit Ram',
+    color: '#B87856',
+    colorDark: '#7A4428',
+    accent: '#FFE066',
+    personality: 'determined',
+    line: 'One more step to the top!',
+    talk: [500, 620, 760, 620],
+    milestone: { kind: 'world', worldId: 'unknown-garden', hint: 'Finish Unknown Garden' },
+  },
+  {
+    id: 'trek',
+    name: 'Trek',
+    species: 'Trail Tortoise',
+    color: '#6FA86A',
+    colorDark: '#3E6A3A',
+    accent: '#FFD447',
+    personality: 'methodical',
+    line: 'First this, then that!',
+    talk: [440, 540, 680, 540, 440],
+    milestone: { kind: 'world', worldId: 'step-by-step', hint: 'Finish Step by Step' },
+  },
+  {
+    id: 'odds',
+    name: 'Odds',
+    species: 'Chance Corgi',
+    color: '#D98A3A',
+    colorDark: '#965414',
+    accent: '#FFE066',
+    personality: 'playful',
+    line: 'Heads or tails, let us find out!',
+    talk: [600, 760, 1140, 760],
+    milestone: { kind: 'world', worldId: 'chance-and-data', hint: 'Finish Chance and Data' },
+  },
+  {
+    id: 'digit',
+    name: 'Digit',
+    species: 'Number Newt',
+    color: '#5A9E8E',
+    colorDark: '#2C6A5A',
+    accent: '#FFE066',
+    personality: 'precise',
+    line: 'Thousands and patterns, here I come!',
+    talk: [360, 480, 720, 480],
+    milestone: { kind: 'world', worldId: 'big-numbers-patterns', hint: 'Finish Big Numbers and Patterns' },
   },
 ];
 

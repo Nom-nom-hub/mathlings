@@ -5,6 +5,7 @@ import { totalYummies } from '../game/growth';
 import type { Profile } from '../game/profiles';
 import type { WorldId } from '../game/types';
 import { WorldScene } from './worldArt';
+import { SummitRegionScene } from './art/SummitArt';
 import { PetArt } from './PetArt';
 import { BackButton, BerryIcon, MuteButton, StarIcon } from './Controls';
 import type { SubjectId } from './HomeScreen';
@@ -82,7 +83,12 @@ export function SubjectScreen({ subject, save, profile, onBack, onOpenWorld, onO
           const list = worldsInRegion(region.id).filter((w) => subjectWorlds.some((sw) => sw.id === w.id));
           if (list.length === 0) return null;
           return (
-            <section key={region.id} className="r14-region" data-region={region.id} aria-label={region.name}>
+            <section key={region.id} className={`r14-region${region.id === 'summit' ? ' r14-region--summit' : ''}`} data-region={region.id} aria-label={region.name}>
+              {region.id === 'summit' && (
+                <div className="r14-summit-banner" aria-hidden="true">
+                  <SummitRegionScene className="r14-summit-banner__art" />
+                </div>
+              )}
               <h2 className="r14-region__head" style={{ '--rg': region.color } as CSSProperties}>
                 <span className="r14-region__dot" aria-hidden="true" />
                 {region.name}
