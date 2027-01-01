@@ -1,0 +1,74 @@
+/* Round 25: phone and portrait tablet home screens with eggs.
+   Doors keep their full height and never clip their text. When the eggs
+   push the page past one screen, the home page scrolls normally. */
+
+@media (max-width: 899px), (orientation: portrait) {
+  .r14-home {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .r14-home__main {
+    flex: 1 0 auto;
+    height: auto;
+    min-height: 0;
+  }
+
+  .r16-egg-strip {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .r16-egg-strip::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  .r14-doors {
+    flex: 1 0 auto;
+    grid-auto-rows: minmax(158px, 1fr);
+  }
+
+  .r14-door {
+    min-height: 158px;
+  }
+
+  .r14-door__art {
+    flex: 1 1 0;
+    aspect-ratio: auto;
+    min-height: 72px;
+  }
+
+  .r14-door__body {
+    flex: 0 0 auto;
+  }
+
+  .r14-door__sub {
+    display: block;
+  }
+}
+
+/* Phones: keep four lines (art, name, subtitle, progress) inside each 158px door. */
+@media (max-width: 700px) {
+  .r14-door__body {
+    padding: 6px 10px 8px;
+    gap: 1px;
+  }
+
+  .r14-door__name {
+    line-height: 1.05;
+  }
+
+  .r14-door__sub {
+    display: block;
+    font-size: 11px;
+    line-height: 1.12;
+  }
+
+  .r14-door__progress {
+    font-size: 12.5px;
+    line-height: 1.12;
+  }
+}
