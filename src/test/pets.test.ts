@@ -239,7 +239,7 @@ describe('answer checking and Quick Play still behave', () => {
   it('correct lesson answers move the lesson forward with no timers involved', () => {
     let session = createSession('count-on', 99);
     const rng = mulberry32(5);
-    // 4 guided problems, then 2 challenge problems, then the lesson is done.
+    // 4 guided problems, then 2 challenge problems, then 2 stretch problems, then the lesson is done.
     for (let i = 0; i < 4; i++) {
       expect(session.phase).toBe('guided');
       const out = submitAnswer(session, session.current.answer, rng);
@@ -254,7 +254,14 @@ describe('answer checking and Quick Play still behave', () => {
       expect(out.result).toBe('correct');
       session = out.next;
     }
-    expect(session.solved).toBe(6);
+    expect(session.phase).toBe('stretch');
+    for (let i = 0; i < 2; i++) {
+      expect(session.phase).toBe('stretch');
+      const out = submitAnswer(session, session.current.answer, rng);
+      expect(out.result).toBe('correct');
+      session = out.next;
+    }
+    expect(session.solved).toBe(8);
     expect(session.phase).toBe('done');
   });
 

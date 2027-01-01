@@ -141,7 +141,7 @@ export function QuickPlayScreen({ save, onYum, onExit, onToggleMute }: Props) {
   const pressDigit = useCallback(
     (digit: string) => {
       if (feedback || help) return;
-      setTyped((prev) => (prev.length >= 3 ? prev : prev + digit));
+      setTyped((prev) => (prev.length >= 4 ? prev : prev + digit));
       sfx.pick();
     },
     [feedback, help],

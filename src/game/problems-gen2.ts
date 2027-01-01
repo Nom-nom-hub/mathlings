@@ -3,6 +3,7 @@ import { pick, randInt, twoDistinct, type Raw, type Rng } from './problems-core'
 import { rawForRound4 } from './problems-round4';
 import { rawForRound5 } from './problems-round5';
 import { rawForRound7 } from './problems-round7';
+import { rawForRound21 } from './problems-round21';
 
 /** World 4-6 raw numbers for a lesson and step (Sharing Picnic, Fraction Pie Bakery, Big Number Mountain). */
 export function rawForMore(lessonId: LessonId, step: Step, rng: Rng): Raw {
@@ -212,6 +213,8 @@ export function rawForMore(lessonId: LessonId, step: Step, rng: Rng): Raw {
           return { kind: 'place', a: randInt(rng, 1, 9), b: randInt(rng, 1, 9), c: 0, variant: 'rods' };
       }
     default: {
+      const round21 = rawForRound21(lessonId, step, rng);
+      if (round21) return round21;
       const round7 = rawForRound7(lessonId, step, rng);
       if (round7) return round7;
       const round5 = rawForRound5(lessonId, step, rng);

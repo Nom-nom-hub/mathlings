@@ -56,17 +56,17 @@ describe('Reading Trail curriculum', () => {
     expect(new Set(READING_LESSONS.map((l) => l.id)).size).toBe(48);
     expect(READING_WORLDS.every((w) => w.lessons.length === 8)).toBe(true);
 
-    expect(WORLDS).toHaveLength(50);
-    expect(LESSONS).toHaveLength(400);
-    expect(MATH_WORLDS).toHaveLength(20);
-    expect(REGIONS.map((r) => r.id)).toEqual(['candy', 'garden', 'mountain', 'shores', 'woods', 'science', 'world', 'art', 'life']);
+    expect(WORLDS).toHaveLength(54);
+    expect(LESSONS).toHaveLength(432);
+    expect(MATH_WORLDS).toHaveLength(24);
+    expect(REGIONS.map((r) => r.id)).toEqual(['candy', 'garden', 'mountain', 'shores', 'woods', 'science', 'world', 'art', 'life', 'summit']);
     expect(REGIONS[4].name).toBe('Word Woods');
     expect(REGIONS.find((r) => r.id === 'science')!.name).toBe('Science Trail');
     // The reading region comes after all four math regions.
     const firstReadingIndex = WORLDS.findIndex((w) => w.region === 'woods');
     expect(firstReadingIndex).toBe(20);
     expect(WORLDS.slice(firstReadingIndex, firstReadingIndex + 6).map((w) => w.id)).toEqual(READING_WORLD_IDS);
-    expect(WORLDS.every((w, i) => i < 20 ? w.region !== 'woods' && w.region !== 'science' && w.region !== 'world' : i < 26 ? w.region === 'woods' && w.subject === 'reading' : i < 32 ? w.region === 'science' && w.subject === 'science' : i < 38 ? w.region === 'world' && w.subject === 'world' : i < 44 ? w.region === 'art' && w.subject === 'art' : w.region === 'life' && w.subject === 'life')).toBe(true);
+    expect(WORLDS.every((w, i) => i < 20 ? w.region !== 'woods' && w.region !== 'science' && w.region !== 'world' : i < 26 ? w.region === 'woods' && w.subject === 'reading' : i < 32 ? w.region === 'science' && w.subject === 'science' : i < 38 ? w.region === 'world' && w.subject === 'world' : i < 44 ? w.region === 'art' && w.subject === 'art' : i < 50 ? w.region === 'life' && w.subject === 'life' : w.region === 'summit')).toBe(true);
   });
 
   it('all 48 reading lessons load through the app lookup and as normal lesson metadata', () => {
@@ -188,11 +188,11 @@ describe('Reading Trail curriculum', () => {
 });
 
 describe('Reading Trail pets', () => {
-  it('has 54 pets with 6 reading pets earned at reading world milestones', () => {
-    expect(PETS).toHaveLength(54);
-    expect(PET_IDS).toHaveLength(54);
-    expect(new Set(PETS.map((p) => p.name)).size).toBe(54);
-    expect(new Set(PETS.map((p) => p.talk.join(','))).size).toBe(54);
+  it('has 58 pets with 6 reading pets earned at reading world milestones', () => {
+    expect(PETS).toHaveLength(58);
+    expect(PET_IDS).toHaveLength(58);
+    expect(new Set(PETS.map((p) => p.name)).size).toBe(58);
+    expect(new Set(PETS.map((p) => p.talk.join(','))).size).toBe(58);
     const readingPets = PETS.filter((p) => p.milestone.kind === 'world' && READING_WORLD_IDS.includes(p.milestone.worldId));
     expect(readingPets.map((p) => p.milestone.kind === 'world' && p.milestone.worldId)).toEqual(READING_WORLD_IDS);
     for (const pet of readingPets) {
@@ -214,7 +214,7 @@ describe('Reading Trail pets', () => {
     }
     let save = createDefaultSave();
     for (const lesson of LESSONS) save = complete(save, [lesson.id]);
-    expect(pendingEggs(save)).toHaveLength(54);
+    expect(pendingEggs(save)).toHaveLength(58);
   });
 });
 
@@ -242,18 +242,18 @@ describe('Reading Trail saves', () => {
     expect(isLessonCompleted(someDone, getReadingWorld('story-time')!.lessons[2].id)).toBe(true);
     for (const world of WORLDS) expect(isWorldOpen(someDone, world.id), world.id).toBe(true);
     for (const lesson of READING_LESSONS) expect(isLessonOpen(someDone, lesson.id), lesson.id).toBe(true);
-    // Finishing all 44 worlds still gives the full 50 stars.
+    // Finishing all worlds still gives the full 54 stars.
     let all = fresh;
     for (const lesson of LESSONS) all = complete(all, [lesson.id]);
-    expect(WORLDS).toHaveLength(50);
-    expect(completedCount(all)).toBe(400);
-    expect(completedWorlds(all)).toBe(50);
+    expect(WORLDS).toHaveLength(54);
+    expect(completedCount(all)).toBe(432);
+    expect(completedWorlds(all)).toBe(54);
   });
 
   it('loads an old save with all progress kept and every lesson open', () => {
     const candy = WORLDS.find((w) => w.id === 'candy')!;
     const old: Record<string, { completed: boolean; yummies: number }> = {};
-    for (const world of MATH_WORLDS) {
+    for (const world of MATH_WORLDS.slice(0, 20)) {
       for (const lesson of world.lessons) old[lesson.id] = { completed: true, yummies: 6 };
     }
     // Old save also has two reading lessons done and some extra yummies, with the old seal field left over.
@@ -309,7 +309,7 @@ describe('Reading Trail saves', () => {
   it('keeps Quick Play on math worlds only', () => {
     const all = complete(createDefaultSave(), LESSONS.map((l) => l.id));
     const quick = createQuickPlay(all, 5);
-    expect(quick.poolWorlds).toHaveLength(20);
+    expect(quick.poolWorlds).toHaveLength(24);
     for (const id of READING_WORLD_IDS) expect(quick.poolWorlds).not.toContain(id);
     for (const id of ['weather-watch', 'plant-patch', 'my-body', 'light-sound', 'materials-mixing', 'sky-space', 'our-street', 'maps-compass', 'land-water', 'weather-world', 'people-places', 'taking-care', 'all-about-me', 'keeping-clean', 'dressed-ready', 'food-kitchen', 'money-shops', 'getting-along']) expect(quick.poolWorlds).not.toContain(id);
     expect(quick.current.lessonId).not.toMatch(/^(ls|rt|sw|bw|wm|st)-/);

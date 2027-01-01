@@ -48,7 +48,11 @@ export type WorldId =
   | 'dressed-ready'
   | 'food-kitchen'
   | 'money-shops'
-  | 'getting-along';
+  | 'getting-along'
+  | 'unknown-garden'
+  | 'step-by-step'
+  | 'chance-and-data'
+  | 'big-numbers-patterns';
 
 export type WorldIcon =
   | 'candy'
@@ -100,10 +104,14 @@ export type WorldIcon =
   | 'dress'
   | 'food'
   | 'coins'
-  | 'friends';
+  | 'friends'
+  | 'unknown'
+  | 'steps'
+  | 'chance'
+  | 'bignum';
 
 /** The five regions of the long journey map: four math regions, then the reading woods. */
-export type RegionId = 'candy' | 'garden' | 'mountain' | 'shores' | 'woods' | 'science' | 'world' | 'art' | 'life';
+export type RegionId = 'candy' | 'garden' | 'mountain' | 'shores' | 'summit' | 'woods' | 'science' | 'world' | 'art' | 'life';
 
 /** 30 lesson ids. World 1 keeps the round 1 ids. */
 export type LessonId = string;
@@ -151,7 +159,9 @@ export type ProblemKind =
   // round 7 worlds
   | 'chance'
   | 'logic'
-  | 'data';
+  | 'data'
+  // round 21
+  | 'summit';
 
 export type Problem = {
   id: string;
@@ -169,6 +179,8 @@ export type Problem = {
   variant?: string;
   /** True for the hand-made tiny follow-up asked after a slip on a step 1 problem. */
   tiny?: boolean;
+  /** True for the two extra stretch questions at the end of a maths lesson. */
+  stretch?: boolean;
 };
 
 export type HelpStep = {
@@ -254,7 +266,11 @@ export type LessonIcon =
   | 'dress'
   | 'food'
   | 'coins'
-  | 'friends';
+  | 'friends'
+  | 'unknown'
+  | 'steps'
+  | 'chance'
+  | 'bignum';
 
 export type Lesson = {
   id: LessonId;
@@ -269,6 +285,8 @@ export type Lesson = {
   teach: TeachSlide[];
   guidedCount: number;
   challengeCount: number;
+  /** Optional hand-painted picture for a lesson (Summit lessons use this). */
+  picture?: string;
 };
 
 export type World = {

@@ -31,6 +31,7 @@ import { SCIENCE_WORLDS } from './science-curriculum';
 import { WORLD_TRAIL_WORLDS } from './world-trail-curriculum';
 import { ART_WORLDS } from './art-curriculum';
 import { LIFE_WORLDS } from './life-curriculum';
+import { SUMMIT_WORLDS, SUMMIT_WORLD_IDS } from './curriculum-summit';
 import type { Lesson, LessonIcon, LessonId, RegionId, World, WorldId, WorldIcon } from './types';
 
 /* ------------------------------------------------------------------ */
@@ -438,6 +439,20 @@ export const WORLDS: World[] = [
       challengeCount: 2,
     })),
   })),
+  // Round 21: Summit, the sixth maths region (top of the maths trail).
+  ...SUMMIT_WORLDS.map((sw, si): World => ({
+    id: sw.id,
+    index: 50 + si,
+    name: sw.name,
+    subtitle: sw.subtitle,
+    blurb: sw.blurb,
+    color: sw.color,
+    colorDark: sw.colorDark,
+    accent: sw.accent,
+    icon: sw.icon,
+    region: 'summit',
+    lessons: sw.lessons,
+  })),
 ];
 
 /* ------------------------------------------------------------------ */
@@ -526,6 +541,14 @@ export const REGIONS: Region[] = [
     colorDark: '#1F6A4A',
     soft: '#E5F7EC',
   },
+  {
+    id: 'summit',
+    name: 'Summit',
+    tagline: 'Summit: pre-algebra, two-step problems, chance and data, big numbers and patterns',
+    color: '#6E62E0',
+    colorDark: '#3E30A4',
+    soft: '#EEEAFF',
+  },
 ];
 
 export const REGION_BY_ID: Record<RegionId, Region> = REGIONS.reduce(
@@ -558,6 +581,7 @@ export const SCIENCE_WORLD_IDS = SCIENCE_WORLDS.map((w) => w.id);
 export const WORLD_TRAIL_WORLD_IDS = WORLD_TRAIL_WORLDS.map((w) => w.id);
 export const ART_WORLD_IDS = ART_WORLDS.map((w) => w.id);
 export const LIFE_WORLD_IDS = LIFE_WORLDS.map((w) => w.id);
+export const SUMMIT_WORLD_IDS_LIST = [...SUMMIT_WORLD_IDS];
 
 /** Round 1 compatibility alias. */
 export const WORLD = {

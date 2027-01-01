@@ -5,6 +5,7 @@ import { BackButton, BerryIcon, LessonGlyph, MuteButton } from './Controls';
 import { ArrowIcon } from './LessonParts';
 import { Mathling } from './Mathling';
 import { ProblemVisual } from './Visual';
+import { SummitPicture } from './art/SummitArt';
 
 type Props = {
   lesson: Lesson;
@@ -43,9 +44,15 @@ function TeachCardContent({
         </span>
       </div>
 
-      <div className="teach-card__visual">
-        <ProblemVisual problem={slide.problem} reveal={slide.reveal} />
-      </div>
+      {lesson.picture && slideIndex === 0 ? (
+        <div className="teach-card__picture">
+          <SummitPicture id={lesson.picture} className="teach-card__picture-art" />
+        </div>
+      ) : (
+        <div className="teach-card__visual">
+          <ProblemVisual problem={slide.problem} reveal={slide.reveal} />
+        </div>
+      )}
 
       <h2 className="teach-card__title">{slide.title}</h2>
       <ul className="teach-lines">

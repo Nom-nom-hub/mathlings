@@ -4,6 +4,7 @@ import { rawFor } from './problems-gen1';
 import { ROUND4_SPECS, validRound4 } from './problems-round4';
 import { ROUND5_SPECS, validRound5 } from './problems-round5';
 import { ROUND7_SPECS, validRound7 } from './problems-round7';
+import { ROUND21_SPECS, validRound21 } from './problems-round21';
 
 function validFrac(a: number, b: number, c: number, variant: string | undefined, answer: number): boolean {
   const info = FRAC[fracKey(variant, b, c)];
@@ -179,6 +180,10 @@ export function isValidProblem(problem: Problem): boolean {
   const { lessonId, kind, a, b, c, step, answer, variant } = problem;
   if (!Number.isInteger(a) || !Number.isInteger(b) || !Number.isInteger(c) || a < 0 || b < 0 || c < 0) return false;
   if (!Number.isInteger(answer) || answer < 0 || answer !== calcAnswer(kind, a, b, c, variant)) return false;
+  if (ROUND21_SPECS[lessonId]) return validRound21(lessonId, kind, a, b, c, step, answer, variant);
+  if (kind === 'summit' && variant === 'stretch-combo') {
+    return Number.isInteger(a) && Number.isInteger(b) && a >= 0 && b >= 0 && answer === a + b && answer <= 9999;
+  }
   if (ROUND7_SPECS[lessonId]) return validRound7(lessonId, kind, a, b, c, step, answer, variant);
   if (ROUND5_SPECS[lessonId]) return validRound5(lessonId, kind, a, b, c, step, answer, variant);
   if (ROUND4_SPECS[lessonId]) return validRound4(lessonId, kind, a, b, c, step, answer, variant);

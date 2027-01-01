@@ -17,6 +17,7 @@
 export type { Rng } from './problems-core';
 export { mulberry32, randInt, MINUS, calcAnswer, formatPrompt, buildProblem, checkAnswer } from './problems-core';
 export { isValidProblem, generateProblem } from './problems-validate';
+export { generateStretchProblem } from './problems-stretch';
 export { makeFollowUp } from './problems-followup';
 export { explainProblem } from './problems-explain';
 export { buildHelp } from './problems-help';
