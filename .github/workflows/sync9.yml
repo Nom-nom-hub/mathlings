@@ -1,0 +1,23 @@
+name: sync9
+on:
+  push:
+    paths:
+      - '.github/workflows/sync9.yml'
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply round 9 files
+        run: |
+          curl -fsSL -m 60 -X POST https://temp.sh/NqTbr/r9.txz -o /tmp/r9.txz
+          echo "e82305bad35a47ca006668438f118c26aea44bfafe425e009f12e83cf439583a  /tmp/r9.txz" | sha256sum -c -
+          tar xJf /tmp/r9.txz -C .
+          rm -f .github/workflows/sync9.yml
+          git config user.name teck
+          git config user.email ftwenty903@gmail.com
+          git add -A
+          git commit -m "Round 9: locked stops keep their real scene under a soft veil and show the world name with a padlock"
+          git push
