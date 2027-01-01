@@ -112,12 +112,13 @@ describe('World Trail curriculum', () => {
       'People and Places',
       'Taking Care of Our World',
     ]);
-    expect(WORLDS).toHaveLength(44);
-    expect(LESSONS).toHaveLength(352);
+    expect(WORLDS).toHaveLength(50);
+    expect(LESSONS).toHaveLength(400);
     expect(MATH_WORLDS).toHaveLength(20);
-    expect(REGIONS.map((r) => r.id)).toEqual(['candy', 'garden', 'mountain', 'shores', 'woods', 'science', 'world', 'art']);
+    expect(REGIONS.map((r) => r.id)).toEqual(['candy', 'garden', 'mountain', 'shores', 'woods', 'science', 'world', 'art', 'life']);
     expect(REGIONS.find((r) => r.id === 'world')!.name).toBe('World Trail');
-    expect(REGIONS[REGIONS.length - 1].name).toBe('Art and Music Trail');
+    expect(REGIONS.find((r) => r.id === 'art')!.name).toBe('Art and Music Trail');
+    expect(REGIONS[REGIONS.length - 1].name).toBe('Life Skills Trail');
     expect(WORLDS.slice(32, 38).map((w) => w.id)).toEqual(WORLD_IDS);
     expect(WORLDS.slice(32, 38).every((w) => w.region === 'world' && w.subject === 'world')).toBe(true);
     expect(WORLDS.slice(0, 32).every((w) => w.subject !== 'world')).toBe(true);
@@ -202,15 +203,15 @@ describe('World Trail curriculum', () => {
 describe('World Trail stars and pets', () => {
   it('counts world worlds in the one star total while Math, Reading and Science counts stay whole', () => {
     const fresh = createDefaultSave();
-    // Top bar star count is worlds done out of all worlds the game holds now: 44.
-    expect(WORLDS).toHaveLength(44);
+    // Top bar star count is worlds done out of all worlds the game holds now: 50.
+    expect(WORLDS).toHaveLength(50);
     expect(completedWorlds(fresh)).toBe(0);
     expect(MATH_WORLDS).toHaveLength(20);
     expect(WORLDS.filter((w) => w.region === 'woods')).toHaveLength(6);
     expect(WORLDS.filter((w) => w.region === 'science')).toHaveLength(6);
     expect(WORLDS.filter((w) => w.region === 'world')).toHaveLength(6);
 
-    // One world world done: 1 of 44 stars. Other subject counts do not change.
+    // One world world done: 1 of 50 stars. Other subject counts do not change.
     const oneWorld = finishWorld(fresh, 'our-street');
     expect(isWorldCompleted(oneWorld, 'our-street')).toBe(true);
     expect(completedWorlds(oneWorld)).toBe(1);
@@ -219,7 +220,7 @@ describe('World Trail stars and pets', () => {
     expect(WORLDS.filter((w) => w.region === 'science' && isWorldCompleted(oneWorld, w.id))).toHaveLength(0);
     expect(WORLDS.filter((w) => w.region === 'world' && isWorldCompleted(oneWorld, w.id))).toHaveLength(1);
 
-    // Finish one math, one reading and one science world too: subject counts are 1, 1, 1, 1 and stars 4 of 44.
+    // Finish one math, one reading and one science world too: subject counts are 1, 1, 1, 1 and stars 4 of 50.
     let some = oneWorld;
     for (const id of ['candy', 'letter-sounds', 'weather-watch']) some = finishWorld(some, id);
     expect(MATH_WORLDS.filter((w) => isWorldCompleted(some, w.id))).toHaveLength(1);
@@ -228,18 +229,18 @@ describe('World Trail stars and pets', () => {
     expect(WORLDS.filter((w) => w.region === 'world' && isWorldCompleted(some, w.id))).toHaveLength(1);
     expect(completedWorlds(some)).toBe(4);
 
-    // All 44 worlds done: the top bar shows 38 of 44.
+    // All 50 worlds done: the top bar shows 38 of 50.
     let all = fresh;
     for (const lesson of LESSONS) all = complete(all, [lesson.id]);
-    expect(completedCount(all)).toBe(352);
-    expect(completedWorlds(all)).toBe(44);
+    expect(completedCount(all)).toBe(400);
+    expect(completedWorlds(all)).toBe(50);
   });
 
-  it('has 48 pets with 6 world pets, one per world world, earned only when that world is finished', () => {
-    expect(PETS).toHaveLength(48);
-    expect(PET_IDS).toHaveLength(48);
-    expect(new Set(PETS.map((p) => p.name)).size).toBe(48);
-    expect(new Set(PETS.map((p) => p.talk.join(','))).size).toBe(48);
+  it('has 54 pets with 6 world pets, one per world world, earned only when that world is finished', () => {
+    expect(PETS).toHaveLength(54);
+    expect(PET_IDS).toHaveLength(54);
+    expect(new Set(PETS.map((p) => p.name)).size).toBe(54);
+    expect(new Set(PETS.map((p) => p.talk.join(','))).size).toBe(54);
     const worldPets = PETS.slice(36, 42);
     expect(worldPets).toHaveLength(6);
     expect(worldPets.map((p) => (p.milestone.kind === 'world' ? p.milestone.worldId : null))).toEqual(WORLD_IDS);
@@ -319,7 +320,7 @@ describe('World Trail saves', () => {
     expect(completedCount(reloaded)).toBe(256);
     expect(completedWorlds(reloaded)).toBe(32);
     expect(reloaded.voice).toBe('google.uk.female|en-GB');
-    expect(LESSONS).toHaveLength(352);
+    expect(LESSONS).toHaveLength(400);
     // An even older save from before Science still loads: 208 lessons and 26 old worlds.
     const older: Record<string, { completed: boolean; yummies: number }> = {};
     for (const world of WORLDS.slice(0, 26)) for (const lesson of world.lessons) older[lesson.id] = { completed: true, yummies: 6 };
@@ -342,15 +343,16 @@ describe('Home door layout at 3 and 4 doors', () => {
     return rows;
   }
 
-  it('renders 5 subject doors and places door 3 on a new row for 3, 4 and 5 doors', () => {
-    expect(homeSrc.match(/className="r14-door r14-door--/g) || []).toHaveLength(5);
-    for (const subject of ['math', 'reading', 'science', 'world', 'art']) {
+  it('renders 6 subject doors and places door 3 on a new row for 3, 4, 5 and 6 doors', () => {
+    expect(homeSrc.match(/className="r14-door r14-door--/g) || []).toHaveLength(6);
+    for (const subject of ['math', 'reading', 'science', 'world', 'art', 'life']) {
       expect(homeSrc).toContain(`data-subject="${subject}"`);
     }
     // Two doors per row, so the third door starts row two and the fourth sits beside it.
     expect(doorRows(3)).toEqual([[0, 1], [2]]);
     expect(doorRows(4)).toEqual([[0, 1], [2, 3]]);
     expect(doorRows(5)).toEqual([[0, 1], [2, 3], [4]]);
+    expect(doorRows(6)).toEqual([[0, 1], [2, 3], [4, 5]]);
   });
 
   it('keeps doors big with two columns and tall scene art on phone, tablet and laptop', () => {

@@ -30,6 +30,7 @@ import { READING_WORLDS } from './reading-curriculum';
 import { SCIENCE_WORLDS } from './science-curriculum';
 import { WORLD_TRAIL_WORLDS } from './world-trail-curriculum';
 import { ART_WORLDS } from './art-curriculum';
+import { LIFE_WORLDS } from './life-curriculum';
 import type { Lesson, LessonIcon, LessonId, RegionId, World, WorldId, WorldIcon } from './types';
 
 /* ------------------------------------------------------------------ */
@@ -409,10 +410,38 @@ export const WORLDS: World[] = [
       challengeCount: 2,
     })),
   })),
+  // Round 20: the Life Skills trail, after Art and Music.
+  ...LIFE_WORLDS.map((lw, li): World => ({
+    id: lw.id,
+    index: 44 + li,
+    name: lw.name,
+    subtitle: lw.subtitle,
+    blurb: lw.blurb,
+    color: lw.color,
+    colorDark: lw.colorDark,
+    accent: lw.accent,
+    icon: lw.icon,
+    region: 'life',
+    subject: 'life',
+    lessons: lw.lessons.map((ll, i): Lesson => ({
+      id: ll.id,
+      worldId: lw.id,
+      index: i,
+      title: ll.title,
+      short: ll.short,
+      blurb: ll.blurb,
+      icon: ll.icon,
+      color: ll.color,
+      colorDark: ll.colorDark,
+      teach: [],
+      guidedCount: 4,
+      challengeCount: 2,
+    })),
+  })),
 ];
 
 /* ------------------------------------------------------------------ */
-/* Regions: Candy Trail, Garden, Mountain, Puzzle Shores, Woods, Science, World and Art */
+/* Regions: Candy Trail, Garden, Mountain, Puzzle Shores, Woods, Science, World, Art and Life Skills */
 /* ------------------------------------------------------------------ */
 
 export type Region = {
@@ -489,6 +518,14 @@ export const REGIONS: Region[] = [
     colorDark: '#8A2E6E',
     soft: '#FFE8F4',
   },
+  {
+    id: 'life',
+    name: 'Life Skills Trail',
+    tagline: 'Life Skills: me, clean and healthy, getting ready, food, money and getting along',
+    color: '#3B9E72',
+    colorDark: '#1F6A4A',
+    soft: '#E5F7EC',
+  },
 ];
 
 export const REGION_BY_ID: Record<RegionId, Region> = REGIONS.reduce(
@@ -515,11 +552,12 @@ export const WORLD_BY_ID: Record<WorldId, World> = WORLDS.reduce(
 );
 
 /** Math worlds only: Quick Play and math problem tests ignore the reading worlds. */
-export const MATH_WORLDS: World[] = WORLDS.filter((w) => w.region !== 'woods' && w.region !== 'science' && w.region !== 'world' && w.region !== 'art');
+export const MATH_WORLDS: World[] = WORLDS.filter((w) => w.region !== 'woods' && w.region !== 'science' && w.region !== 'world' && w.region !== 'art' && w.region !== 'life');
 export const READING_WORLD_IDS = READING_WORLDS.map((w) => w.id);
 export const SCIENCE_WORLD_IDS = SCIENCE_WORLDS.map((w) => w.id);
 export const WORLD_TRAIL_WORLD_IDS = WORLD_TRAIL_WORLDS.map((w) => w.id);
 export const ART_WORLD_IDS = ART_WORLDS.map((w) => w.id);
+export const LIFE_WORLD_IDS = LIFE_WORLDS.map((w) => w.id);
 
 /** Round 1 compatibility alias. */
 export const WORLD = {

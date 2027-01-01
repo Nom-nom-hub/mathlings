@@ -49,7 +49,13 @@ export type PetId =
   | 'foldy'
   | 'tempo'
   | 'melody'
-  | 'frame';
+  | 'frame'
+  | 'dot'
+  | 'bubbles'
+  | 'zippy'
+  | 'pepper'
+  | 'penny'
+  | 'huggy';
 
 export type PetMilestone =
   | { kind: 'world'; worldId: WorldId; hint: string }
@@ -658,6 +664,79 @@ export const PETS: Pet[] = [
     line: 'Look closely at this picture!',
     talk: [460, 600, 860, 600],
     milestone: { kind: 'world', worldId: 'look-talk-art', hint: 'Finish Look and Talk About Art' },
+  },
+  // Round 20: life skills pets, one for each Life Skills Trail world.
+  {
+    id: 'dot',
+    name: 'Dot',
+    species: 'Dot Ladybird',
+    color: '#F0705E',
+    colorDark: '#A83A28',
+    accent: '#FFE066',
+    personality: 'self-assured',
+    line: 'I like who I am!',
+    talk: [520, 660, 900, 660],
+    milestone: { kind: 'world', worldId: 'all-about-me', hint: 'Finish All About Me' },
+  },
+  {
+    id: 'bubbles',
+    name: 'Bubbles',
+    species: 'Bubble Duck',
+    color: '#5BC8E8',
+    colorDark: '#1E7FA8',
+    accent: '#FFF1A8',
+    personality: 'clean',
+    line: 'Wash, rinse, all clean!',
+    talk: [640, 780, 1040, 780],
+    milestone: { kind: 'world', worldId: 'keeping-clean', hint: 'Finish Keeping Clean and Healthy' },
+  },
+  {
+    id: 'zippy',
+    name: 'Zippy',
+    species: 'Zip Fox',
+    color: '#F0AE5E',
+    colorDark: '#A7662A',
+    accent: '#FFE066',
+    personality: 'speedy',
+    line: 'Shoes on, bag packed, ready!',
+    talk: [720, 860, 1180, 860],
+    milestone: { kind: 'world', worldId: 'dressed-ready', hint: 'Finish Getting Dressed and Ready' },
+  },
+  {
+    id: 'pepper',
+    name: 'Pepper',
+    species: 'Pepper Bunny',
+    color: '#7ACB6A',
+    colorDark: '#348A2A',
+    accent: '#FFE066',
+    personality: 'fresh',
+    line: 'Wash the fruit, then crunch!',
+    talk: [600, 740, 980, 740],
+    milestone: { kind: 'world', worldId: 'food-kitchen', hint: 'Finish Food and the Kitchen' },
+  },
+  {
+    id: 'penny',
+    name: 'Penny',
+    species: 'Penny Pig',
+    color: '#E8B85A',
+    colorDark: '#A87A18',
+    accent: '#FFD447',
+    personality: 'saving',
+    line: 'One coin, two coins, into the jar!',
+    talk: [560, 700, 940, 700],
+    milestone: { kind: 'world', worldId: 'money-shops', hint: 'Finish Money and Shops' },
+  },
+  {
+    id: 'huggy',
+    name: 'Huggy',
+    species: 'Helper Bear',
+    color: '#D58A6A',
+    colorDark: '#8E4A2E',
+    accent: '#FFE066',
+    personality: 'helpful',
+    line: 'Let us take turns and share!',
+    talk: [500, 640, 880, 640],
+    milestone: { kind: 'world', worldId: 'getting-along', hint: 'Finish Getting Along' },
   },
 ];
 
