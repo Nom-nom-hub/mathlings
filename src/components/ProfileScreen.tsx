@@ -1,0 +1,197 @@
+import { useState } from 'react';
+import { PET_BY_ID, type PetId } from '../game/pet-data';
+import { completedCount } from '../game/storage';
+import { MAX_PROFILES, PROFILE_AVATARS, type Profile, type ProfileInput } from '../game/profiles';
+import { PetArt } from './PetArt';
+import { BackButton, BerryIcon, StarIcon } from './Controls';
+
+type Props = {
+  profiles: Profile[];
+  activeId: string | null;
+  canClose: boolean;
+  onPick: (id: string) => void;
+  onCreate: (input: ProfileInput) => void;
+  onUpdate: (id: string, input: ProfileInput) => void;
+  onClose: () => void;
+};
+
+type Editing = { id: string | null; name: string; avatar: PetId };
+
+function PencilIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+      <path d="M4 20 l1.2 -5 L16.5 3.7 a1.6 1.6 0 0 1 2.3 0 l1.5 1.5 a1.6 1.6 0 0 1 0 2.3 L9 18.8 Z" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" />
+      <path d="M14.5 5.8 l3.7 3.7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/**
+ * "Who's playing?": big profile tiles for up to 4 kids, plus a simple editor to
+ * add a player, change a name or pick a new pet picture. No sign-in, no PIN.
+ */
+export function ProfileScreen({ profiles, activeId, canClose, onPick, onCreate, onUpdate, onClose }: Props) {
+  const [editing, setEditing] = useState<Editing | null>(() =>
+    profiles.length === 0 ? { id: null, name: '', avatar: PROFILE_AVATARS[0] } : null,
+  );
+
+  const newAvatar = PROFILE_AVATARS[profiles.length % PROFILE_AVATARS.length];
+
+  const startNew = () => setEditing({ id: null, name: '', avatar: newAvatar });
+
+  const saveEdit = () => {
+    if (!editing) return;
+    if (editing.id) {
+      onUpdate(editing.id, { name: editing.name, avatar: editing.avatar });
+    } else {
+      onCreate({ name: editing.name, avatar: editing.avatar });
+    }
+    setEditing(null);
+  };
+
+  return (
+    <div className="r10-profiles">
+      <div className="r10-profiles__sky" aria-hidden="true" />
+      <header className="topbar r10-topbar">
+        {canClose ? (
+          <BackButton onClick={onClose} label="Back to map" />
+        ) : (
+          <div className="r10-logo">
+            <BerryIcon size={28} />
+            <span className="r10-logo__word">PipTrail</span>
+          </div>
+        )}
+        <div className="topbar__spacer" />
+      </header>
+
+      <main className="r10-main">
+        <div className="r10-head">
+          <h1 className="r10-title">Who&apos;s playing?</h1>
+          <p className="r10-sub">
+            {editing
+              ? editing.id
+                ? 'Change your name or pick a new pet.'
+                : 'Type your name and pick a pet. Then the trail is yours!'
+              : 'Pick your player. Each player has their own map, pets and stars.'}
+          </p>
+        </div>
+
+        {editing ? (
+          <section className="r10-card" aria-label={editing.id ? 'Change player' : 'New player'}>
+            <label className="r10-label" htmlFor="r10-name">
+              Your name
+            </label>
+            <input
+              id="r10-name"
+              className="r10-input"
+              data-field="profile-name"
+              type="text"
+              value={editing.name}
+              maxLength={16}
+              placeholder={`Player ${profiles.length + 1}`}
+              autoComplete="off"
+              autoCapitalize="words"
+              spellCheck={false}
+              onChange={(e) => setEditing({ ...editing, name: e.target.value })}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  saveEdit();
+                }
+              }}
+            />
+            <span className="r10-label">Pick your pet picture</span>
+            <div className="r10-avatars" role="group" aria-label="Pick your pet picture">
+              {PROFILE_AVATARS.map((id) => {
+                const pet = PET_BY_ID[id];
+                const picked = editing.avatar === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    className={`r10-avatarpick ${picked ? 'is-picked' : ''}`}
+                    onClick={() => setEditing({ ...editing, avatar: id })}
+                    aria-label={pet.name}
+                    aria-pressed={picked}
+                    data-avatar={id}
+                  >
+                    <span className="r10-avatarpick__art">
+                      <PetArt id={id} className="r10-pet" />
+                    </span>
+                    <span className="r10-avatarpick__name">{pet.name}</span>
+                    {picked && (
+                      <span className="r10-avatarpick__tick" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="16" height="16">
+                          <path d="M5 12.5 L10 17.5 L19 7.5" fill="none" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="r10-actions">
+              <button type="button" className="r10-btn r10-btn--big" onClick={saveEdit} data-action="save-profile">
+                {editing.id ? 'Save' : 'Start playing!'}
+              </button>
+              {profiles.length > 0 && (
+                <button type="button" className="r10-btn r10-btn--ghost" onClick={() => setEditing(null)} data-action="cancel-edit">
+                  Cancel
+                </button>
+              )}
+            </div>
+          </section>
+        ) : (
+          <>
+            <div className="r10-players">
+              {profiles.map((profile) => {
+                const isActive = profile.id === activeId;
+                const done = completedCount(profile.save);
+                return (
+                  <div key={profile.id} className={`r10-player ${isActive ? 'is-active' : ''}`} data-profile-id={profile.id}>
+                    <button
+                      type="button"
+                      className="r10-player__pick"
+                      onClick={() => onPick(profile.id)}
+                      data-action="pick-profile"
+                      data-profile-name={profile.name}
+                      aria-label={`Play as ${profile.name}`}
+                    >
+                      <span className="r10-avatar">
+                        <PetArt id={profile.avatar} className="r10-pet" />
+                      </span>
+                      <span className="r10-player__name">{profile.name}</span>
+                      <span className="r10-player__stat" aria-label={`${done} lessons done`}>
+                        <StarIcon size={16} />
+                        <span>{done} done</span>
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      className="r10-player__edit"
+                      onClick={() => setEditing({ id: profile.id, name: profile.name, avatar: profile.avatar })}
+                      data-action="edit-profile"
+                      aria-label={`Change name or pet for ${profile.name}`}
+                      title="Change name or pet"
+                    >
+                      <PencilIcon />
+                    </button>
+                  </div>
+                );
+              })}
+              {profiles.length < MAX_PROFILES && (
+                <button type="button" className="r10-player r10-player--new" onClick={startNew} data-action="new-profile" aria-label="New player">
+                  <span className="r10-plus" aria-hidden="true">
+                    +
+                  </span>
+                  <span className="r10-player__name">New player</span>
+                </button>
+              )}
+            </div>
+            {profiles.length >= MAX_PROFILES && <p className="r10-note">4 players is the limit.</p>}
+          </>
+        )}
+      </main>
+    </div>
+  );
+}
