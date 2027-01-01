@@ -98,8 +98,50 @@ function AlgebraVisual({ problem, reveal }: VProps) {
 
 /* ------------------------------ word problems ------------------------------ */
 
+function StretchComboVisual({ problem, reveal }: VProps) {
+  const { a, b, answer } = problem;
+  const raw = problem.prompt.replace(/^First:\s*/, '');
+  const cut = raw.indexOf(' Then: ');
+  const firstText = (cut >= 0 ? raw.slice(0, cut) : raw).trim();
+  const secondText = (cut >= 0 ? raw.slice(cut + 6) : '').replace(/\s*Add the two answers\.?\s*$/, '').trim();
+  const l1 = wrap(firstText, 30).slice(0, 3);
+  const l2 = wrap(secondText, 30).slice(0, 3);
+  const show = reveal >= 2;
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="visual-svg r21-visual" role="img" aria-label={`First: ${firstText} Then: ${secondText} Add the two answers. Answer ${answer}`} data-picture="r21-stretch-combo" data-a={String(a)} data-b={String(b)} data-answer={String(answer)} data-reveal={String(reveal)}>
+      <Card x={20} y={18} w={290} h={150} fill="#FFF7E6" stroke="#F0C89A" rx={24} />
+      <circle cx={50} cy={44} r={17} fill="#F0A24A" stroke="#B86A1E" strokeWidth={3} />
+      <T x={50} y={45} text="1" size={19} fill="#FFFFFF" />
+      <T x={184} y={44} text="First question" size={18} fill="#8A5218" />
+      {l1.map((ln, i) => <T key={i} x={165} y={78 + i * 22} text={ln} size={17} fill="#3B2A5A" />)}
+      <rect x={100} y={132} width={130} height={28} rx={14} fill={show ? '#FFE08A' : '#FFFFFF'} stroke={show ? '#C98A00' : '#B7A8E0'} strokeWidth={3} strokeDasharray={show ? undefined : '7 5'} />
+      <T x={165} y={147} text={show ? `= ${a}` : 'answer ?'} size={19} fill={show ? '#5A3A00' : '#7A5AC8'} />
+      <path d="M312 94 H328 M320 86 L330 94 L320 102" fill="none" stroke="#B7A8E0" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
+      <Card x={330} y={18} w={290} h={150} fill="#EEF8FF" stroke="#B7D4F0" rx={24} />
+      <circle cx={360} cy={44} r={17} fill="#5A9EE8" stroke="#2A62A8" strokeWidth={3} />
+      <T x={360} y={45} text="2" size={19} fill="#FFFFFF" />
+      <T x={494} y={44} text="Then question" size={18} fill="#1E5A9E" />
+      {l2.map((ln, i) => <T key={i} x={475} y={78 + i * 22} text={ln} size={17} fill="#3B2A5A" />)}
+      <rect x={410} y={132} width={130} height={28} rx={14} fill={show ? '#FFE08A' : '#FFFFFF'} stroke={show ? '#C98A00' : '#B7A8E0'} strokeWidth={3} strokeDasharray={show ? undefined : '7 5'} />
+      <T x={475} y={147} text={show ? `= ${b}` : 'answer ?'} size={19} fill={show ? '#5A3A00' : '#7A5AC8'} />
+      {reveal >= 3 ? (
+        <g className="pop-in">
+          <rect x={170} y={182} width={300} height={46} rx={23} fill="#FFE08A" stroke="#C98A00" strokeWidth={4} />
+          <T x={320} y={206} text={`${a} + ${b} = ${answer}`} size={24} fill="#4A3000" />
+        </g>
+      ) : (
+        <g>
+          <rect x={210} y={182} width={220} height={46} rx={23} fill="#FFFFFF" stroke="#7A6CE8" strokeWidth={3.5} strokeDasharray="8 6" />
+          <T x={320} y={206} text={`${a} + ${b} = ?`} size={22} fill="#7A5AC8" />
+        </g>
+      )}
+    </svg>
+  );
+}
+
 function StepVisual({ problem, reveal }: VProps) {
   const { a, b, c, answer, variant = '' } = problem;
+  if (variant === 'stretch-combo') return <StretchComboVisual problem={problem} reveal={reveal} />;
   let first = `${a} + ${b}`;
   let second = `${a + b} − ${c}`;
   if (variant === 'ss-add-mul' || variant === 'ss-explain-mul-add') {

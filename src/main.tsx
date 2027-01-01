@@ -20,6 +20,7 @@ import './styles-round18.css';
 import './styles-round19.css';
 import './styles-round20.css';
 import './styles-round21.css';
+import './styles-round22.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -5,7 +5,7 @@ import { BackButton, BerryIcon, LessonGlyph, MuteButton } from './Controls';
 import { ArrowIcon } from './LessonParts';
 import { Mathling } from './Mathling';
 import { ProblemVisual } from './Visual';
-import { SummitPicture } from './art/SummitArt';
+import { SummitStepPicture } from './art/SummitStepPicture';
 
 type Props = {
   lesson: Lesson;
@@ -44,9 +44,14 @@ function TeachCardContent({
         </span>
       </div>
 
-      {lesson.picture && slideIndex === 0 ? (
-        <div className="teach-card__picture">
-          <SummitPicture id={lesson.picture} className="teach-card__picture-art" />
+      {lesson.picture ? (
+        <div className="teach-card__picture" data-step-picture={slideIndex + 1}>
+          <SummitStepPicture
+            problem={slide.problem}
+            reveal={slide.reveal}
+            animate={slideIndex === 1 && !ghost}
+            className="teach-card__picture-art"
+          />
         </div>
       ) : (
         <div className="teach-card__visual">
@@ -126,12 +131,12 @@ export function TeachView({ lesson, save, slideIndex, stage, onBack, onNext, onT
         </aside>
 
         <div className="r11-teachslot">
-          <section className="card teach-card r11-card-in" key={`${lesson.id}-${slideIndex}`}>
+          <section className={`card teach-card r11-card-in ${lesson.picture ? 'teach-card--step' : ''}`} key={`${lesson.id}-${slideIndex}`}>
             <TeachCardContent lesson={lesson} slide={slide} slideIndex={slideIndex} isLast={isLast} onNext={onNext} />
           </section>
           {ghost !== null && lesson.teach[ghost] && (
             <div className="r11-teachghost" key={`ghost-${ghost}`} aria-hidden="true">
-              <div className="card teach-card r11-card-out">
+              <div className={`card teach-card r11-card-out ${lesson.picture ? 'teach-card--step' : ''}`}>
                 <TeachCardContent
                   lesson={lesson}
                   slide={lesson.teach[ghost]}
