@@ -1,7 +1,7 @@
 import { createAdaptive, recordResult, type AdaptiveState } from './adaptive';
 import { buildHelp, checkAnswer, generateProblem, mulberry32, type Rng } from './problems';
 import { WORLDS } from './curriculum';
-import { isWorldUnlocked, type SaveState } from './storage';
+import type { SaveState } from './storage';
 import type { Help, Lesson, LessonId, Problem, Step, WorldId } from './types';
 
 export type QuickLevel = 1 | 2 | 3;
@@ -69,10 +69,10 @@ export function quickProblemFor(
   return last as Problem;
 }
 
-/** Start a Quick Play run. The pool is the worlds the kid has opened so far. */
-export function createQuickPlay(save: SaveState, seed: number = Date.now()): QuickState {
+/** Start a Quick Play run. The pool is all 20 math worlds, every one open from the start. */
+export function createQuickPlay(_save: SaveState, seed: number = Date.now()): QuickState {
   const rng = mulberry32(seed);
-  const poolWorlds = WORLDS.filter((w) => w.region !== 'woods' && isWorldUnlocked(save, w.id)).map((w) => w.id);
+  const poolWorlds = WORLDS.filter((w) => w.region !== 'woods').map((w) => w.id);
   const adaptive = createAdaptive(1);
   const current = quickProblemFor(poolWorlds, 1, rng, null);
   return {

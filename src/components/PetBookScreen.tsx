@@ -3,7 +3,7 @@ import { PETS, type PetId } from '../game/pet-data';
 import { activePetId, ownedPets, petCountLabel } from '../game/pets';
 import type { SaveState } from '../game/storage';
 import { sfx } from '../game/audio';
-import { BackButton, LockIcon, MuteButton, StarIcon } from './Controls';
+import { BackButton, MuteButton, StarIcon } from './Controls';
 import { PetArt } from './PetArt';
 
 type Props = {
@@ -13,7 +13,7 @@ type Props = {
   onToggleMute: () => void;
 };
 
-/** The Pet Book: every Mathling to collect, the ones she has and the locked silhouettes still to win. */
+/** The Pet Book: every Mathling to collect, the ones she has and the silhouettes still to meet. */
 export function PetBookScreen({ save, onBack, onChoose, onToggleMute }: Props) {
   const owned = ownedPets(save);
   const active = activePetId(save);
@@ -27,7 +27,7 @@ export function PetBookScreen({ save, onBack, onChoose, onToggleMute }: Props) {
   return (
     <div className="petbook-screen r3-book">
       <header className="topbar">
-        <BackButton onClick={onBack} label="Back to map" />
+        <BackButton onClick={onBack} label="Back to home" />
         <div className="lesson-chip r3-book__chip">
           <StarIcon size={20} />
           <span>Pet Book</span>
@@ -40,7 +40,7 @@ export function PetBookScreen({ save, onBack, onChoose, onToggleMute }: Props) {
         <div className="r3-book__head">
           <div>
             <h1 className="r3-book__title">My Pets</h1>
-            <p className="r3-book__sub">Tap a pet to walk beside Pip on the map. Fill the book to win them all!</p>
+            <p className="r3-book__sub">Tap a pet to walk beside Pip. Fill the book to meet them all!</p>
           </div>
           <div className="r3-book__count" data-count={owned.length} aria-label={petCountLabel(save)}>
             {petCountLabel(save)}
@@ -71,12 +71,12 @@ export function PetBookScreen({ save, onBack, onChoose, onToggleMute }: Props) {
                       <PetArt id={pet.id} className="r3-pet" />
                     </div>
                     <span className="r3-petcard__lock" aria-hidden="true">
-                      <LockIcon size={26} />
+                      <span className="r3-petcard__question">?</span>
                     </span>
                   </div>
                   <div className="r3-petcard__name">? ? ?</div>
                   <div className="r3-petcard__hint">{pet.milestone.hint}</div>
-                  <span className="r3-petcard__lockword">Locked</span>
+                  <span className="r3-petcard__lockword">Still to meet</span>
                 </div>
               );
             }

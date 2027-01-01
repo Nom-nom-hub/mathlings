@@ -27,7 +27,7 @@ export function MuteButton({ muted, onToggle }: { muted: boolean; onToggle: () =
   );
 }
 
-export function BackButton({ onClick, label = 'Back to map' }: { onClick: () => void; label?: string }) {
+export function BackButton({ onClick, label = 'Back' }: { onClick: () => void; label?: string }) {
   return (
     <button type="button" className="round-btn round-btn--back" onClick={onClick} aria-label={label} title={label}>
       <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
