@@ -10,6 +10,7 @@ import './styles-round3-play.css';
 import './styles-round4.css';
 import './styles-round5.css';
 import './styles-round10.css';
+import './styles-round11.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

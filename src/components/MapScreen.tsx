@@ -23,6 +23,9 @@ import { BerryIcon, BoltIcon, LockIcon, MuteButton, StarIcon } from './Controls'
 type Props = {
   save: SaveState;
   profile: Pick<Profile, 'name' | 'avatar'>;
+  /** A world that just unlocked, so its lock can pop off on the map. */
+  justOpenedWorld?: WorldId | null;
+  onLockPopDone?: () => void;
   onOpenProfiles: () => void;
   onOpenWorld: (worldId: WorldId) => void;
   onQuickPlay: () => void;
@@ -90,9 +93,10 @@ function pathFor(phone: boolean): string {
   return d;
 }
 
-export function MapScreen({ save, profile, onOpenProfiles, onOpenWorld, onQuickPlay, onOpenPetBook, onTapEgg, onToggleMute }: Props) {
+export function MapScreen({ save, profile, justOpenedWorld = null, onLockPopDone, onOpenProfiles, onOpenWorld, onQuickPlay, onOpenPetBook, onTapEgg, onToggleMute }: Props) {
   const [petLine, setPetLine] = useState<string | null>(null);
   const [edges, setEdges] = useState({ left: false, right: false });
+  const [greet, setGreet] = useState(true);
   const phone = usePhone();
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const eggs = pendingEggs(save);
@@ -109,6 +113,19 @@ export function MapScreen({ save, profile, onOpenProfiles, onOpenWorld, onQuickP
   const current = WORLDS[currentIndex];
   const height = phone ? PHONE_H : DESKTOP_H;
   const cur = pointFor(currentIndex, phone);
+
+  // A short hello wave when the map opens, then Pip settles into his idle bob.
+  useEffect(() => {
+    const t = window.setTimeout(() => setGreet(false), 1150);
+    return () => window.clearTimeout(t);
+  }, []);
+
+  // The lock pop lasts under a second and never blocks taps.
+  useEffect(() => {
+    if (!justOpenedWorld || !onLockPopDone) return undefined;
+    const t = window.setTimeout(onLockPopDone, 760);
+    return () => window.clearTimeout(t);
+  }, [justOpenedWorld, onLockPopDone]);
 
   // Move the map along with her: keep the current world in view when the map opens or she moves on.
   useEffect(() => {
@@ -158,7 +175,7 @@ export function MapScreen({ save, profile, onOpenProfiles, onOpenWorld, onQuickP
 
   const walkerStyle = phone
     ? undefined
-    : ({ position: 'absolute', left: cur.x, top: DESKTOP_H - 214 } as CSSProperties);
+    : ({ position: 'absolute', left: cur.x, top: DESKTOP_H - 262 } as CSSProperties);
 
   return (
     <div className="map-screen r4-map">
@@ -278,7 +295,7 @@ export function MapScreen({ save, profile, onOpenProfiles, onOpenWorld, onQuickP
               <button
                 key={world.id}
                 type="button"
-                className={`r4-stop r4-stop--${state} ${isNow ? 'r4-stop--now' : ''}`}
+                className={`r4-stop r4-stop--${state} ${isNow ? 'r4-stop--now' : ''} ${justOpenedWorld === world.id ? 'r11-stop--pop' : ''}`}
                 style={style}
                 disabled={!unlocked}
                 onClick={() => onOpenWorld(world.id)}
@@ -296,6 +313,11 @@ export function MapScreen({ save, profile, onOpenProfiles, onOpenWorld, onQuickP
                 {!unlocked && (
                   <span className="r4-stop__lockbadge" aria-hidden="true">
                     <LockIcon size={15} fill="#6B4230" stroke="#4A2A22" />
+                  </span>
+                )}
+                {justOpenedWorld === world.id && (
+                  <span className="r11-lock-pop" aria-hidden="true">
+                    <LockIcon size={26} fill="#6B4230" stroke="#4A2A22" />
                   </span>
                 )}
                 <span className="r4-stop__num">{i + 1}</span>
@@ -357,7 +379,7 @@ export function MapScreen({ save, profile, onOpenProfiles, onOpenWorld, onQuickP
               <div className="r4-walker__art">
                 <Mathling
                   stage={stage}
-                  pose={done || currentIndex > 0 ? 'happy' : 'idle'}
+                  pose={done || currentIndex > 0 ? 'happy' : greet ? 'wave' : 'idle'}
                   feed={feed}
                   title={`${info.title}, your buddy`}
                 />
@@ -380,6 +402,39 @@ export function MapScreen({ save, profile, onOpenProfiles, onOpenWorld, onQuickP
           </div>
         </div>
       </div>
+
+      {phone && (
+        <div className="r11-mapbuddy">
+          <div className="bubble bubble--small r11-mapbuddy__bubble">
+            <strong className="bubble__name">{petLine && buddyPet ? buddyPet.name : info.title}</strong>
+            <span>{speech}</span>
+          </div>
+          <div className="r11-mapbuddy__row">
+            <div className="r11-mapbuddy__art">
+              <Mathling
+                stage={stage}
+                pose={done || currentIndex > 0 ? 'happy' : greet ? 'wave' : 'idle'}
+                feed={feed}
+                title={`${info.title}, your buddy`}
+              />
+            </div>
+            {buddy && buddyPet && (
+              <button
+                type="button"
+                className="r3-walker-pet r11-mapbuddy__pet"
+                onClick={() => {
+                  sfx.petCall(buddy);
+                  setPetLine(buddyPet.line);
+                }}
+                data-action="map-pet-phone"
+                aria-label={`${buddyPet.name} the ${buddyPet.species}. Tap to say hello.`}
+              >
+                <PetArt id={buddy} className="r3-walker-pet__art" />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       <div className={`r4-edge r4-edge--left ${edges.left ? 'is-on' : ''}`} aria-hidden="true" data-edge="left">
         <span className="r4-edge__arrow">‹</span>

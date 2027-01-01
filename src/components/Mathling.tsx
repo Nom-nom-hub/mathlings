@@ -1,6 +1,6 @@
 import { useId } from 'react';
 
-export type MathlingPose = 'idle' | 'think' | 'happy' | 'kind';
+export type MathlingPose = 'idle' | 'think' | 'happy' | 'kind' | 'shrug' | 'wave';
 
 type Props = {
   stage: number;
@@ -46,6 +46,8 @@ export function Mathling({ stage, pose = 'idle', className = '', title, feed = 0
   const thinking = pose === 'think';
   const happy = pose === 'happy';
   const kind = pose === 'kind';
+  const shrugging = pose === 'shrug';
+  const waving = pose === 'wave';
 
   const pupilDx = thinking ? 3.5 : kind ? 0 : 0;
   const pupilDy = thinking ? -3.5 : kind ? 2 : 0;
@@ -53,19 +55,25 @@ export function Mathling({ stage, pose = 'idle', className = '', title, feed = 0
   const armLeft =
     happy
       ? `M${130 - rx + 10} ${cy + 8} Q${130 - rx - 16} ${cy - 8} ${130 - rx - 12} ${cy - 34}`
-      : thinking
-        ? `M${130 - rx + 10} ${cy + 12} Q${130 - rx - 12} ${cy + 22} ${130 - rx - 4} ${cy + 38}`
-        : kind
-          ? `M${130 - rx + 10} ${cy + 14} Q${130 - rx - 10} ${cy + 26} ${130 - rx - 4} ${cy + 40}`
-          : `M${130 - rx + 10} ${cy + 12} Q${130 - rx - 12} ${cy + 18} ${130 - rx - 8} ${cy + 34}`;
+      : shrugging
+        ? `M${130 - rx + 10} ${cy + 6} Q${130 - rx - 22} ${cy + 2} ${130 - rx - 30} ${cy - 12}`
+        : thinking
+          ? `M${130 - rx + 10} ${cy + 12} Q${130 - rx - 12} ${cy + 22} ${130 - rx - 4} ${cy + 38}`
+          : kind
+            ? `M${130 - rx + 10} ${cy + 14} Q${130 - rx - 10} ${cy + 26} ${130 - rx - 4} ${cy + 40}`
+            : `M${130 - rx + 10} ${cy + 12} Q${130 - rx - 12} ${cy + 18} ${130 - rx - 8} ${cy + 34}`;
   const armRight =
     happy
       ? `M${130 + rx - 10} ${cy + 8} Q${130 + rx + 16} ${cy - 8} ${130 + rx + 12} ${cy - 34}`
-      : thinking
-        ? `M${130 + rx - 10} ${cy + 10} Q${130 + rx + 4} ${cy + 24} ${140} ${cy + 26}`
-        : kind
-          ? `M${130 + rx - 10} ${cy + 14} Q${130 + rx + 10} ${cy + 26} ${130 + rx + 4} ${cy + 40}`
-          : `M${130 + rx - 10} ${cy + 12} Q${130 + rx + 12} ${cy + 18} ${130 + rx + 8} ${cy + 34}`;
+      : waving
+        ? `M${130 + rx - 10} ${cy + 8} Q${130 + rx + 30} ${cy - 4} ${130 + rx + 26} ${cy - 50}`
+        : shrugging
+          ? `M${130 + rx - 10} ${cy + 6} Q${130 + rx + 22} ${cy + 2} ${130 + rx + 30} ${cy - 12}`
+          : thinking
+            ? `M${130 + rx - 10} ${cy + 10} Q${130 + rx + 4} ${cy + 24} ${140} ${cy + 26}`
+            : kind
+              ? `M${130 + rx - 10} ${cy + 14} Q${130 + rx + 10} ${cy + 26} ${130 + rx + 4} ${cy + 40}`
+              : `M${130 + rx - 10} ${cy + 12} Q${130 + rx + 12} ${cy + 18} ${130 + rx + 8} ${cy + 34}`;
   const armWidth = s === 0 ? 14 : 18;
   const armColor = '#EF7A4F';
 
@@ -178,8 +186,18 @@ export function Mathling({ stage, pose = 'idle', className = '', title, feed = 0
 
           {/* arms behind body edge */}
           <g className="mathling__arms">
-            <path d={armLeft} stroke={armColor} strokeWidth={armWidth} strokeLinecap="round" fill="none" />
-            <path d={armRight} stroke={armColor} strokeWidth={armWidth} strokeLinecap="round" fill="none" />
+            <g className="mathling__arm mathling__arm--left" style={{ transformOrigin: `${130 - rx + 10}px ${cy + 8}px` }}>
+              <path d={armLeft} stroke={armColor} strokeWidth={armWidth} strokeLinecap="round" fill="none" />
+              {(shrugging || happy) && (
+                <circle cx={shrugging ? 130 - rx - 32 : 130 - rx - 14} cy={shrugging ? cy - 14 : cy - 36} r={armWidth * 0.62} fill="#FFB07A" stroke="#D9653B" strokeWidth="3" />
+              )}
+            </g>
+            <g className="mathling__arm mathling__arm--right" style={{ transformOrigin: `${130 + rx - 10}px ${cy + 8}px` }}>
+              <path d={armRight} stroke={armColor} strokeWidth={armWidth} strokeLinecap="round" fill="none" />
+              {(shrugging || happy || waving) && (
+                <circle cx={waving ? 130 + rx + 28 : shrugging ? 130 + rx + 32 : 130 + rx + 14} cy={waving ? cy - 54 : shrugging ? cy - 14 : cy - 36} r={armWidth * 0.62} fill="#FFB07A" stroke="#D9653B" strokeWidth="3" />
+              )}
+            </g>
           </g>
 
           {/* body */}
@@ -219,17 +237,25 @@ export function Mathling({ stage, pose = 'idle', className = '', title, feed = 0
                   <path d={`M${130 + 15} ${cy - 22} Q${130 + 28} ${cy - 28} ${130 + 42} ${cy - 24}`} />
                 </g>
               )}
-              <g>
-                <ellipse cx={130 - 27} cy={cy - 8} rx="15" ry="17" fill="#FFFFFF" stroke="#E3A77F" strokeWidth="2" />
-                <circle cx={130 - 27 + pupilDx} cy={cy - 8 + pupilDy} r="9.5" fill="#4A2A22" />
-                <circle cx={130 - 31 + pupilDx} cy={cy - 12 + pupilDy} r="3.4" fill="#FFFFFF" />
-                <circle cx={130 - 23 + pupilDx} cy={cy - 4 + pupilDy} r="1.7" fill="#FFFFFF" />
-              </g>
-              <g>
-                <ellipse cx={130 + 27} cy={cy - 8} rx="15" ry="17" fill="#FFFFFF" stroke="#E3A77F" strokeWidth="2" />
-                <circle cx={130 + 27 + pupilDx} cy={cy - 8 + pupilDy} r="9.5" fill="#4A2A22" />
-                <circle cx={130 + 23 + pupilDx} cy={cy - 12 + pupilDy} r="3.4" fill="#FFFFFF" />
-                <circle cx={130 + 31 + pupilDx} cy={cy - 4 + pupilDy} r="1.7" fill="#FFFFFF" />
+              {shrugging && (
+                <g stroke="#7A3B2E" strokeWidth="4" strokeLinecap="round" fill="none">
+                  <path d={`M${130 - 42} ${cy - 30} Q${130 - 28} ${cy - 38} ${130 - 15} ${cy - 33}`} />
+                  <path d={`M${130 + 15} ${cy - 33} Q${130 + 28} ${cy - 38} ${130 + 42} ${cy - 30}`} />
+                </g>
+              )}
+              <g className="mathling__eyes" style={{ transformOrigin: `${130}px ${cy - 8}px` }}>
+                <g>
+                  <ellipse cx={130 - 27} cy={cy - 8} rx="15" ry="17" fill="#FFFFFF" stroke="#E3A77F" strokeWidth="2" />
+                  <circle cx={130 - 27 + pupilDx} cy={cy - 8 + pupilDy} r="9.5" fill="#4A2A22" />
+                  <circle cx={130 - 31 + pupilDx} cy={cy - 12 + pupilDy} r="3.4" fill="#FFFFFF" />
+                  <circle cx={130 - 23 + pupilDx} cy={cy - 4 + pupilDy} r="1.7" fill="#FFFFFF" />
+                </g>
+                <g>
+                  <ellipse cx={130 + 27} cy={cy - 8} rx="15" ry="17" fill="#FFFFFF" stroke="#E3A77F" strokeWidth="2" />
+                  <circle cx={130 + 27 + pupilDx} cy={cy - 8 + pupilDy} r="9.5" fill="#4A2A22" />
+                  <circle cx={130 + 23 + pupilDx} cy={cy - 12 + pupilDy} r="3.4" fill="#FFFFFF" />
+                  <circle cx={130 + 31 + pupilDx} cy={cy - 4 + pupilDy} r="1.7" fill="#FFFFFF" />
+                </g>
               </g>
             </g>
           )}
@@ -242,8 +268,10 @@ export function Mathling({ stage, pose = 'idle', className = '', title, feed = 0
             </g>
           ) : thinking ? (
             <circle cx="133" cy={cy + 20} r="4.5" fill="#7A3B2E" />
-          ) : kind ? (
+          ) : kind || waving ? (
             <path d={`M${130 - 11} ${cy + 20} Q130 ${cy + 28} ${130 + 11} ${cy + 20}`} stroke="#7A3B2E" strokeWidth="5" strokeLinecap="round" fill="none" />
+          ) : shrugging ? (
+            <path d={`M${130 - 13} ${cy + 22} q6.5 -5 13 0 t13 0`} stroke="#7A3B2E" strokeWidth="4.6" strokeLinecap="round" fill="none" />
           ) : (
             <path d={`M${130 - 13} ${cy + 16} Q130 ${cy + 30} ${130 + 13} ${cy + 16}`} stroke="#7A3B2E" strokeWidth="5" strokeLinecap="round" fill="none" />
           )}

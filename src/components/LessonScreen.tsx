@@ -278,7 +278,7 @@ export function LessonScreen({
   const showVisual = !isChallenge || hintShown || !!feedback;
   // Hands-on drag and tap play replaces the static picture on guided and follow-up problems.
   const handsOn = !isChallenge && supportsHandsOn(shown) && !answeredRight;
-  const pose: MathlingPose = answeredRight ? 'happy' : helpMode ? 'kind' : 'think';
+  const pose: MathlingPose = answeredRight ? 'happy' : helpMode ? 'shrug' : 'think';
   const buddyStage = Math.max(prevStage, completedCount(save));
 
   let speech: string;
@@ -323,7 +323,7 @@ export function LessonScreen({
           {helpMode && help ? (
             <HelpCard help={help} helpStep={helpStep} onNext={advanceHelp} />
           ) : (
-            <div className={`card problem-card ${isChallenge ? 'problem-card--challenge' : ''}`}>
+            <div key={`${shown.id}-${session.onFollowUp ? 'f' : 'g'}-${session.slot}`} className={`card problem-card r11-card-in ${isChallenge ? 'problem-card--challenge' : ''}`}>
               <div className="problem-card__chips">
                 {isChallenge ? (
                   <span className="chip chip--challenge">

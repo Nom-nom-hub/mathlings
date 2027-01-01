@@ -217,7 +217,7 @@ export function QuickPlayScreen({ save, onYum, onExit, onToggleMute }: Props) {
   const answeredRight = feedback !== null;
   const shown = feedback?.problem ?? state.current;
   const locked = answeredRight || helpMode;
-  const pose: MathlingPose = answeredRight ? 'happy' : helpMode ? 'kind' : 'think';
+  const pose: MathlingPose = answeredRight ? 'happy' : helpMode ? 'shrug' : 'think';
 
   let speech: string;
   if (answeredRight) speech = YAY[(yayIndex - 1 + YAY.length) % YAY.length];
