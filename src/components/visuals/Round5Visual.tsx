@@ -511,7 +511,7 @@ function BalanceVisual({ problem, reveal }: VProps) {
       <Text x={320} y={18} text={level ? 'Both sides weigh the same' : 'Tip the scale: make both sides the same'} size={18} fill="#7A5548" />
       {/* stand */}
       <path d="M320 178 V70" stroke="#7A5548" strokeWidth={9} strokeLinecap="round" />
-      <path d="M282 180 H358" stroke="#4A2A22" strokeWidth={10} strokeLinecap="round" />
+      <path d="M282 180 H358" stroke="#7A5548" strokeWidth={10} strokeLinecap="round" />
       <circle cx={320} cy={70} r={10} fill="#FFB627" stroke="#7A5548" strokeWidth={4} />
       <g transform={`rotate(${tilt} 320 70)`}>
         <path d="M120 70 H520" stroke="#7A5548" strokeWidth={8} strokeLinecap="round" />
@@ -874,12 +874,12 @@ function GridVisual({ problem, reveal }: VProps) {
       )}
       {reveal >= 3 ? (
         <g className="pop-in">
-          <rect x={394} y={116} width="152" height={48} rx={24} fill="#FFE08A" stroke="#C98A00" strokeWidth={4} />
+          <rect x={394} y={116} width={152} height={48} rx={24} fill="#FFE08A" stroke="#C98A00" strokeWidth="4" />
           <Text x={470} y={141} text={`= ${answer}`} size={26} />
         </g>
       ) : (
         <g>
-          <rect x={410} y={116} width="120" height={48} rx={24} fill="#FFF1D6" stroke="#E6B97F" strokeWidth={4} strokeDasharray="8 6" />
+          <rect x={410} y={116} width={120} height={48} rx={24} fill="#FFF1D6" stroke="#E6B97F" strokeWidth="4" strokeDasharray="8 6" />
           <Text x={470} y={141} text="?" size={26} fill="#C2432A" />
         </g>
       )}
