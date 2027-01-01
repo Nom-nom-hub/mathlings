@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { WORLDS, getLesson } from './game/curriculum';
-import { setAudioMuted, sfx } from './game/audio';
+import { setAudioMuted, setChosenVoice, sfx } from './game/audio';
 import { chooseActivePet, hatchPet } from './game/pets';
 import type { PetId } from './game/pet-data';
 import {
@@ -10,6 +10,7 @@ import {
   isLessonCompleted,
   nextLessonInWorldAfter,
   setMuted,
+  setVoice,
   type SaveState,
   type StorageLike,
 } from './game/storage';
@@ -32,7 +33,6 @@ import { SubjectScreen } from './components/SubjectScreen';
 import { WorldScreen } from './components/WorldScreen';
 import { QuickPlayScreen } from './components/QuickPlayScreen';
 import { PetBookScreen } from './components/PetBookScreen';
-import { HatchOverlay } from './components/HatchOverlay';
 import { ProfileScreen } from './components/ProfileScreen';
 
 type Route =
@@ -56,7 +56,6 @@ export default function App() {
   const [profiles, setProfiles] = useState<ProfilesState>(initialRef.current);
   const [view, setView] = useState<'game' | 'profiles'>(() => (activeProfile(initialRef.current!) ? 'game' : 'profiles'));
   const [route, setRoute] = useState<Route>({ name: 'home' });
-  const [hatching, setHatching] = useState<PetId | null>(null);
   const runRef = useRef(0);
 
   const active = activeProfile(profiles);
@@ -65,7 +64,9 @@ export default function App() {
   // Every change to any profile is written straight to localStorage, so a reload keeps all progress.
   useEffect(() => {
     saveProfiles(storageRef.current ?? null, profiles);
-    setAudioMuted(activeProfile(profiles)?.save.muted ?? false);
+    const activeSave = activeProfile(profiles)?.save;
+    setAudioMuted(activeSave?.muted ?? false);
+    setChosenVoice(activeSave?.voice ?? null);
   }, [profiles]);
 
   /** Change only the active profile's save. Other profiles keep theirs. */
@@ -127,17 +128,15 @@ export default function App() {
     changeSave((prev) => setMuted(prev, !prev.muted));
   }, [changeSave]);
 
-  /** Tap an egg on the home scene: start the hatch moment. */
-  const handleTapEgg = useCallback((petId: PetId) => {
-    setHatching(petId);
-  }, []);
+  /** The kid tapped an egg four times: the pet joins the book and walks beside them. */
+  const handleHatchEgg = useCallback((petId: PetId) => {
+    changeSave((prev) => hatchPet(prev, petId));
+  }, [changeSave]);
 
-  /** The hatch moment finished: the pet joins the book and walks beside the kid. */
-  const handleHatchDone = useCallback(() => {
-    if (!hatching) return;
-    changeSave((prev) => hatchPet(prev, hatching));
-    setHatching(null);
-  }, [hatching, changeSave]);
+  /** Save the voice a parent picked in the Pet Book. */
+  const handleChooseVoice = useCallback((voice: string | null) => {
+    changeSave((prev) => setVoice(prev, voice));
+  }, [changeSave]);
 
   const handleChoosePet = useCallback((petId: PetId | null) => {
     changeSave((prev) => chooseActivePet(prev, petId));
@@ -151,7 +150,6 @@ export default function App() {
   const handlePickProfile = useCallback((id: string) => {
     setProfiles((prev) => switchProfile(prev, id));
     setRoute({ name: 'home' });
-    setHatching(null);
     setView('game');
   }, []);
 
@@ -182,7 +180,15 @@ export default function App() {
       />
     );
   } else if (route.name === 'petbook') {
-    screen = <PetBookScreen save={save} onBack={backToHome} onChoose={handleChoosePet} onToggleMute={toggleMute} />;
+    screen = (
+      <PetBookScreen
+        save={save}
+        onBack={backToHome}
+        onChoose={handleChoosePet}
+        onChooseVoice={handleChooseVoice}
+        onToggleMute={toggleMute}
+      />
+    );
   } else if (route.name === 'subject') {
     screen = (
       <SubjectScreen
@@ -245,7 +251,7 @@ export default function App() {
         onOpenSubject={openSubject}
         onQuickPlay={openQuickPlay}
         onOpenPetBook={openPetBook}
-        onTapEgg={handleTapEgg}
+        onHatchEgg={handleHatchEgg}
         onToggleMute={toggleMute}
       />
     );
@@ -254,7 +260,6 @@ export default function App() {
   return (
     <>
       {screen}
-      {view === 'game' && save && hatching && <HatchOverlay key={hatching} petId={hatching} onDone={handleHatchDone} />}
     </>
   );
 }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
-import { sfx } from '../game/audio';
+import { sfx, speakText } from '../game/audio';
 import { mulberry32 } from '../game/problems';
 import { createQuickPlay, quickNext, quickSubmit, type QuickState } from '../game/quickplay';
 import { completedWorlds, type SaveState } from '../game/storage';
@@ -225,6 +225,19 @@ export function QuickPlayScreen({ save, onYum, onExit, onToggleMute }: Props) {
   else if (state.streak >= 3) speech = `Streak of ${state.streak}! You are on fire!`;
   else if (state.streak === 2) speech = 'Two in a row! Keep going!';
   else speech = 'Think, think, think!';
+
+  // Warm voice for praise and help lines. The old line is cancelled first.
+  useEffect(() => {
+    if (answeredRight) {
+      speakText(speech, { warm: true });
+    } else if (helpMode && help) {
+      const line = helpStep === 0 ? `That's okay! Let's look together. ${help.sentence}` : help.steps[helpStep]?.text ?? '';
+      if (line) speakText(line, { warm: true });
+    } else if (state.streak === 2 || state.streak >= 3) {
+      speakText(speech, { warm: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [speech, answeredRight, helpMode, helpStep, help]);
 
   return (
     <div className="lesson-screen lesson-screen--practice r2-qp">

@@ -97,7 +97,7 @@ export function HatchOverlay({ petId, onDone }: Props) {
           <div className="r3-hatch__reveal">
             <div className="r3-hatch__rays" aria-hidden="true" />
             <div className="r3-hatch__eggopen" aria-hidden="true">
-              <Egg pet={pet} crack={3} className="r3-hatch__eggimg" />
+              <Egg pet={pet} crack={4} className="r3-hatch__eggimg" />
             </div>
             <div className="r3-hatch__pet pop-in">
               <PetArt id={pet.id} className="r3-pet" />

@@ -1,8 +1,8 @@
 import type { Pet } from '../game/pet-data';
 
-/** A big pet egg in that pet's colours. crack: 0 whole, 1 first crack, 2 more cracks, 3 open. */
+/** A big pet egg in that pet's colours. crack: 0 whole, 1 first line, 2 more cracks, 3 deep cracks, 4 open. */
 export function Egg({ pet, crack = 0, className = '' }: { pet: Pet; crack?: number; className?: string }) {
-  const c = Math.max(0, Math.min(3, Math.round(crack)));
+  const c = Math.max(0, Math.min(4, Math.round(crack)));
   const gid = `egg-glow-${pet.id}`;
 
   const spots = (
@@ -32,7 +32,7 @@ export function Egg({ pet, crack = 0, className = '' }: { pet: Pet; crack?: numb
       {/* soft ground shadow */}
       <ellipse cx="60" cy="140" rx="38" ry="8" fill="#7A3B2E" opacity="0.16" />
 
-      {c < 3 ? (
+      {c < 4 ? (
         <g>
           {c >= 2 && <ellipse cx="60" cy="58" rx="26" ry="22" fill="#FFE066" opacity="0.45" />}
           <path
@@ -62,6 +62,14 @@ export function Egg({ pet, crack = 0, className = '' }: { pet: Pet; crack?: numb
               <path d="M54 55 L50 42 L60 34 L55 24" />
               <path d="M90 66 L84 78 L94 88" />
               <path d="M32 56 L28 48" />
+            </g>
+          )}
+          {c >= 3 && (
+            <g fill="none" stroke="#6B3A2E" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M42 68 L34 74 L32 86" />
+              <path d="M64 67 L70 80 L66 92" />
+              <path d="M76 56 L84 48 L80 40" />
+              <path d="M50 42 L44 34" />
             </g>
           )}
         </g>

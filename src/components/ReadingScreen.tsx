@@ -122,6 +122,19 @@ export function ReadingScreen({
     return () => window.clearTimeout(t);
   }, [rl, stage]);
 
+  // Warm voice for reading praise and help lines. The old line is cancelled first.
+  useEffect(() => {
+    if (stage.name !== 'practice') return;
+    if (flash === 'right') {
+      speakText(PRAISE[(praiseIndex - 1 + PRAISE.length) % PRAISE.length], { warm: true });
+    } else if (sub === 'help' && q) {
+      speakText(`That's okay! Let's look together. ${q.explain}`, { warm: true });
+    } else if (sub === 'small') {
+      speakText(smallWrong ? 'Almost! Look at the picture and try again.' : 'Here is a smaller one.', { warm: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage.name, sub, qIndex, flash, smallWrong, praiseIndex, q]);
+
   // Reset the tile board when a new question or sub-step starts.
   useEffect(() => {
     if (q?.type === 'tiles' && q.hide) setPlaced(Array(q.hide.length).fill(null));

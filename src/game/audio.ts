@@ -13,13 +13,7 @@ type AudioWindow = Window & { webkitAudioContext?: typeof AudioContext };
 
 export function setAudioMuted(value: boolean): void {
   muted = value;
-  if (muted && typeof window !== 'undefined' && 'speechSynthesis' in window) {
-    try {
-      window.speechSynthesis.cancel();
-    } catch {
-      // Speech is a nice-to-have.
-    }
-  }
+  if (muted) stopSpeech();
 }
 
 export function isAudioMuted(): boolean {
@@ -215,66 +209,306 @@ export const sfx = {
   },
 };
 
+/* ------------------------------------------------------------------ */
+/* Round 16: friendly device voice                                     */
+/* ------------------------------------------------------------------ */
+
+export type VoiceLike = { name: string; lang: string; voiceURI?: string };
+export type VoiceChoice = { key: string; name: string; lang: string };
+
+export const SPEECH_RATE = 0.9;
+export const SPEECH_PITCH = 1.1;
+export const SPEECH_PAUSE_MS = 170;
+
+let chosenVoiceKey: string | null = null;
+let speechToken = 0;
+const pauseTimers = new Set<number>();
+
+function speechSynth(): SpeechSynthesis | null {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
+  return window.speechSynthesis;
+}
+
+function getVoicesNow(): VoiceLike[] {
+  const synth = speechSynth();
+  if (!synth) return [];
+  try {
+    return typeof synth.getVoices === 'function' ? synth.getVoices() : [];
+  } catch {
+    return [];
+  }
+}
+
+function cancelPauseTimers(): void {
+  for (const t of pauseTimers) window.clearTimeout(t);
+  pauseTimers.clear();
+}
+
+function beginSpeech(): number {
+  speechToken += 1;
+  cancelPauseTimers();
+  const synth = speechSynth();
+  if (synth) {
+    try {
+      synth.cancel();
+    } catch {
+      // Speech is a nice-to-have.
+    }
+  }
+  return speechToken;
+}
+
+/** Wait for the device voice list, then hand the voices to the caller. */
+function waitForVoices(cb: (voices: VoiceLike[]) => void): void {
+  const synth = speechSynth();
+  if (!synth) {
+    cb([]);
+    return;
+  }
+  const now = getVoicesNow();
+  if (now.length > 0) {
+    cb(now);
+    return;
+  }
+  let done = false;
+  let timer = 0;
+  const cleanup = () => {
+    window.clearTimeout(timer);
+    try {
+      synth.removeEventListener?.('voiceschanged', onChanged);
+    } catch {
+      // Old browsers may not have removeEventListener on speechSynthesis.
+    }
+  };
+  const finish = () => {
+    if (done) return;
+    done = true;
+    cleanup();
+    cb(getVoicesNow());
+  };
+  const onChanged = () => {
+    if (getVoicesNow().length > 0) finish();
+  };
+  try {
+    synth.addEventListener?.('voiceschanged', onChanged);
+  } catch {
+    // Some browsers only fire the old property.
+  }
+  timer = window.setTimeout(finish, 1600);
+}
+
+/** A stable key for one device voice. */
+export function voiceKey(v: VoiceLike): string {
+  const uri = v.voiceURI || v.name || '';
+  return `${uri}|${v.lang || ''}`;
+}
+
+function scoreVoice(v: VoiceLike): number {
+  const name = `${v.name || ''} ${v.voiceURI || ''}`.toLowerCase();
+  const lang = (v.lang || '').toLowerCase();
+  let score = 0;
+  if (/enhanced|natural|premium|neural|online/.test(name)) score += 60;
+  if (/samantha/.test(name)) score += 55;
+  else if (/\b(ava|karen|moira|serena)\b/.test(name)) score += 50;
+  else if (/\b(tessa|fiona|victoria|allison|susan|zoe|kate|libby|nicky|martha|stephanie)\b/.test(name)) score += 40;
+  if (/google uk english female/.test(name)) score += 55;
+  else if (/google us english/.test(name)) score += 48;
+  else if (/google uk english/.test(name)) score += 10;
+  if (/female|woman|girl/.test(name)) score += 20;
+  if (/\b(albert|daniel|fred|alex|tom|aaron|arthur|male|man)\b/.test(name)) score -= 35;
+  if (/^en[-_](us|gb)/.test(lang)) score += 6;
+  else if (/^en[-_]/.test(lang)) score += 2;
+  return score;
+}
+
+/** English voices only, best first. Never returns the list order as a shortcut. */
+export function rankVoices<T extends VoiceLike>(voices: T[]): T[] {
+  return voices
+    .map((v, i) => ({ v, i, score: scoreVoice(v) }))
+    .filter((x) => /^en([-_]|$)/i.test(x.v.lang || ''))
+    .sort((a, b) => b.score - a.score || a.i - b.i)
+    .map((x) => x.v);
+}
+
+/** The picked voice if it is on this device, else the warmest English voice. Null when none fits. */
+export function pickBestVoice<T extends VoiceLike>(voices: T[], chosenKey: string | null = chosenVoiceKey): T | null {
+  if (chosenKey) {
+    const chosen = voices.find((v) => voiceKey(v) === chosenKey);
+    if (chosen) return chosen;
+  }
+  const ranked = rankVoices(voices);
+  return ranked.length > 0 ? ranked[0] : null;
+}
+
+/** Up to three of the best voices on this device, for the parent voice picker. */
+export function listVoiceChoices(limit = 3, voices: VoiceLike[] = getVoicesNow()): VoiceChoice[] {
+  return rankVoices(voices)
+    .slice(0, limit)
+    .map((v) => ({ key: voiceKey(v), name: v.name, lang: v.lang }));
+}
+
+/** Update the voice picker when the device finishes loading its voice list. */
+export function subscribeVoices(cb: (choices: VoiceChoice[]) => void): () => void {
+  const synth = speechSynth();
+  if (!synth) {
+    cb([]);
+    return () => {};
+  }
+  const emit = () => cb(listVoiceChoices(3, getVoicesNow()));
+  emit();
+  const later = window.setTimeout(emit, 500);
+  try {
+    synth.addEventListener?.('voiceschanged', emit);
+  } catch {
+    // Some browsers only fire the old property.
+  }
+  return () => {
+    window.clearTimeout(later);
+    try {
+      synth.removeEventListener?.('voiceschanged', emit);
+    } catch {
+      // Fine on old browsers.
+    }
+  };
+}
+
+/** Use the parent's saved choice for Pip's voice. Null picks the best voice on the device. */
+export function setChosenVoice(key: string | null): void {
+  chosenVoiceKey = key && key.trim() ? key : null;
+}
+
+export function getChosenVoice(): string | null {
+  return chosenVoiceKey;
+}
+
+/** Split text after full stops so there is a short pause between sentences. */
+export function splitSentences(text: string): string[] {
+  const clean = String(text ?? '').replace(/\s+/g, ' ').trim();
+  if (!clean) return [];
+  const out: string[] = [];
+  let start = 0;
+  for (let i = 0; i < clean.length; i++) {
+    const ch = clean[i];
+    if (ch === '.' || ch === '!' || ch === '?') {
+      let j = i + 1;
+      while (j < clean.length && /[.!?]/.test(clean[j])) j += 1;
+      if (j >= clean.length || /\s/.test(clean[j])) {
+        const part = clean.slice(start, j).trim();
+        if (part) out.push(part);
+        start = j;
+        i = j - 1;
+      }
+    }
+  }
+  const rest = clean.slice(start).trim();
+  if (rest) out.push(rest);
+  return out.length > 0 ? out : [clean];
+}
+
 /**
  * Say a number out loud, in order, like a friendly voice counting.
- * Uses the browser's own speech when it exists, and falls back to two soft blips.
+ * Uses the browser's own speech when it exists, and falls back to a soft blip.
  */
 export function sayNumber(n: number): void {
   if (muted) return;
   const value = Math.round(n);
   // A soft blip always plays, so there is a sound even without speech.
   tone({ freq: 520 + value * 14, duration: 0.08, type: 'triangle', volume: 0.07 });
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-  try {
-    const synth = window.speechSynthesis;
-    const utter = new SpeechSynthesisUtterance(String(value));
-    utter.lang = 'en-US';
-    utter.rate = 0.95;
-    utter.pitch = 1.25;
-    utter.volume = 0.9;
-    synth.cancel();
-    synth.speak(utter);
-  } catch {
-    // Speech is a nice-to-have.
-  }
+  const synth = speechSynth();
+  if (!synth) return;
+  const token = beginSpeech();
+  waitForVoices((voices) => {
+    if (token !== speechToken || muted) return;
+    try {
+      const chosen = pickBestVoice(voices, chosenVoiceKey);
+      const utter = new SpeechSynthesisUtterance(String(value));
+      utter.lang = chosen?.lang || 'en-US';
+      utter.rate = SPEECH_RATE;
+      utter.pitch = SPEECH_PITCH;
+      utter.volume = 0.9;
+      if (chosen) utter.voice = chosen as SpeechSynthesisVoice;
+      synth.speak(utter);
+    } catch {
+      // Speech is a nice-to-have.
+    }
+  });
 }
 
+export type SpeakOptions = {
+  rate?: number;
+  pitch?: number;
+  /** Warm lines (praise and help) are a touch slower and brighter. */
+  warm?: boolean;
+  /** Use this voice for this line, for example in the voice picker. */
+  voiceKey?: string | null;
+  /** Parent voice previews can be heard even when the game is muted. */
+  ignoreMute?: boolean;
+};
+
 /**
- * Read a word, sentence or story aloud in a clear voice using the browser's own speech.
+ * Read a word, sentence or story aloud in the warmest device voice.
+ * Waits for the voice list, cancels any old line first, and adds a short pause at full stops.
  * Safe when speech is missing or muted. Returns true when speech was requested.
  */
-export function speakText(text: string, opts: { rate?: number; pitch?: number } = {}): boolean {
+export function speakText(text: string, opts: SpeakOptions = {}): boolean {
   const clean = String(text ?? '').replace(/\s+/g, ' ').trim();
-  if (!clean || muted) return false;
+  if (!clean || (muted && !opts.ignoreMute)) return false;
+  const synth = speechSynth();
+  if (!synth) return false;
+  const token = beginSpeech();
   tone({ freq: 660, duration: 0.05, type: 'triangle', volume: 0.055 });
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return false;
-  try {
-    const synth = window.speechSynthesis;
-    const utter = new SpeechSynthesisUtterance(clean);
-    utter.lang = 'en-US';
-    utter.rate = opts.rate ?? 0.82;
-    utter.pitch = opts.pitch ?? 1.05;
-    utter.volume = 1;
-    const voices = typeof synth.getVoices === 'function' ? synth.getVoices() : [];
-    const english = voices.filter((v) => /^en([-_]|$)/i.test(v.lang));
-    const preferred =
-      english.find((v) => /samantha|zira|aria|jenny|female|natural|google us english/i.test(v.name)) ||
-      english.find((v) => /en[-_]us/i.test(v.lang)) ||
-      english[0];
-    if (preferred) utter.voice = preferred;
-    synth.cancel();
-    synth.speak(utter);
-    return true;
-  } catch {
-    return false;
-  }
+  const rate = opts.rate ?? (opts.warm ? 0.88 : SPEECH_RATE);
+  const pitch = opts.pitch ?? (opts.warm ? 1.13 : SPEECH_PITCH);
+  const segments = splitSentences(clean);
+  waitForVoices((voices) => {
+    if (token !== speechToken) return;
+    const chosen = pickBestVoice(voices, opts.voiceKey ?? chosenVoiceKey);
+    const speakOne = (seg: string) => {
+      if (token !== speechToken) return;
+      try {
+        const utter = new SpeechSynthesisUtterance(seg);
+        utter.lang = chosen?.lang || 'en-US';
+        utter.rate = rate;
+        utter.pitch = pitch;
+        utter.volume = 1;
+        if (chosen) utter.voice = chosen as SpeechSynthesisVoice;
+        synth.speak(utter);
+      } catch {
+        // Speech is a nice-to-have.
+      }
+    };
+    segments.forEach((seg, i) => {
+      if (i === 0) {
+        speakOne(seg);
+      } else {
+        const t = window.setTimeout(() => {
+          pauseTimers.delete(t);
+          speakOne(seg);
+        }, i * SPEECH_PAUSE_MS);
+        pauseTimers.add(t);
+      }
+    });
+  });
+  return true;
+}
+
+/** Play a short sample with one of the device voices, for the parent voice picker. */
+export function previewVoice(key: string): boolean {
+  return speakText('Hi! I am Pip. Let us read and play together.', {
+    voiceKey: key,
+    warm: true,
+    ignoreMute: true,
+  });
 }
 
 /** Stop any word that is being read aloud right now. */
 export function stopSpeech(): void {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+  speechToken += 1;
+  if (typeof window !== 'undefined') cancelPauseTimers();
+  const synth = speechSynth();
+  if (!synth) return;
   try {
-    window.speechSynthesis.cancel();
+    synth.cancel();
   } catch {
     // Speech is a nice-to-have.
   }

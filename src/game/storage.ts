@@ -19,6 +19,8 @@ export type SaveState = {
   pets: PetId[];
   /** The pet walking beside Pip on the map right now. */
   activePet: PetId | null;
+  /** The voice the parent picked for Pip. Null means use the best voice on this device. */
+  voice?: string | null;
   /**
    * Worlds finished before round 7 added new lessons to them. A world listed here stays
    * finished, so old saves keep their map open. The new lessons still show as not done.
@@ -45,6 +47,7 @@ export function createDefaultSave(now: number = Date.now()): SaveState {
     createdAt: now,
     pets: [],
     activePet: null,
+    voice: null,
     legacyDone: [],
   };
 }
@@ -106,6 +109,7 @@ export function sanitizeSave(input: unknown, now: number = Date.now()): SaveStat
       createdAt: typeof parsed.createdAt === 'number' ? parsed.createdAt : now,
       pets,
       activePet,
+      voice: typeof parsed.voice === 'string' && parsed.voice.trim() ? parsed.voice.trim().slice(0, 160) : null,
       legacyDone,
     };
   } catch {
@@ -174,6 +178,12 @@ export function completeLesson(state: SaveState, lessonId: LessonId): SaveState 
 
 export function setMuted(state: SaveState, muted: boolean): SaveState {
   return { ...state, muted };
+}
+
+/** Save the voice the parent picked for Pip in this profile. */
+export function setVoice(state: SaveState, voice: string | null): SaveState {
+  const clean = typeof voice === 'string' && voice.trim() ? voice.trim().slice(0, 160) : null;
+  return { ...state, voice: clean };
 }
 
 export function completedCount(state: SaveState): number {

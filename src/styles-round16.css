@@ -1,0 +1,350 @@
+/* ------------------------------------------------------------------ */
+/* Round 16: home egg row, tap-to-hatch eggs, friendly voice picker    */
+/* ------------------------------------------------------------------ */
+
+/* The eggs have their own row under Pip's greeting. */
+.r16-eggs-row {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.r16-egg-strip {
+  width: 100%;
+  max-width: 100%;
+  min-height: 92px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 8px 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  touch-action: pan-x;
+}
+
+.r16-egg-strip.is-few {
+  justify-content: center;
+}
+
+/* The whole egg is the button and is at least 64px wide and tall. */
+.r16-egg {
+  position: relative;
+  flex: 0 0 auto;
+  width: 64px;
+  height: 76px;
+  min-width: 64px;
+  min-height: 64px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transform-origin: 50% 90%;
+  animation: r16-egg-wobble 1.9s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * 0.28s);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.r16-egg__inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  transform-origin: 50% 90%;
+}
+
+.r16-egg.is-cracked .r16-egg__inner {
+  animation: r16-egg-shake 0.34s ease-out;
+}
+
+.r16-egg__img {
+  width: 56px;
+  height: auto;
+  max-height: 68px;
+  display: block;
+  filter: drop-shadow(0 4px 0 rgba(74, 42, 34, 0.2));
+}
+
+.r16-egg__spark {
+  position: absolute;
+  top: 0;
+  right: -2px;
+  animation: r3-spark 0.9s ease-in-out infinite alternate;
+}
+
+.r16-egg:hover .r16-egg__img {
+  filter: drop-shadow(0 0 8px #ffe066) drop-shadow(0 4px 0 rgba(74, 42, 34, 0.2));
+}
+
+@keyframes r16-egg-wobble {
+  0%, 58%, 100% { transform: rotate(0deg); }
+  64% { transform: rotate(-6deg); }
+  72% { transform: rotate(5deg); }
+  80% { transform: rotate(-3deg); }
+  88% { transform: rotate(2deg); }
+}
+
+@keyframes r16-egg-shake {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  15% { transform: rotate(-13deg) scale(1.05); }
+  38% { transform: rotate(11deg) scale(1.06); }
+  60% { transform: rotate(-8deg) scale(1.03); }
+  80% { transform: rotate(5deg) scale(1.02); }
+}
+
+/* The pet popping out of its broken shell on the last tap. */
+.r16-egg-pop {
+  position: relative;
+  flex: 0 0 auto;
+  width: 92px;
+  height: 84px;
+  display: grid;
+  place-items: center;
+  animation: r16-pop-in 0.36s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.r16-egg-pop__rays {
+  position: absolute;
+  inset: -8px -12px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.9) 0deg 10deg, rgba(255, 255, 255, 0) 10deg 26deg);
+  -webkit-mask-image: radial-gradient(circle, #000 22%, transparent 70%);
+  mask-image: radial-gradient(circle, #000 22%, transparent 70%);
+  z-index: 0;
+  animation: spin-slow 14s linear infinite;
+}
+
+.r16-egg-pop__shell {
+  position: absolute;
+  left: 0;
+  bottom: 4px;
+  width: 64px;
+  height: 80px;
+  z-index: 1;
+}
+
+.r16-egg-pop__shellimg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.r16-egg-pop__pet {
+  position: relative;
+  z-index: 2;
+  width: 58px;
+  height: 58px;
+  display: block;
+  margin-bottom: 10px;
+  animation: r16-pet-pop 0.42s cubic-bezier(0.2, 1.6, 0.4, 1) 0.06s both;
+}
+
+.r16-egg-pop__petimg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 4px 0 rgba(74, 42, 34, 0.16));
+}
+
+@keyframes r16-pop-in {
+  0% { transform: scale(0.82); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes r16-pet-pop {
+  0% { transform: translateY(18px) scale(0.35); opacity: 0; }
+  70% { transform: translateY(-8px) scale(1.08); opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+/* Phone home: keep the Pet Book chip, Pip, the greeting and the egg row apart. */
+@media (max-width: 700px) {
+  .r14-home .r4-petbook {
+    top: 64px;
+    right: 10px;
+  }
+
+  .r14-home__main {
+    padding-top: 78px;
+    gap: 10px;
+  }
+
+  .r14-hello__pip {
+    padding-right: 0;
+    gap: 8px;
+    align-items: flex-end;
+  }
+
+  .r14-hello__bubble {
+    max-width: 220px;
+    gap: 4px;
+    padding: 9px 13px;
+    margin-bottom: 20px;
+  }
+
+  .r14-hello__bubble .bubble__name {
+    margin-bottom: 0;
+  }
+
+  .r14-hello__art {
+    width: 92px;
+  }
+}
+
+/* Voice row in the Pet Book. */
+.r16-voice {
+  max-width: 1120px;
+  margin: 0 auto 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px 10px;
+  background: #fffdf6;
+  border: 4px solid #fff;
+  border-radius: 22px;
+  box-shadow: 0 5px 0 rgba(74, 42, 34, 0.14);
+}
+
+.r16-voice__head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.r16-voice__title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.r16-voice__note {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.r16-voice__empty {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.r16-voice__list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.r16-voice__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 6px 4px 10px;
+  background: #fff3dc;
+  border: 2.5px solid #f0d5ac;
+  border-radius: 14px;
+}
+
+.r16-voice__row.is-on {
+  border-color: #1fb5a0;
+  background: #e8fbf5;
+}
+
+.r16-voice__num {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ffd447;
+  border: 2px solid #fff;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 12px;
+  color: #5a3a00;
+}
+
+.r16-voice__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.r16-voice__play,
+.r16-voice__pick {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 1.1;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(74, 42, 34, 0.14);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.r16-voice__play {
+  background: #fffdf6;
+  color: var(--ink);
+  border-color: #f0d5ac;
+}
+
+.r16-voice__pick {
+  background: #ffe9c2;
+  color: #7a4b00;
+}
+
+.r16-voice__pick.is-on {
+  background: linear-gradient(180deg, #43d5bb, #1fb5a0);
+  color: #ffffff;
+  box-shadow: 0 3px 0 #0e7c6b;
+}
+
+.r16-voice__play:active,
+.r16-voice__pick:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(74, 42, 34, 0.14);
+}
+
+@media (max-width: 700px) {
+  .r16-voice {
+    padding: 8px 9px 10px;
+    margin-bottom: 10px;
+  }
+
+  .r16-voice__title {
+    font-size: 18px;
+  }
+
+  .r16-voice__name {
+    font-size: 14px;
+  }
+
+  .r16-voice__play,
+  .r16-voice__pick {
+    font-size: 13px;
+    padding: 5px 10px;
+  }
+}
