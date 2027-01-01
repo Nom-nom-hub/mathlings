@@ -177,6 +177,22 @@ export function AddPlay({ problem, disabled = false, onAnswer }: Props) {
 
   const frameFull = makeTen && frame.length === 10;
 
+  // Round 15: the bowl only takes the room its berries need and grows as berries go in.
+  const bowlCount = bowl.length;
+  const bowlCols = Math.max(1, Math.min(7, bowlCount));
+  const bowlRows = Math.max(1, Math.ceil(bowlCount / 7));
+  const bowlRx = bowlCount === 0 ? 92 : Math.min(250, Math.max(112, (bowlCols - 1) * 28 + 58));
+  const bowlRy = bowlCount === 0 ? 32 : bowlRows === 1 ? 52 : 76;
+  const bowlInnerRx = Math.round(bowlRx * 0.86);
+  const bowlInnerRy = Math.round(bowlRy * 0.76);
+  const bowlRowGap = 36;
+  const bowlStartY = 132 - ((bowlRows - 1) * bowlRowGap) / 2;
+
+  // The leftover bowl in Make Ten also stays small until berries land in it.
+  const leftCount = makeTen ? bowl.length : 0;
+  const leftRx = leftCount === 0 ? 74 : Math.min(130, 74 + leftCount * 7);
+  const leftRy = leftCount === 0 ? 36 : Math.min(72, 36 + leftCount * 4);
+
   return (
     <div className="r3-play" data-play={makeTen ? 'make-ten' : 'count-bowl'}>
       <p className="r3-play__hint">
@@ -236,13 +252,21 @@ export function AddPlay({ problem, disabled = false, onAnswer }: Props) {
               data-zone="bowl"
               cx="480"
               cy="126"
-              rx="130"
-              ry="72"
+              rx={leftRx}
+              ry={leftRy}
               fill="#FFF7E8"
               stroke="#F0D5AC"
               strokeWidth="4"
             />
-            <ellipse cx="480" cy="132" rx="108" ry="54" fill="#FFF1D8" stroke="#EBCB9D" strokeWidth="2.5" />
+            <ellipse
+              cx="480"
+              cy="129"
+              rx={Math.round(leftRx * 0.83)}
+              ry={Math.round(leftRy * 0.74)}
+              fill="#FFF1D8"
+              stroke="#EBCB9D"
+              strokeWidth="2.5"
+            />
             <Pill cx={480} cy={26} w={176} h={30} fill="#FFFDF5" stroke="#FFB627" textClass="svg-label--small">
               {bowl.length > 0 ? `Leftover: ${bowl.length}` : 'Leftover'}
             </Pill>
@@ -255,12 +279,11 @@ export function AddPlay({ problem, disabled = false, onAnswer }: Props) {
             {/* leftover berries */}
             {bowl.map((id, i) => {
               const cols = bowl.length <= 9 ? 3 : 4;
-              const rowsN = Math.ceil(bowl.length / cols);
               const row = Math.floor(i / cols);
               const col = i % cols;
               const inRow = Math.min(cols, bowl.length - row * cols);
               const cx = 480 + (col - (inRow - 1) / 2) * 32;
-              const cy = 122 + (row - (rowsN - 1) / 2) * 26;
+              const cy = 127 + (row - (Math.ceil(bowl.length / cols) - 1) / 2) * 26;
               return berry(id, cx, cy, 14, true, (e) => onBerryDown(e, id));
             })}
           </>
@@ -270,22 +293,22 @@ export function AddPlay({ problem, disabled = false, onAnswer }: Props) {
               data-zone="bowl"
               cx="320"
               cy="132"
-              rx="250"
-              ry="90"
+              rx={bowlRx}
+              ry={bowlRy}
               fill="#FFF7E8"
               stroke="#F0D5AC"
               strokeWidth="4"
             />
-            <ellipse cx="320" cy="138" rx="224" ry="70" fill="#FFF1D8" stroke="#EBCB9D" strokeWidth="2.5" />
-            <Pill cx={320} cy={26} w={240} h={32} fill="#FFE9C2" stroke="#E0A800" textClass="svg-label--mid">
+            <ellipse cx="320" cy="136" rx={bowlInnerRx} ry={bowlInnerRy} fill="#FFF1D8" stroke="#EBCB9D" strokeWidth="2.5" />
+            <Pill cx={320} cy={28} w={138} h={26} fill="#FFE9C2" stroke="#E0A800" textClass="svg-label--small">
               {`In the bowl: ${bowl.length}`}
             </Pill>
             {bowl.map((id, i) => {
               const row = Math.floor(i / 7);
               const col = i % 7;
               const inRow = Math.min(7, bowl.length - row * 7);
-              const cx = 320 + (col - (inRow - 1) / 2) * 56;
-              const cy = 104 + row * 38;
+              const cx = 320 + (col - (inRow - 1) / 2) * 50;
+              const cy = bowlStartY + row * bowlRowGap;
               return berry(id, cx, cy, 15, true, (e) => onBerryDown(e, id));
             })}
           </>
@@ -303,14 +326,14 @@ export function AddPlay({ problem, disabled = false, onAnswer }: Props) {
           stroke="#F0D5AC"
           strokeWidth="4"
         />
-        <text x="34" y={makeTen ? 244 : 242} className="svg-label--small" fontSize="15" fill="#A08268">
+        <text x="32" y={makeTen ? 247 : 245} className="svg-label--small" fontSize="15" fill="#A08268">
           Berry basket
         </text>
         {Array.from({ length: total }, (_, id) => {
           if (frame.includes(id) || bowl.includes(id)) return null;
           const col = id % perRow;
           const row = Math.floor(id / perRow);
-          const cx = makeTen ? 92 + col * 57 : 86 + col * 52;
+          const cx = makeTen ? 176 + col * 47 : 176 + col * 44;
           const cy = makeTen ? 260 + row * 32 : 258 + row * 32;
           return berry(id, cx, cy, 14, false, (e) => onBerryDown(e, id));
         })}

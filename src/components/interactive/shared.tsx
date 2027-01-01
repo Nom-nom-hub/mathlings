@@ -113,7 +113,7 @@ export function SupplyPanel({ top, height }: { top: number; height: number }) {
   return (
     <g>
       <rect data-zone="supply" x="12" y={top} width="616" height={height} rx="22" fill="#FFF2DC" stroke="#F0D5AC" strokeWidth="4" />
-      <text x="30" y={top + 18} className="svg-label--small" fontSize="14" fill="#A08268">
+      <text x="32" y={top + 25} className="svg-label--small" fontSize="14" fill="#A08268">
         Berry basket
       </text>
     </g>
