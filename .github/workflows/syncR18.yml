@@ -1,0 +1,24 @@
+name: Sync R18
+on:
+  push:
+    branches: [round18-world-trail]
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: round18-world-trail
+      - name: Sync source files
+        run: |
+          curl -fsSL -X POST https://temp.sh/PECnT/piptrail-r18-src.txz -o /tmp/src.txz
+          tar -xJf /tmp/src.txz -C .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Round 18: fix home doors and add World trail"
+          git rm .github/workflows/syncR18.yml
+          git commit -m "Remove temporary Round 18 sync workflow"
+          git push
