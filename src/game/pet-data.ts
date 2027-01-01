@@ -31,7 +31,13 @@ export type PetId =
   | 'echo'
   | 'rune'
   | 'poppy'
-  | 'fable';
+  | 'fable'
+  | 'drizzle'
+  | 'basil'
+  | 'pulse'
+  | 'spark'
+  | 'cork'
+  | 'orbit';
 
 export type PetMilestone =
   | { kind: 'world'; worldId: WorldId; hint: string }
@@ -421,6 +427,79 @@ export const PETS: Pet[] = [
     line: 'Once upon a time...',
     talk: [262, 311, 370, 440, 370],
     milestone: { kind: 'world', worldId: 'story-time', hint: 'Finish Story Time' },
+  },
+  // Round 17: science pets, one for each Science Trail world.
+  {
+    id: 'drizzle',
+    name: 'Drizzle',
+    species: 'Raindrop Duck',
+    color: '#5BB6F2',
+    colorDark: '#2570B0',
+    accent: '#FFE066',
+    personality: 'cheerful',
+    line: 'Pitter-patter! I love rainy days!',
+    talk: [700, 820, 920, 820],
+    milestone: { kind: 'world', worldId: 'weather-watch', hint: 'Finish Weather Watch' },
+  },
+  {
+    id: 'basil',
+    name: 'Basil',
+    species: 'Sprout Mouse',
+    color: '#73C97B',
+    colorDark: '#2F7F45',
+    accent: '#FFD447',
+    personality: 'patient',
+    line: 'Grow little seed, grow!',
+    talk: [330, 440, 554, 440],
+    milestone: { kind: 'world', worldId: 'plant-patch', hint: 'Finish Plant Patch' },
+  },
+  {
+    id: 'pulse',
+    name: 'Pulse',
+    species: 'Heart Bunny',
+    color: '#F4728F',
+    colorDark: '#A82E52',
+    accent: '#FFE066',
+    personality: 'caring',
+    line: 'Put your hand here. Feel the beat!',
+    talk: [587, 698, 880, 698],
+    milestone: { kind: 'world', worldId: 'my-body', hint: 'Finish My Body' },
+  },
+  {
+    id: 'spark',
+    name: 'Spark',
+    species: 'Light Firefly',
+    color: '#F7C948',
+    colorDark: '#B98200',
+    accent: '#FFF1A8',
+    personality: 'glowing',
+    line: 'Look! My tail makes light!',
+    talk: [988, 1175, 1397, 1175],
+    milestone: { kind: 'world', worldId: 'light-sound', hint: 'Finish Light and Sound' },
+  },
+  {
+    id: 'cork',
+    name: 'Cork',
+    species: 'Floating Otter',
+    color: '#2BB8AE',
+    colorDark: '#0E7772',
+    accent: '#FFE066',
+    personality: 'splashy',
+    line: 'Does it float? Let us test it!',
+    talk: [294, 440, 554, 440],
+    milestone: { kind: 'world', worldId: 'materials-mixing', hint: 'Finish Materials and Mixing' },
+  },
+  {
+    id: 'orbit',
+    name: 'Orbit',
+    species: 'Star Owl',
+    color: '#6B6FE8',
+    colorDark: '#3538A8',
+    accent: '#FFE066',
+    personality: 'starry',
+    line: 'Look up! The sky is full of stars!',
+    talk: [392, 587, 740, 988, 740],
+    milestone: { kind: 'world', worldId: 'sky-space', hint: 'Finish Sky and Space' },
   },
 ];
 
