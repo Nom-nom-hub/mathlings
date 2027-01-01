@@ -7,7 +7,8 @@ import { completedCount, type SaveState } from '../game/storage';
 import { Confetti } from './Confetti';
 import { BackButton, LessonGlyph, MuteButton } from './Controls';
 import { GrowthScreen } from './GrowthScreen';
-import { Mathling, type MathlingPose } from './Mathling';
+import { Mathling } from './Mathling';
+import { usePipPose } from './usePipPose';
 import { LifePicture } from './LifePicture';
 import { PRAISE } from './LessonParts';
 
@@ -123,6 +124,12 @@ export function LifeScreen({
 
   const q = questions[qIndex];
   const smallQ = q?.small;
+  const answeredRight = flash === 'right';
+  const pose = usePipPose({
+    correct: stage.name === 'practice' && answeredRight,
+    wrong: stage.name === 'practice' && (sub === 'help' || (sub === 'small' && smallWrong)),
+    resetKey: `${qIndex}-${sub}-${stage.name}`,
+  });
 
   // Read each teach slide aloud when it opens, and clear any lingering speech.
   useEffect(() => {
@@ -418,8 +425,6 @@ export function LifeScreen({
 
   const inHelp = sub === 'help';
   const inSmall = sub === 'small';
-  const answeredRight = flash === 'right';
-  const pose: MathlingPose = answeredRight ? 'happy' : sub === 'help' ? 'shrug' : sub === 'small' && smallWrong ? 'shrug' : 'think';
   const buddyStage = Math.max(prevStage, completedCount(save));
   const smallOptions = inSmall && smallQ?.options ? shuffle(smallQ.options, `${q?.id ?? 'science'}-small-${qIndex}`) : [];
   const mainOptions = sub === 'main' && q?.type === 'choice' ? shuffle(q.options, q.id) : [];

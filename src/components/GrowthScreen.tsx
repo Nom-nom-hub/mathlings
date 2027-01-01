@@ -47,9 +47,9 @@ export function GrowthScreen({ lesson, save, prevStage, grew, solved, wrongs, on
 
   useEffect(() => {
     setBurst(1);
-    // A cheer and a short tune when the lesson ends.
-    sfx.lessonEnd();
-    if (grewNow) {
+    // A cheer and a short tune when the lesson ends. A finished world has its own bigger fanfare.
+    if (!worldJustDone) sfx.lessonEnd();
+    if (grewNow && !worldJustDone) {
       sfx.grow();
     }
     // Stars pop and fly up into the wummy counter in the top bar.
@@ -64,15 +64,6 @@ export function GrowthScreen({ lesson, save, prevStage, grew, solved, wrongs, on
       }, 120);
     }
     const clearFly = window.setTimeout(() => setFly(null), 1100);
-    // When the world is finished, a short melody plays as the next world opens.
-    if (worldJustDone) {
-      const t = window.setTimeout(() => sfx.worldOpen(), 1700);
-      return () => {
-        window.clearTimeout(t);
-        if (ft) window.clearTimeout(ft);
-        window.clearTimeout(clearFly);
-      };
-    }
     return () => {
       if (ft) window.clearTimeout(ft);
       window.clearTimeout(clearFly);
@@ -112,7 +103,7 @@ export function GrowthScreen({ lesson, save, prevStage, grew, solved, wrongs, on
           )}
           <div className="growth__after" aria-label={`Now: ${info.title}`}>
             <div className="growth__rays" aria-hidden="true" />
-            <Mathling stage={stage} pose="happy" title={info.title} />
+            <Mathling stage={stage} pose="cheer" title={info.title} />
           </div>
         </div>
 

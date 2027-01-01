@@ -14,7 +14,8 @@ import {
   NumberPad,
   StreakIcon,
 } from './Controls';
-import { Mathling, type MathlingPose } from './Mathling';
+import { Mathling } from './Mathling';
+import { usePipPose } from './usePipPose';
 import { ProblemVisual } from './Visual';
 
 type Props = {
@@ -87,6 +88,13 @@ export function QuickPlayScreen({ save, onYum, onExit, onToggleMute }: Props) {
   const [helpStep, setHelpStep] = useState(0);
   const [burst, setBurst] = useState(0);
   const [yayIndex, setYayIndex] = useState(0);
+  const answeredRight = feedback !== null;
+  const helpMode = help !== null;
+  const pose = usePipPose({
+    correct: answeredRight,
+    wrong: helpMode,
+    resetKey: state.current.id,
+  });
 
   const rngState = useRef<number>(bootRef.current.seed);
   const nextRng = useCallback(() => {
@@ -213,11 +221,8 @@ export function QuickPlayScreen({ save, onYum, onExit, onToggleMute }: Props) {
 
   /* ---------------- display ---------------- */
 
-  const helpMode = help !== null;
-  const answeredRight = feedback !== null;
   const shown = feedback?.problem ?? state.current;
   const locked = answeredRight || helpMode;
-  const pose: MathlingPose = answeredRight ? 'happy' : helpMode ? 'shrug' : 'think';
 
   let speech: string;
   if (answeredRight) speech = YAY[(yayIndex - 1 + YAY.length) % YAY.length];

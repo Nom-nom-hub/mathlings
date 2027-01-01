@@ -160,6 +160,26 @@ export const sfx = {
     });
     tone({ freq: 1567.98, start: 1.46, duration: 0.5, type: 'sine', volume: 0.08 });
   },
+  /** Big bright fanfare when a whole world is finished. */
+  worldDone(): void {
+    // Soft welcome boom, then a rising star fanfare.
+    tone({ freq: 130.81, slideTo: 65.41, start: 0, duration: 0.34, type: 'sine', volume: 0.14 });
+    const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98, 2093];
+    const starts = [0, 0.1, 0.2, 0.32, 0.44, 0.56, 0.72];
+    const durs = [0.16, 0.16, 0.18, 0.2, 0.22, 0.26, 0.9];
+    notes.forEach((f, i) => {
+      tone({ freq: f, start: starts[i], duration: durs[i], type: 'triangle', volume: 0.17 });
+      tone({ freq: f / 2, start: starts[i], duration: durs[i] * 1.2, type: 'sine', volume: 0.08 });
+    });
+    // Warm held chord under the top of the tune.
+    [261.63, 329.63, 392, 523.25].forEach((f) => {
+      tone({ freq: f, start: 0.74, duration: 1.1, type: 'sine', volume: 0.07 });
+    });
+    // Twinkling stars as the world's stars fly home.
+    [2093, 2637, 3136, 2637, 3520, 3136].forEach((f, i) => {
+      tone({ freq: f, start: 0.95 + i * 0.08, duration: 0.34, type: 'sine', volume: 0.065 });
+    });
+  },
   /** A short melody when a new world opens. */
   worldOpen(): void {
     const melody = [392, 523.25, 659.25, 783.99, 659.25, 783.99, 1046.5];
