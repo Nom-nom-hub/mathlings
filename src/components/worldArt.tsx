@@ -5,8 +5,19 @@ import { MountainScene } from './art/MountainScene';
 import { OrchardScene } from './art/OrchardScene';
 import { PicnicScene } from './art/PicnicScene';
 import { BakeryBadge, CandyBadge, GardenBadge, MountainBadge, OrchardBadge, PicnicBadge } from './art/badges';
-import { R4Badge, R4Scene, type R4Icon } from './art/round4Art';
-import { R5Badge, R5Scene, type R5Icon } from './art/round5Art';
+import { R4Badge, type R4Icon } from './art/round4Art';
+import { R5Badge, type R5Icon } from './art/round5Art';
+import { MoneyScene } from './art/MoneyScene';
+import { TimeScene } from './art/TimeScene';
+import { ShapesScene } from './art/ShapesScene';
+import { MeasureScene } from './art/MeasureScene';
+import { StoryScene } from './art/StoryScene';
+import { DecimalScene } from './art/DecimalScene';
+import { NegativeScene } from './art/NegativeScene';
+import { RatioScene } from './art/RatioScene';
+import { PowersScene } from './art/PowersScene';
+import { MissingScene } from './art/MissingScene';
+import { GridScene } from './art/GridScene';
 
 export type WorldIconName =
   | 'candy'
@@ -32,18 +43,27 @@ export function WorldScene({ icon, className }: { icon: WorldIconName; className
     case 'mountain':
       return <MountainScene className={className} />;
     case 'money':
+      return <MoneyScene className={className} />;
     case 'time':
+      return <TimeScene className={className} />;
     case 'shapes':
+      return <ShapesScene className={className} />;
     case 'measure':
+      return <MeasureScene className={className} />;
     case 'story':
+      return <StoryScene className={className} />;
     case 'decimal':
+      return <DecimalScene className={className} />;
     case 'negative':
+      return <NegativeScene className={className} />;
     case 'ratio':
-      return <R4Scene icon={icon} className={className} />;
+      return <RatioScene className={className} />;
     case 'powers':
+      return <PowersScene className={className} />;
     case 'missing':
+      return <MissingScene className={className} />;
     case 'grid':
-      return <R5Scene icon={icon} className={className} />;
+      return <GridScene className={className} />;
     case 'candy':
     default:
       return <CandyScene className={className} />;

@@ -18,6 +18,16 @@
   z-index: 3;
 }
 
+/* Desktop: a long region tagline wraps inside a capped ribbon so it stays whole at the map edge too */
+.r4-band__banner {
+  max-width: min(86%, 300px);
+}
+
+.r4-band__tag {
+  white-space: normal;
+  line-height: 1.15;
+}
+
 .r4-edge {
   position: absolute;
   top: 0;
@@ -172,42 +182,56 @@
 /* Phone: each region ribbon gets its own space above its first world  */
 /* ------------------------------------------------------------------ */
 
+/* ------------------------------------------------------------------ */
+/* Phone map: the journey scrolls in its own window, clear of the top  */
+/* chrome, the egg row, Pip and Quick Play, so nothing covers a label.  */
+/* ------------------------------------------------------------------ */
+
 @media (max-width: 820px) {
   .r4-scroller {
     scrollbar-width: none;
+    top: 128px;
+    bottom: 298px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding-bottom: 14px;
   }
 
   .r4-scroller::-webkit-scrollbar {
     display: none;
   }
 
+  /* each region ribbon sits in its own band, full width, never cut */
   .r4-band__banner {
-    top: 6px;
-    left: 12px;
-    right: auto;
+    top: 8px;
+    left: 10px;
+    right: 10px;
+    max-width: none;
     transform: none;
-    padding: 3px 12px 5px;
+    padding: 5px 14px 7px;
     border-width: 3px;
     border-radius: 16px;
-    max-width: calc(100% - 24px);
     align-items: flex-start;
     white-space: normal;
+    box-shadow: 0 3px 0 rgba(74, 42, 34, 0.16);
   }
 
   .r4-band__banner--right {
-    left: auto;
-    right: 12px;
+    left: 10px;
+    right: 10px;
   }
 
   .r4-band__name {
     font-size: 16px;
     white-space: normal;
-    line-height: 1.12;
+    line-height: 1.14;
+    overflow-wrap: anywhere;
   }
 
   .r4-band__tag {
     font-size: 9.5px;
     white-space: normal;
-    line-height: 1.15;
+    line-height: 1.18;
+    overflow-wrap: anywhere;
   }
 }

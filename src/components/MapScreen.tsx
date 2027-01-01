@@ -51,11 +51,27 @@ const DESKTOP_W = 190 + (WORLDS.length - 1) * 210 + 230;
 const DESKTOP_H = 700;
 const PHONE_STEP = 150;
 const PHONE_START = 225;
-const PHONE_H = PHONE_START + (WORLDS.length - 1) * PHONE_STEP + 280;
+/** Extra vertical room on a phone before each new region's first world, so its ribbon has its own band. */
+const PHONE_REGION_GAP = 250;
+const PHONE_BAND_TOP = 160;
+const PHONE_BAND_BOTTOM = 140;
+const REGION_STARTS = WORLDS.map((w, i) => i === 0 || WORLDS[i - 1].region !== w.region);
+
+/** How many regions begin on or before world i (0 for the first region, 1 for the second, 2 for the third). */
+function phoneRegionOrdinal(i: number): number {
+  let n = 0;
+  for (let k = 1; k <= i; k++) if (REGION_STARTS[k]) n += 1;
+  return n;
+}
+
+const PHONE_H =
+  PHONE_START + (WORLDS.length - 1) * PHONE_STEP + phoneRegionOrdinal(WORLDS.length - 1) * PHONE_REGION_GAP + PHONE_BAND_BOTTOM + 160;
 
 /** Point for world i on the journey. Desktop values are pixels; phone values are percent/pixels. */
 function pointFor(i: number, phone: boolean): { x: number; y: number } {
-  if (phone) return { x: i % 2 === 0 ? 27 : 73, y: PHONE_START + i * PHONE_STEP };
+  if (phone) {
+    return { x: i % 2 === 0 ? 27 : 73, y: PHONE_START + i * PHONE_STEP + phoneRegionOrdinal(i) * PHONE_REGION_GAP };
+  }
   return { x: 190 + i * 210, y: i % 2 === 0 ? 300 : 400 };
 }
 
@@ -195,8 +211,8 @@ export function MapScreen({ save, onOpenWorld, onQuickPlay, onOpenPetBook, onTap
               ? {
                   left: 8,
                   right: 8,
-                  top: a.y - 260,
-                  height: b.y - a.y + 330,
+                  top: a.y - PHONE_BAND_TOP,
+                  height: b.y - a.y + PHONE_BAND_TOP + PHONE_BAND_BOTTOM,
                   background: region.soft,
                   borderColor: region.color,
                 }
