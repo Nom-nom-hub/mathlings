@@ -29,6 +29,7 @@ import {
 import { READING_WORLDS } from './reading-curriculum';
 import { SCIENCE_WORLDS } from './science-curriculum';
 import { WORLD_TRAIL_WORLDS } from './world-trail-curriculum';
+import { ART_WORLDS } from './art-curriculum';
 import type { Lesson, LessonIcon, LessonId, RegionId, World, WorldId, WorldIcon } from './types';
 
 /* ------------------------------------------------------------------ */
@@ -380,10 +381,38 @@ export const WORLDS: World[] = [
       challengeCount: 2,
     })),
   })),
+  // Round 19: the Art and Music trail, after the World Trail.
+  ...ART_WORLDS.map((aw, ai): World => ({
+    id: aw.id,
+    index: 38 + ai,
+    name: aw.name,
+    subtitle: aw.subtitle,
+    blurb: aw.blurb,
+    color: aw.color,
+    colorDark: aw.colorDark,
+    accent: aw.accent,
+    icon: aw.icon,
+    region: 'art',
+    subject: 'art',
+    lessons: aw.lessons.map((al, li): Lesson => ({
+      id: al.id,
+      worldId: aw.id,
+      index: li,
+      title: al.title,
+      short: al.short,
+      blurb: al.blurb,
+      icon: al.icon,
+      color: al.color,
+      colorDark: al.colorDark,
+      teach: [],
+      guidedCount: 4,
+      challengeCount: 2,
+    })),
+  })),
 ];
 
 /* ------------------------------------------------------------------ */
-/* Regions: Candy Trail, Garden, Mountain, Puzzle Shores, Woods, Science and World */
+/* Regions: Candy Trail, Garden, Mountain, Puzzle Shores, Woods, Science, World and Art */
 /* ------------------------------------------------------------------ */
 
 export type Region = {
@@ -452,6 +481,14 @@ export const REGIONS: Region[] = [
     colorDark: '#8A4412',
     soft: '#FFF0DF',
   },
+  {
+    id: 'art',
+    name: 'Art and Music Trail',
+    tagline: 'Art and Music: colours, drawing, craft, rhythm, singing and looking at art',
+    color: '#C25A9E',
+    colorDark: '#8A2E6E',
+    soft: '#FFE8F4',
+  },
 ];
 
 export const REGION_BY_ID: Record<RegionId, Region> = REGIONS.reduce(
@@ -478,10 +515,11 @@ export const WORLD_BY_ID: Record<WorldId, World> = WORLDS.reduce(
 );
 
 /** Math worlds only: Quick Play and math problem tests ignore the reading worlds. */
-export const MATH_WORLDS: World[] = WORLDS.filter((w) => w.region !== 'woods' && w.region !== 'science' && w.region !== 'world');
+export const MATH_WORLDS: World[] = WORLDS.filter((w) => w.region !== 'woods' && w.region !== 'science' && w.region !== 'world' && w.region !== 'art');
 export const READING_WORLD_IDS = READING_WORLDS.map((w) => w.id);
 export const SCIENCE_WORLD_IDS = SCIENCE_WORLDS.map((w) => w.id);
 export const WORLD_TRAIL_WORLD_IDS = WORLD_TRAIL_WORLDS.map((w) => w.id);
+export const ART_WORLD_IDS = ART_WORLDS.map((w) => w.id);
 
 /** Round 1 compatibility alias. */
 export const WORLD = {

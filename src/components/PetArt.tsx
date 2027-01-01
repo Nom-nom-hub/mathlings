@@ -7,6 +7,7 @@ import { PetPogo, PetSly, PetTally, PetMango, PetJigsaw, PetCliff } from './art/
 import { PetWren, PetQuill, PetEcho, PetRune, PetPoppy, PetFable } from './art/pets6';
 import { PetDrizzle, PetBasil, PetPulse, PetSpark, PetCork, PetOrbit } from './art/pets7';
 import { PetPuddle, PetAtlas, PetRiver, PetSunny, PetMomo, PetFern } from './art/pets8';
+import { PetCrayon, PetSketch, PetFoldy, PetTempo, PetMelody, PetFrame } from './art/pets9';
 
 /** The hand-built SVG art for one collectible Mathling. */
 export function PetArt({ id, className = '' }: { id: PetId; className?: string }) {
@@ -95,6 +96,18 @@ export function PetArt({ id, className = '' }: { id: PetId; className?: string }
       return <PetMomo className={className} />;
     case 'fern':
       return <PetFern className={className} />;
+    case 'crayon':
+      return <PetCrayon className={className} />;
+    case 'sketch':
+      return <PetSketch className={className} />;
+    case 'foldy':
+      return <PetFoldy className={className} />;
+    case 'tempo':
+      return <PetTempo className={className} />;
+    case 'melody':
+      return <PetMelody className={className} />;
+    case 'frame':
+      return <PetFrame className={className} />;
     default:
       return null;
   }

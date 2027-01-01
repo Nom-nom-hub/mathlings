@@ -28,7 +28,7 @@ const doneWorlds = (upTo: number) => WORLDS.slice(0, upTo).flatMap((w) => w.less
 
 describe('Quick Play', () => {
   it('draws from all 20 math worlds from the first minute, with no locks', () => {
-    const mathIds = WORLDS.filter((w) => w.region !== 'woods' && w.region !== 'science' && w.region !== 'world').map((w) => w.id);
+    const mathIds = WORLDS.filter((w) => w.region !== 'woods' && w.region !== 'science' && w.region !== 'world' && w.region !== 'art').map((w) => w.id);
     expect(mathIds).toHaveLength(20);
     const fresh = createQuickPlay(saveWithCompleted([]), 1);
     expect(fresh.poolWorlds).toEqual(mathIds);

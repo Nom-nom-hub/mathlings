@@ -43,7 +43,13 @@ export type PetId =
   | 'river'
   | 'sunny'
   | 'momo'
-  | 'fern';
+  | 'fern'
+  | 'crayon'
+  | 'sketch'
+  | 'foldy'
+  | 'tempo'
+  | 'melody'
+  | 'frame';
 
 export type PetMilestone =
   | { kind: 'world'; worldId: WorldId; hint: string }
@@ -579,6 +585,79 @@ export const PETS: Pet[] = [
     line: 'Small hands can care for our world.',
     talk: [420, 560, 800, 560],
     milestone: { kind: 'world', worldId: 'taking-care', hint: 'Finish Taking Care of Our World' },
+  },
+  // Round 19: art and music pets, one for each Art and Music Trail world.
+  {
+    id: 'crayon',
+    name: 'Crayon',
+    species: 'Crayon Kitten',
+    color: '#F26D5B',
+    colorDark: '#B03028',
+    accent: '#FFE066',
+    personality: 'artsy',
+    line: 'Let us draw something bright!',
+    talk: [560, 720, 980, 720],
+    milestone: { kind: 'world', worldId: 'colours-shapes', hint: 'Finish Colours and Shapes' },
+  },
+  {
+    id: 'sketch',
+    name: 'Sketch',
+    species: 'Sketch Squirrel',
+    color: '#8A7BD8',
+    colorDark: '#4A3CA8',
+    accent: '#FFD447',
+    personality: 'doodly',
+    line: 'I love to draw and paint!',
+    talk: [600, 760, 1020, 760],
+    milestone: { kind: 'world', worldId: 'drawing-painting', hint: 'Finish Drawing and Painting' },
+  },
+  {
+    id: 'foldy',
+    name: 'Foldy',
+    species: 'Paper Crane',
+    color: '#F2B84B',
+    colorDark: '#B07A14',
+    accent: '#FF8FB0',
+    personality: 'crafty',
+    line: 'Fold, cut and make something new!',
+    talk: [500, 640, 920, 640],
+    milestone: { kind: 'world', worldId: 'cut-fold-build', hint: 'Finish Cut, Fold and Build' },
+  },
+  {
+    id: 'tempo',
+    name: 'Tempo',
+    species: 'Drum Badger',
+    color: '#D9647A',
+    colorDark: '#9C3450',
+    accent: '#FFE066',
+    personality: 'rhythmic',
+    line: 'Tap, tap, keep the beat!',
+    talk: [740, 900, 1240, 900],
+    milestone: { kind: 'world', worldId: 'beat-rhythm', hint: 'Finish Beat and Rhythm' },
+  },
+  {
+    id: 'melody',
+    name: 'Melody',
+    species: 'Song Sparrow',
+    color: '#57B8E8',
+    colorDark: '#1E78A8',
+    accent: '#FFF1A8',
+    personality: 'melodic',
+    line: 'La la la! Sing with me!',
+    talk: [680, 840, 1140, 840],
+    milestone: { kind: 'world', worldId: 'sing-play', hint: 'Finish Sing and Play' },
+  },
+  {
+    id: 'frame',
+    name: 'Frame',
+    species: 'Gallery Turtle',
+    color: '#6BC98A',
+    colorDark: '#2A8A4A',
+    accent: '#FFD447',
+    personality: 'observant',
+    line: 'Look closely at this picture!',
+    talk: [460, 600, 860, 600],
+    milestone: { kind: 'world', worldId: 'look-talk-art', hint: 'Finish Look and Talk About Art' },
   },
 ];
 

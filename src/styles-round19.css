@@ -1,0 +1,104 @@
+/* Round 19: Art and Music door, scenes and the five-door home layout. */
+
+.r14-home__main {
+  height: calc(100dvh - 58px);
+  min-height: 0;
+}
+
+.r14-doors {
+  flex: 1 1 0;
+  min-height: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  align-content: stretch;
+}
+
+.r14-door {
+  min-height: 0;
+}
+
+.r14-door__art {
+  flex: 1 1 auto;
+  min-height: 84px;
+}
+
+.r14-door__body {
+  padding: 9px 14px 11px;
+  gap: 2px;
+}
+
+.r14-door__sub {
+  display: block;
+}
+
+.r14-door__progress {
+  white-space: normal;
+}
+
+.r14-door--art .r14-door__name {
+  color: #8a2e6e;
+}
+
+.r14-subject--art {
+  background: linear-gradient(180deg, #ffe3ee, #e6f0ff);
+}
+
+/* Phones: three rows of two big doors; the fifth door starts row three. */
+@media (max-width: 700px) {
+  .r14-home__main {
+    padding: 78px 14px 14px;
+    gap: 10px;
+    height: calc(100dvh - 58px);
+    min-height: 0;
+  }
+
+  .r14-doors {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .r14-door {
+    border-width: 3px;
+    border-radius: 20px;
+  }
+
+  .r14-door__art {
+    aspect-ratio: 4 / 3;
+    min-height: 80px;
+  }
+
+  .r14-door__body {
+    padding: 8px 10px 10px;
+    gap: 1px;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .r14-door__name {
+    font-size: 23px;
+    line-height: 1.05;
+  }
+
+  .r14-door--art .r14-door__name {
+    font-size: 19px;
+    line-height: 1.1;
+  }
+
+  .r14-door__sub {
+    display: none;
+  }
+
+  .r14-door__progress {
+    margin-top: 2px;
+    font-size: 12.5px;
+    line-height: 1.15;
+  }
+}
+
+/* Tablets: keep the six Art worlds in a 3 x 2 grid so all tiles fit on screen. */
+@media (min-width: 701px) and (max-width: 899px) {
+  .r14-subject--art .r14-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
