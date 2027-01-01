@@ -142,7 +142,7 @@ describe('save game', () => {
     expect(allDone(save)).toBe(true);
   });
 
-  it('unlocks all 118 lessons in order and knows when the game is done', () => {
+  it('unlocks all 160 lessons in order and knows when the game is done', () => {
     let save = createDefaultSave();
     let completed = 0;
     for (const lesson of LESSONS) {
@@ -154,11 +154,11 @@ describe('save game', () => {
       expect(completedCount(save)).toBe(completed);
     }
     expect(allDone(save)).toBe(true);
-    expect(completedCount(save)).toBe(118);
-    expect(completedWorlds(save)).toBe(17);
-    expect(totalYummies(save.lessons)).toBe(708);
+    expect(completedCount(save)).toBe(160);
+    expect(completedWorlds(save)).toBe(20);
+    expect(totalYummies(save.lessons)).toBe(960);
     expect(stageForCompleted(completedWorlds(save))).toBe(5);
-    expect(stageForWorlds(17)).toBe(5);
+    expect(stageForWorlds(20)).toBe(5);
     expect(nextLessonId(save)).toBe('count-on');
     expect(nextWorldId(save)).toBeNull();
   });
@@ -196,7 +196,11 @@ describe('save game', () => {
     expect(isWorldCompleted(save, 'candy')).toBe(true);
     expect(totalYummies(save.lessons)).toBe(30);
     expect(isWorldUnlocked(save, 'garden')).toBe(true);
-    expect(nextLessonId(save)).toBe('skip-twos');
+    // Candy Cove stays done, and its new round 7 lesson is the next one to try.
+    expect(nextLessonId(save)).toBe('candy-doubles');
+    expect(isWorldCompleted(save, 'candy')).toBe(true);
+    expect(save.legacyDone).toEqual(['candy']);
+    expect(isLessonCompleted(save, 'candy-doubles')).toBe(false);
     expect(completedWorlds(save)).toBe(1);
     expect(stageForCompleted(completedWorlds(save))).toBe(1);
     // Every new lesson exists with fresh progress.

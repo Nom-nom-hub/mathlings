@@ -3,6 +3,7 @@ import { buildProblem, calcAnswer, FRAC, FCOMP, fracKey, shareOf, wordFor, type 
 import { rawFor } from './problems-gen1';
 import { ROUND4_SPECS, validRound4 } from './problems-round4';
 import { ROUND5_SPECS, validRound5 } from './problems-round5';
+import { ROUND7_SPECS, validRound7 } from './problems-round7';
 
 function validFrac(a: number, b: number, c: number, variant: string | undefined, answer: number): boolean {
   const info = FRAC[fracKey(variant, b, c)];
@@ -178,6 +179,7 @@ export function isValidProblem(problem: Problem): boolean {
   const { lessonId, kind, a, b, c, step, answer, variant } = problem;
   if (!Number.isInteger(a) || !Number.isInteger(b) || !Number.isInteger(c) || a < 0 || b < 0 || c < 0) return false;
   if (!Number.isInteger(answer) || answer < 0 || answer !== calcAnswer(kind, a, b, c, variant)) return false;
+  if (ROUND7_SPECS[lessonId]) return validRound7(lessonId, kind, a, b, c, step, answer, variant);
   if (ROUND5_SPECS[lessonId]) return validRound5(lessonId, kind, a, b, c, step, answer, variant);
   if (ROUND4_SPECS[lessonId]) return validRound4(lessonId, kind, a, b, c, step, answer, variant);
   switch (lessonId) {

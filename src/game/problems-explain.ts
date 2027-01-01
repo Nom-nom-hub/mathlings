@@ -2,6 +2,7 @@ import type { HelpStep, Problem } from './types';
 import { MINUS, FRAC, fracKey, fracCompareParts, shareOf, wordFor, type FracInfo } from './problems-core';
 import { explainRound4 } from './problems-explain4';
 import { explainRound5 } from './problems-explain5';
+import { explainRound7 } from './problems-explain7';
 
 /* ------------------------------------------------------------------ */
 /* Explain: one kid-friendly sentence and 2-4 picture steps            */
@@ -30,6 +31,8 @@ function wordInfo(word: string): FracInfo {
 /** A step by step picture story for a problem, plus one friendly sentence. */
 export function explainProblem(problem: Problem): { sentence: string; steps: HelpStep[] } {
   const { kind, a, b, c, answer, variant } = problem;
+  const round7 = explainRound7(problem);
+  if (round7) return round7;
   const round5 = explainRound5(problem);
   if (round5) return round5;
   const round4 = explainRound4(problem);

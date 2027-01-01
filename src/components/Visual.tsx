@@ -5,6 +5,7 @@ import { FracCompareVisual, FracVisual } from './visuals/FractionsVisual';
 import { DivGroupVisual, DivVisual, MulMissingVisual, MulVisual } from './visuals/MulDivVisual';
 import { Round4Visual } from './visuals/Round4Visual';
 import { Round5Visual } from './visuals/Round5Visual';
+import { Round7Visual } from './visuals/Round7Visual';
 import {
   CompareVisual,
   HundredsVisual,
@@ -417,7 +418,7 @@ export function ProblemVisual({ problem, reveal, className = '' }: VisualProps &
   switch (problem.kind) {
     case 'add':
       inner =
-        problem.lessonId === 'make-ten' || problem.lessonId === 'add-within-20' ? (
+        problem.lessonId === 'make-ten' || problem.lessonId === 'add-within-20' || problem.lessonId === 'candy-make-ten-more' ? (
           <TenFrameVisual problem={problem} reveal={reveal} />
         ) : (
           <CountOnVisual problem={problem} reveal={reveal} />
@@ -483,6 +484,11 @@ export function ProblemVisual({ problem, reveal, className = '' }: VisualProps &
     case 'missing':
     case 'grid':
       inner = <Round5Visual problem={problem} reveal={reveal} />;
+      break;
+    case 'chance':
+    case 'logic':
+    case 'data':
+      inner = <Round7Visual problem={problem} reveal={reveal} />;
       break;
   }
   return <div className={`visual ${className}`}>{inner}</div>;

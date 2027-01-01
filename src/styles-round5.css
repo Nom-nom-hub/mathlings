@@ -21,6 +21,8 @@
 /* Desktop: a long region tagline wraps inside a capped ribbon so it stays whole at the map edge too */
 .r4-band__banner {
   max-width: min(86%, 300px);
+  /* Sits above the band so a tall ribbon never touches the first row of stops. */
+  top: -58px;
 }
 
 .r4-band__tag {

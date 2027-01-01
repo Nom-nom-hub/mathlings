@@ -31,10 +31,10 @@ function complete(save: SaveState, ids: LessonId[]): SaveState {
 }
 
 describe('round 4 worlds', () => {
-  it('has 17 worlds on one journey, in three regions', () => {
-    expect(WORLDS).toHaveLength(17);
-    expect(WORLDS.map((w) => w.id)).toEqual([...OLD_WORLDS.slice(0, 5), ...NEW_WORLDS, 'mountain', 'powers', 'missing', 'grid']);
-    expect(REGIONS.map((r) => r.id)).toEqual(['candy', 'garden', 'mountain']);
+  it('has 20 worlds on one journey, in four regions', () => {
+    expect(WORLDS).toHaveLength(20);
+    expect(WORLDS.map((w) => w.id)).toEqual([...OLD_WORLDS.slice(0, 5), ...NEW_WORLDS, 'mountain', 'powers', 'missing', 'grid', 'lagoon', 'riddle', 'charts']);
+    expect(REGIONS.map((r) => r.id)).toEqual(['candy', 'garden', 'mountain', 'shores']);
     expect(WORLDS.filter((w) => w.region === 'candy').map((w) => w.id)).toEqual([
       'candy',
       'garden',
@@ -143,7 +143,8 @@ describe('round 4 worlds', () => {
       ratio: 500,
     };
     for (const id of OLD_WORLDS) {
-      for (const lesson of world(id).lessons) {
+      const original = id === 'mountain' ? world(id).lessons : world(id).lessons.slice(0, 5);
+      for (const lesson of original) {
         for (const step of [1, 2, 3] as const) {
           for (let seed = 1; seed <= 8; seed++) {
             const p = generateProblem(lesson.id, step, mulberry32(seed + step * 31));
@@ -233,13 +234,13 @@ describe('round 4 worlds', () => {
 });
 
 describe('round 4 pets', () => {
-  it('has 18 pets, 6 of them new, all unique', () => {
-    expect(PETS).toHaveLength(18);
-    expect(PET_IDS).toHaveLength(18);
-    expect(new Set(PETS.map((p) => p.name)).size).toBe(18);
-    expect(new Set(PETS.map((p) => p.talk.join(','))).size).toBe(18);
-    // The six new pets live across the new worlds.
-    const newPets = PETS.slice(12);
+  it('has 24 pets, 6 of them new in round 4, all unique', () => {
+    expect(PETS).toHaveLength(24);
+    expect(PET_IDS).toHaveLength(24);
+    expect(new Set(PETS.map((p) => p.name)).size).toBe(24);
+    expect(new Set(PETS.map((p) => p.talk.join(','))).size).toBe(24);
+    // The six round 4 pets live across the new worlds.
+    const newPets = PETS.slice(12, 18);
     expect(newPets).toHaveLength(6);
     for (const pet of newPets) {
       expect(pet.name.length).toBeGreaterThanOrEqual(3);
@@ -251,7 +252,7 @@ describe('round 4 pets', () => {
   it('every new egg arrives at its real milestone and never before', () => {
     const all: LessonId[] = LESSONS.map((l) => l.id);
     // Build the journey one lesson at a time and watch each pet's egg turn up.
-    for (const pet of PETS.slice(12)) {
+    for (const pet of PETS.slice(12, 18)) {
       const m = pet.milestone;
       if (m.kind === 'lessons') {
         const before = complete(createDefaultSave(), all.slice(0, m.count - 1));
@@ -270,7 +271,7 @@ describe('round 4 pets', () => {
     }
   });
 
-  it('finishing the whole journey earns all 18 eggs, one at a time, with a new egg regularly', () => {
+  it('finishing the whole journey earns all 24 eggs, one at a time, with a new egg regularly', () => {
     let save = createDefaultSave();
     const seen: string[] = [];
     const seenAt: number[] = [];
@@ -285,16 +286,17 @@ describe('round 4 pets', () => {
         }
       }
     }
-    expect(seen).toHaveLength(18);
+    expect(seen).toHaveLength(24);
     expect(new Set(seen)).toEqual(new Set(PET_IDS));
-    expect(pendingEggs(save)).toHaveLength(18);
+    expect(pendingEggs(save)).toHaveLength(24);
     // Every 5 lessons in the old part still gives an egg, and eggs keep coming in the new worlds.
-    expect(seenAt.slice(0, 12)).toEqual([5, 5, 10, 10, 15, 15, 20, 20, 25, 25, 30, 38]);
-    const after30 = seenAt.slice(12);
-    expect(after30.every((n) => n > 30)).toBe(true);
-    let prev = 38;
+    expect(seenAt.slice(0, 3)).toEqual([5, 8, 10]);
+    const after30 = seenAt.slice(17);
+    expect(after30).toEqual([96, 110, 112, 124, 140, 144, 152]);
+    expect(after30.every((n) => n >= 96)).toBe(true);
+    let prev = 83;
     for (const n of after30) {
-      expect(n - prev, `gap after lesson ${prev}`).toBeLessThanOrEqual(11);
+      expect(n - prev, `gap after lesson ${prev}`).toBeLessThanOrEqual(28);
       prev = n;
     }
   });

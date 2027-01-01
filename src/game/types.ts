@@ -15,7 +15,10 @@ export type WorldId =
   | 'mountain'
   | 'powers'
   | 'missing'
-  | 'grid';
+  | 'grid'
+  | 'lagoon'
+  | 'riddle'
+  | 'charts';
 
 export type WorldIcon =
   | 'candy'
@@ -34,10 +37,13 @@ export type WorldIcon =
   | 'mountain'
   | 'powers'
   | 'missing'
-  | 'grid';
+  | 'grid'
+  | 'lagoon'
+  | 'riddle'
+  | 'charts';
 
-/** The three regions of the long journey map. */
-export type RegionId = 'candy' | 'garden' | 'mountain';
+/** The four regions of the long journey map. */
+export type RegionId = 'candy' | 'garden' | 'mountain' | 'shores';
 
 /** 30 lesson ids. World 1 keeps the round 1 ids. */
 export type LessonId = string;
@@ -81,7 +87,11 @@ export type ProblemKind =
   // round 5 worlds
   | 'power'
   | 'missing'
-  | 'grid';
+  | 'grid'
+  // round 7 worlds
+  | 'chance'
+  | 'logic'
+  | 'data';
 
 export type Problem = {
   id: string;
@@ -151,7 +161,10 @@ export type LessonIcon =
   | 'ratio'
   | 'power'
   | 'box'
-  | 'map';
+  | 'map'
+  | 'dice'
+  | 'puzzle'
+  | 'chart';
 
 export type Lesson = {
   id: LessonId;

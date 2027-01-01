@@ -7,6 +7,10 @@ import { PicnicScene } from './art/PicnicScene';
 import { BakeryBadge, CandyBadge, GardenBadge, MountainBadge, OrchardBadge, PicnicBadge } from './art/badges';
 import { R4Badge, type R4Icon } from './art/round4Art';
 import { R5Badge, type R5Icon } from './art/round5Art';
+import { R7Badge, type R7Icon } from './art/round7Art';
+import { LagoonScene } from './art/LagoonScene';
+import { RiddleScene } from './art/RiddleScene';
+import { ChartsScene } from './art/ChartsScene';
 import { MoneyScene } from './art/MoneyScene';
 import { TimeScene } from './art/TimeScene';
 import { ShapesScene } from './art/ShapesScene';
@@ -27,7 +31,8 @@ export type WorldIconName =
   | 'bakery'
   | 'mountain'
   | R4Icon
-  | R5Icon;
+  | R5Icon
+  | R7Icon;
 
 /** Full-bleed decorative scene for one world. Hand-built SVG, no text. */
 export function WorldScene({ icon, className }: { icon: WorldIconName; className?: string }) {
@@ -64,6 +69,12 @@ export function WorldScene({ icon, className }: { icon: WorldIconName; className
       return <MissingScene className={className} />;
     case 'grid':
       return <GridScene className={className} />;
+    case 'lagoon':
+      return <LagoonScene className={className} />;
+    case 'riddle':
+      return <RiddleScene className={className} />;
+    case 'charts':
+      return <ChartsScene className={className} />;
     case 'candy':
     default:
       return <CandyScene className={className} />;
@@ -96,6 +107,10 @@ export function WorldBadge({ icon, size, className }: { icon: WorldIconName; siz
     case 'missing':
     case 'grid':
       return <R5Badge icon={icon} size={size} className={className} />;
+    case 'lagoon':
+    case 'riddle':
+    case 'charts':
+      return <R7Badge icon={icon} size={size} className={className} />;
     case 'candy':
     default:
       return <CandyBadge size={size} className={className} />;

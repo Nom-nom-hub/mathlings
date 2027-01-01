@@ -3,6 +3,7 @@ import { buildProblem, calcAnswer, formatPrompt, randInt, type Raw, type Rng } f
 import { generateProblem } from './problems-validate';
 import { rawForRound4 } from './problems-round4';
 import { rawForRound5 } from './problems-round5';
+import { rawForRound7 } from './problems-round7';
 
 type Candidate = Raw & { tiny?: boolean };
 
@@ -42,6 +43,52 @@ const TINY_ROUND5: Candidate[] = [
   { kind: 'grid', a: 2, b: 1, c: 0, variant: 'upmore', tiny: true },
   { kind: 'grid', a: 2, b: 1, c: 0, variant: 'east', tiny: true },
   { kind: 'grid', a: 2, b: 1, c: 0, variant: 'north', tiny: true },
+];
+
+/** Very small same-family problems used as the tiny follow-up on round 7 lessons. */
+const TINY_ROUND7: Candidate[] = [
+  { kind: 'chance', a: 1, b: 0, c: 0, variant: 'asn', tiny: true },
+  { kind: 'chance', a: 1, b: 0, c: 0, variant: 'word', tiny: true },
+  { kind: 'chance', a: 2, b: 1, c: 0, variant: 'bag-more', tiny: true },
+  { kind: 'chance', a: 1, b: 2, c: 0, variant: 'bag-less', tiny: true },
+  { kind: 'chance', a: 4, b: 2, c: 0, variant: 'spin-more', tiny: true },
+  { kind: 'chance', a: 2, b: 4, c: 0, variant: 'spin-less', tiny: true },
+  { kind: 'chance', a: 2, b: 0, c: 0, variant: 'coin-total', tiny: true },
+  { kind: 'chance', a: 1, b: 2, c: 0, variant: 'coin-heads', tiny: true },
+  { kind: 'chance', a: 0, b: 0, c: 0, variant: 'die-faces', tiny: true },
+  { kind: 'chance', a: 2, b: 2, c: 0, variant: 'ways-outfits', tiny: true },
+  { kind: 'chance', a: 5, b: 0, c: 0, variant: 'ways-dice', tiny: true },
+  { kind: 'chance', a: 2, b: 5, c: 0, variant: 'predict-spin', tiny: true },
+  { kind: 'chance', a: 1, b: 6, c: 0, variant: 'predict-die', tiny: true },
+  { kind: 'logic', a: 0, b: 1, c: 0, variant: 'next-number', tiny: true },
+  { kind: 'logic', a: 0, b: 3, c: 0, variant: 'next-shape', tiny: true },
+  { kind: 'logic', a: 0, b: 0, c: 0, variant: 'odd-number', tiny: true },
+  { kind: 'logic', a: 0, b: 0, c: 0, variant: 'odd-shape', tiny: true },
+  { kind: 'logic', a: 2, b: 2, c: 4, variant: 'tf-sum', tiny: true },
+  { kind: 'logic', a: 5, b: 2, c: 3, variant: 'tf-sub', tiny: true },
+  { kind: 'logic', a: 2, b: 2, c: 4, variant: 'tf-mul', tiny: true },
+  { kind: 'logic', a: 5, b: 3, c: 0, variant: 'tf-compare', tiny: true },
+  { kind: 'logic', a: 1, b: 2, c: 0, variant: 'guess-digits', tiny: true },
+  { kind: 'logic', a: 1, b: 1, c: 0, variant: 'guess-more', tiny: true },
+  { kind: 'logic', a: 3, b: 1, c: 0, variant: 'guess-less', tiny: true },
+  { kind: 'logic', a: 2, b: 0, c: 0, variant: 'guess-range', tiny: true },
+  { kind: 'logic', a: 0, b: 0, c: 0, variant: 'order', tiny: true },
+  { kind: 'logic', a: 0, b: 2, c: 0, variant: 'ifthen-rule', tiny: true },
+  { kind: 'logic', a: 0, b: 0, c: 0, variant: 'ifthen-story', tiny: true },
+  { kind: 'logic', a: 0, b: 0, c: 0, variant: 'grid-missing', tiny: true },
+  { kind: 'data', a: 2, b: 0, c: 1, variant: 'pic', tiny: true },
+  { kind: 'data', a: 2, b: 0, c: 2, variant: 'bar', tiny: true },
+  { kind: 'data', a: 2, b: 2, c: 0, variant: 'total', tiny: true },
+  { kind: 'data', a: 3, b: 1, c: 0, variant: 'more', tiny: true },
+  { kind: 'data', a: 3, b: 1, c: 2, variant: 'most', tiny: true },
+  { kind: 'data', a: 3, b: 1, c: 2, variant: 'fewest', tiny: true },
+  { kind: 'data', a: 1, b: 1, c: 0, variant: 'tally', tiny: true },
+  { kind: 'data', a: 2, b: 1, c: 0, variant: 'ttotal', tiny: true },
+  { kind: 'data', a: 3, b: 1, c: 0, variant: 'diff', tiny: true },
+  { kind: 'data', a: 2, b: 1, c: 0, variant: 'missing', tiny: true },
+  { kind: 'data', a: 2, b: 1, c: 1, variant: 'qtotal', tiny: true },
+  { kind: 'data', a: 3, b: 1, c: 1, variant: 'qmore', tiny: true },
+  { kind: 'data', a: 4, b: 1, c: 1, variant: 'collect', tiny: true },
 ];
 
 function pickCandidate(candidates: Candidate[], current: Problem): Candidate | null {
@@ -167,9 +214,10 @@ function tinyCandidates(lessonId: LessonId, rng: Rng): Candidate[] {
       // Round 4 and round 5 lessons: ask a step 1 problem of the same lesson, tiny and friendly.
       const out: Candidate[] = [];
       for (let i = 0; i < 8; i++) {
-        const raw = rawForRound5(lessonId, 1, rng) ?? rawForRound4(lessonId, 1, rng);
+        const raw = rawForRound7(lessonId, 1, rng) ?? rawForRound5(lessonId, 1, rng) ?? rawForRound4(lessonId, 1, rng);
         if (raw) out.push({ ...raw, tiny: true });
       }
+      if (rawForRound7(lessonId, 1, rng)) out.push(...TINY_ROUND7);
       if (rawForRound5(lessonId, 1, rng)) out.push(...TINY_ROUND5);
       return out.length > 0 ? out : [{ kind: 'add', a: 1, b: 1, c: 0 }];
     }

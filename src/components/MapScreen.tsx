@@ -194,7 +194,7 @@ export function MapScreen({ save, onOpenWorld, onQuickPlay, onOpenPetBook, onTap
       <div className="r4-map__plaque">
         <span className="world-plaque__tag">World Map</span>
         <h1 className="r4-map__title">Pick a World</h1>
-        <p className="r4-map__sub">{WORLDS.length} worlds · 3 regions · one long journey!</p>
+        <p className="r4-map__sub">{WORLDS.length} worlds · {REGIONS.length} regions · one long journey!</p>
       </div>
 
       <div className="r4-scroller" ref={scrollerRef}>

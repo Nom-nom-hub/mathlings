@@ -116,14 +116,13 @@ describe('checkAnswer', () => {
 });
 
 describe('worlds and curriculum', () => {
-  it('has 17 worlds: the 5 old 5-lesson worlds, 11 new 8-lesson worlds and the mountain, 118 lessons in total', () => {
-    expect(WORLDS).toHaveLength(17);
-    expect(LESSONS).toHaveLength(118);
-    expect(IDS).toHaveLength(118);
-    expect(new Set(IDS).size).toBe(118);
-    const eightLesson = ['money', 'time', 'shapes', 'measure', 'story', 'decimal', 'negative', 'ratio', 'powers', 'missing', 'grid'];
+  it('has 20 worlds: every world has 8 lessons, 160 lessons in total', () => {
+    expect(WORLDS).toHaveLength(20);
+    expect(LESSONS).toHaveLength(160);
+    expect(IDS).toHaveLength(160);
+    expect(new Set(IDS).size).toBe(160);
     for (const world of WORLDS) {
-      expect(world.lessons).toHaveLength(eightLesson.includes(world.id) ? 8 : 5);
+      expect(world.lessons).toHaveLength(8);
       world.lessons.forEach((lesson, i) => {
         expect(lesson.worldId).toBe(world.id);
         expect(lesson.index).toBe(i);
@@ -147,11 +146,14 @@ describe('worlds and curriculum', () => {
       'powers',
       'missing',
       'grid',
+      'lagoon',
+      'riddle',
+      'charts',
     ]);
   });
 
   it('keeps the round 1 lessons in world 1', () => {
-    expect(WORLDS[0].lessons.map((l) => l.id)).toEqual([
+    expect(WORLDS[0].lessons.slice(0, 5).map((l) => l.id)).toEqual([
       'count-on',
       'make-ten',
       'add-within-20',
@@ -202,7 +204,7 @@ describe('generateProblem', () => {
         }
       }
     }
-    expect(count).toBe(118 * 3 * 30);
+    expect(count).toBe(160 * 3 * 30);
   });
 
   it('is deterministic for a given seed', () => {

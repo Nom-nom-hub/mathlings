@@ -15,8 +15,8 @@ import { WORLDS } from '../game/curriculum';
 
 const IDS: LessonId[] = WORLDS.flatMap((w) => w.lessons.map((l) => l.id));
 
-it('covers all 118 lessons', () => {
-  expect(IDS).toHaveLength(118);
+it('covers all 160 lessons', () => {
+  expect(IDS).toHaveLength(160);
 });
 
 function answerRight(session: LessonSession, seed: number) {

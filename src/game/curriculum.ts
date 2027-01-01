@@ -15,10 +15,21 @@ import {
   TIME_LESSONS,
 } from './curriculum-lessons-d';
 import { GRID_LESSONS, MISSING_LESSONS, POWERS_LESSONS } from './curriculum-lessons-e';
+import {
+  BAKERY_EXTRA,
+  CANDY_EXTRA,
+  CHANCE_LESSONS,
+  DATA_LESSONS,
+  GARDEN_EXTRA,
+  LOGIC_LESSONS,
+  MOUNTAIN_EXTRA,
+  ORCHARD_EXTRA,
+  PICNIC_EXTRA,
+} from './curriculum-lessons-f';
 import type { Lesson, LessonIcon, LessonId, RegionId, World, WorldId, WorldIcon } from './types';
 
 /* ------------------------------------------------------------------ */
-/* Worlds: one long journey in three regions                           */
+/* Worlds: one long journey in four regions                            */
 /* ------------------------------------------------------------------ */
 
 export const WORLDS: World[] = [
@@ -33,7 +44,7 @@ export const WORLDS: World[] = [
     accent: '#FFD447',
     icon: 'candy',
     region: 'candy',
-    lessons: CANDY_LESSONS,
+    lessons: [...CANDY_LESSONS, ...CANDY_EXTRA],
   },
   {
     id: 'garden',
@@ -46,7 +57,7 @@ export const WORLDS: World[] = [
     accent: '#FFE066',
     icon: 'garden',
     region: 'candy',
-    lessons: GARDEN_LESSONS,
+    lessons: [...GARDEN_LESSONS, ...GARDEN_EXTRA],
   },
   {
     id: 'orchard',
@@ -59,7 +70,7 @@ export const WORLDS: World[] = [
     accent: '#FFD447',
     icon: 'orchard',
     region: 'candy',
-    lessons: ORCHARD_LESSONS,
+    lessons: [...ORCHARD_LESSONS, ...ORCHARD_EXTRA],
   },
   {
     id: 'picnic',
@@ -72,7 +83,7 @@ export const WORLDS: World[] = [
     accent: '#58C9A5',
     icon: 'picnic',
     region: 'candy',
-    lessons: PICNIC_LESSONS,
+    lessons: [...PICNIC_LESSONS, ...PICNIC_EXTRA],
   },
   {
     id: 'bakery',
@@ -85,7 +96,7 @@ export const WORLDS: World[] = [
     accent: '#FFD447',
     icon: 'bakery',
     region: 'candy',
-    lessons: BAKERY_LESSONS,
+    lessons: [...BAKERY_LESSONS, ...BAKERY_EXTRA],
   },
   {
     id: 'money',
@@ -202,7 +213,7 @@ export const WORLDS: World[] = [
     accent: '#FFC83D',
     icon: 'mountain',
     region: 'mountain',
-    lessons: MOUNTAIN_LESSONS,
+    lessons: [...MOUNTAIN_LESSONS, ...MOUNTAIN_EXTRA],
   },
   {
     id: 'powers',
@@ -243,10 +254,49 @@ export const WORLDS: World[] = [
     region: 'mountain',
     lessons: GRID_LESSONS,
   },
+  {
+    id: 'lagoon',
+    index: 17,
+    name: 'Lucky Lagoon',
+    subtitle: 'Chance and Probability',
+    blurb: 'Always, sometimes or never: bags, dice, coins and spinners.',
+    color: '#33B7A0',
+    colorDark: '#12786A',
+    accent: '#FFE066',
+    icon: 'lagoon',
+    region: 'shores',
+    lessons: CHANCE_LESSONS,
+  },
+  {
+    id: 'riddle',
+    index: 18,
+    name: 'Riddle Ruins',
+    subtitle: 'Logic Puzzles',
+    blurb: 'Patterns, odd ones out, clues and if-then rules.',
+    color: '#A9743F',
+    colorDark: '#6E4520',
+    accent: '#FFD447',
+    icon: 'riddle',
+    region: 'shores',
+    lessons: LOGIC_LESSONS,
+  },
+  {
+    id: 'charts',
+    index: 19,
+    name: 'Chart Cliffs',
+    subtitle: 'Data and Graphs',
+    blurb: 'Read picture graphs, bar charts, tallies and tables.',
+    color: '#5A8FE0',
+    colorDark: '#2A5CA8',
+    accent: '#FFE066',
+    icon: 'charts',
+    region: 'shores',
+    lessons: DATA_LESSONS,
+  },
 ];
 
 /* ------------------------------------------------------------------ */
-/* Regions: Candy Trail, Garden and Mountain                           */
+/* Regions: Candy Trail, Garden, Mountain and Puzzle Shores            */
 /* ------------------------------------------------------------------ */
 
 export type Region = {
@@ -278,10 +328,18 @@ export const REGIONS: Region[] = [
   {
     id: 'mountain',
     name: 'Mountain Peaks',
-    tagline: 'Decimals, below zero, ratios, powers, missing numbers and maps',
+    tagline: 'Decimals, negatives, ratios, powers and maps',
     color: '#6A82E8',
     colorDark: '#3448B0',
     soft: '#E9EDFF',
+  },
+  {
+    id: 'shores',
+    name: 'Puzzle Shores',
+    tagline: 'Chance, logic puzzles and graphs',
+    color: '#1FB3A0',
+    colorDark: '#0E7A6E',
+    soft: '#DFF8F3',
   },
 ];
 

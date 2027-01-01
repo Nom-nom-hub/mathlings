@@ -239,6 +239,30 @@ export function LessonGlyph({ icon, size = 34 }: { icon: LessonIcon; size?: numb
           <path d="M9 20 H19 M9 20 L13 16 M9 20 L13 24" {...common} strokeWidth="2.4" />
         </g>
       )}
+      {icon === 'dice' && (
+        <g>
+          <rect x="5" y="5" width="22" height="22" rx="6" {...common} />
+          <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+          <circle cx="20" cy="12" r="2.2" fill="currentColor" />
+          <circle cx="16" cy="16" r="2.2" fill="currentColor" />
+          <circle cx="12" cy="20" r="2.2" fill="currentColor" />
+          <circle cx="20" cy="20" r="2.2" fill="currentColor" />
+        </g>
+      )}
+      {icon === 'puzzle' && (
+        <g>
+          <path d="M6 12 H11 Q12 6 16 6 Q20 6 21 12 H26 V18 Q31 19 31 22 Q31 25 26 26 V29 H6 Z" {...common} />
+          <circle cx="14" cy="21" r="2" fill="currentColor" />
+        </g>
+      )}
+      {icon === 'chart' && (
+        <g>
+          <path d="M5 27 H29" {...common} strokeWidth="3" />
+          <rect x="7" y="16" width="5" height="9" rx="1.6" fill="currentColor" />
+          <rect x="15" y="10" width="5" height="15" rx="1.6" fill="currentColor" />
+          <rect x="23" y="6" width="5" height="19" rx="1.6" fill="currentColor" />
+        </g>
+      )}
     </svg>
   );
 }

@@ -29,21 +29,22 @@ function complete(save: SaveState, ids: LessonId[]): SaveState {
 }
 
 describe('round 5 worlds', () => {
-  it('has 17 worlds on one journey: the 14 from round 4 stay put and the 3 new ones continue region 3', () => {
-    expect(WORLDS).toHaveLength(17);
+  it('has 20 worlds on one journey: the 14 from round 4 stay put and the 3 round 5 worlds continue region 3', () => {
+    expect(WORLDS).toHaveLength(20);
     expect(WORLDS.slice(0, 14).map((w) => w.id)).toEqual([
       'candy', 'garden', 'orchard', 'picnic', 'bakery',
       'money', 'time', 'shapes', 'measure', 'story',
       'decimal', 'negative', 'ratio', 'mountain',
     ]);
-    expect(WORLDS.slice(14).map((w) => w.id)).toEqual(R5);
-    expect(REGIONS.map((r) => r.id)).toEqual(['candy', 'garden', 'mountain']);
+    expect(WORLDS.slice(14, 17).map((w) => w.id)).toEqual(R5);
+    expect(REGIONS.map((r) => r.id)).toEqual(['candy', 'garden', 'mountain', 'shores']);
     expect(WORLDS.filter((w) => w.region === 'mountain').map((w) => w.id)).toEqual([
       'decimal', 'negative', 'ratio', 'mountain', 'powers', 'missing', 'grid',
     ]);
-    // The six oldest worlds keep their lessons exactly as they were.
-    expect(world('candy').lessons).toHaveLength(5);
-    expect(world('mountain').lessons).toHaveLength(5);
+    // The six oldest worlds keep their first five lessons exactly as they were (round 7 adds three more).
+    expect(world('candy').lessons.slice(0, 5).map((l) => l.id)).toEqual(['count-on', 'make-ten', 'add-within-20', 'count-back', 'mix']);
+    expect(world('mountain').lessons.slice(0, 5).map((l) => l.id)).toEqual(['add-100', 'sub-100', 'place-100', 'place-1000', 'mixed-review']);
+    expect(world('money').lessons).toHaveLength(8);
     expect(getLesson('count-on').worldId).toBe('candy');
     expect(getLesson('mixed-review').worldId).toBe('mountain');
   });
@@ -67,7 +68,7 @@ describe('round 5 worlds', () => {
     }
     const ids = LESSONS.map((l) => l.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(LESSONS).toHaveLength(118);
+    expect(LESSONS).toHaveLength(160);
   });
 
   it('every round 5 problem is computed by the app, stays in range and gives a picture help card', () => {
@@ -176,10 +177,10 @@ describe('round 5 worlds', () => {
   });
 
   it('does not add pets in round 5 and Quick Play mixes the new worlds once they are open', () => {
-    expect(PETS).toHaveLength(18);
+    expect(PETS).toHaveLength(24);
     const allIds = WORLDS.flatMap((w) => w.lessons.map((l) => l.id));
     const state = createQuickPlay(complete(createDefaultSave(), allIds), 9);
-    expect(state.poolWorlds).toHaveLength(17);
+    expect(state.poolWorlds).toHaveLength(20);
     expect(state.poolWorlds).toContain('powers');
     expect(state.poolWorlds).toContain('missing');
     expect(state.poolWorlds).toContain('grid');

@@ -19,7 +19,13 @@ export type PetId =
   | 'thimble'
   | 'bramble'
   | 'frost'
-  | 'nova';
+  | 'nova'
+  | 'pogo'
+  | 'sly'
+  | 'tally'
+  | 'mango'
+  | 'jigsaw'
+  | 'cliff';
 
 export type PetMilestone =
   | { kind: 'world'; worldId: WorldId; hint: string }
@@ -264,6 +270,78 @@ export const PETS: Pet[] = [
     line: 'Zoom! Two for you and three for me!',
     talk: [784, 880, 1047, 1175],
     milestone: { kind: 'lessons', count: 83, hint: 'Finish 83 lessons' },
+  },
+  {
+    id: 'sly',
+    name: 'Sly',
+    species: 'Riddle Cat',
+    color: '#E8A04A',
+    colorDark: '#9A5E16',
+    accent: '#FFE066',
+    personality: 'sly',
+    line: 'The clue gives it away!',
+    talk: [294, 330, 392, 330],
+    milestone: { kind: 'lessons', count: 96, hint: 'Finish 96 lessons' },
+  },
+  {
+    id: 'tally',
+    name: 'Tally',
+    species: 'Data Squirrel',
+    color: '#7A9EF0',
+    colorDark: '#3652B0',
+    accent: '#FFD447',
+    personality: 'tidy',
+    line: 'I count every nut in my chart!',
+    talk: [523, 587, 659, 880],
+    milestone: { kind: 'lessons', count: 110, hint: 'Finish 110 lessons' },
+  },
+  {
+    id: 'mango',
+    name: 'Mango',
+    species: 'Chance Parrot',
+    color: '#FFB030',
+    colorDark: '#B06A00',
+    accent: '#33B7A0',
+    personality: 'bright',
+    line: 'Red is the most likely!',
+    talk: [784, 659, 880, 1046],
+    milestone: { kind: 'lessons', count: 124, hint: 'Finish 124 lessons' },
+  },
+  {
+    id: 'pogo',
+    name: 'Pogo',
+    species: 'Lagoon Frog',
+    color: '#4FC978',
+    colorDark: '#1E8A4A',
+    accent: '#FFE066',
+    personality: 'lucky',
+    line: 'Let us give it a spin!',
+    talk: [392, 494, 587, 494],
+    milestone: { kind: 'world', worldId: 'lagoon', hint: 'Finish Lucky Lagoon' },
+  },
+  {
+    id: 'jigsaw',
+    name: 'Jigsaw',
+    species: 'Puzzle Raccoon',
+    color: '#9A7AD8',
+    colorDark: '#5A3EA0',
+    accent: '#FFE066',
+    personality: 'sharp',
+    line: 'Every piece has its place!',
+    talk: [440, 523, 659, 523],
+    milestone: { kind: 'lessons', count: 140, hint: 'Finish 140 lessons' },
+  },
+  {
+    id: 'cliff',
+    name: 'Cliff',
+    species: 'Chart Goat',
+    color: '#6A8FD8',
+    colorDark: '#2E52A0',
+    accent: '#FFFFFF',
+    personality: 'sturdy',
+    line: 'The tallest bar is the most!',
+    talk: [330, 392, 494, 392],
+    milestone: { kind: 'lessons', count: 152, hint: 'Finish 152 lessons' },
   },
 ];
 

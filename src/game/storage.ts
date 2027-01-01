@@ -19,6 +19,11 @@ export type SaveState = {
   pets: PetId[];
   /** The pet walking beside Pip on the map right now. */
   activePet: PetId | null;
+  /**
+   * Worlds finished before round 7 added new lessons to them. A world listed here stays
+   * finished, so old saves keep their map open. The new lessons still show as not done.
+   */
+  legacyDone?: WorldId[];
 };
 
 export type StorageLike = Pick<Storage, 'getItem' | 'setItem'>;
@@ -40,8 +45,13 @@ export function createDefaultSave(now: number = Date.now()): SaveState {
     createdAt: now,
     pets: [],
     activePet: null,
+    legacyDone: [],
   };
 }
+
+/** The lessons round 7 added to the six oldest worlds. */
+const ROUND7_OLD_WORLD_LESSONS: WorldId[] = ['candy', 'garden', 'orchard', 'picnic', 'bakery', 'mountain'];
+const OLD_LESSON_COUNT = 5;
 
 /** Keep only real pet ids, with no repeats. */
 function cleanPets(value: unknown): PetId[] {
@@ -75,6 +85,25 @@ export function loadSave(storage: StorageLike | null, now: number = Date.now()):
         };
       }
     }
+    // Old saves from before round 7: a world whose five old lessons are all done stays finished.
+    const savedLegacy = Array.isArray((parsed as { legacyDone?: unknown }).legacyDone)
+      ? ((parsed as { legacyDone: unknown[] }).legacyDone.filter((w): w is WorldId => ROUND7_OLD_WORLD_LESSONS.includes(w as WorldId)))
+      : null;
+    let legacyDone: WorldId[];
+    if (savedLegacy) {
+      legacyDone = ROUND7_OLD_WORLD_LESSONS.filter((w) => savedLegacy.includes(w));
+    } else {
+      const hasRound7Lesson = ROUND7_OLD_WORLD_LESSONS.some((w) => {
+        const world = WORLDS.find((x) => x.id === w);
+        return world ? world.lessons.slice(OLD_LESSON_COUNT).some((l) => savedLessons[l.id]?.completed === true) : false;
+      });
+      legacyDone = hasRound7Lesson
+        ? []
+        : ROUND7_OLD_WORLD_LESSONS.filter((w) => {
+            const world = WORLDS.find((x) => x.id === w);
+            return world ? world.lessons.slice(0, OLD_LESSON_COUNT).every((l) => savedLessons[l.id]?.completed === true) : false;
+          });
+    }
     const pets = cleanPets((parsed as { pets?: unknown }).pets);
     const active = (parsed as { activePet?: unknown }).activePet;
     const activePet = isPetId(active) && pets.includes(active) ? active : null;
@@ -86,6 +115,7 @@ export function loadSave(storage: StorageLike | null, now: number = Date.now()):
       createdAt: typeof parsed.createdAt === 'number' ? parsed.createdAt : now,
       pets,
       activePet,
+      legacyDone,
     };
   } catch {
     return fresh;
@@ -148,6 +178,7 @@ export function isLessonCompleted(state: SaveState, lessonId: LessonId): boolean
 export function isWorldCompleted(state: SaveState, worldId: WorldId): boolean {
   const world = WORLDS.find((w) => w.id === worldId);
   if (!world) return false;
+  if (state.legacyDone?.includes(worldId)) return true;
   return world.lessons.every((l) => state.lessons[l.id]?.completed === true);
 }
 

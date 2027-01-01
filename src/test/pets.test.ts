@@ -118,7 +118,7 @@ describe('the pet collection', () => {
     }
   });
 
-  it('finishing all lessons earns all 18 eggs (lessons and world ends line up)', () => {
+  it('finishing all lessons earns all 24 eggs (lessons and world ends line up)', () => {
     let save = createDefaultSave();
     const seen: PetId[] = [];
     for (const lesson of LESSONS) {
@@ -135,8 +135,8 @@ describe('the pet collection', () => {
   });
 
   it('hatches an egg into the Pet Book and lets the kid pick who walks beside Pip', () => {
-    // Finish world 1 (5 lessons): Taffy (5 lessons) and Gumdrop (Candy Cove done) are both waiting.
-    let save = complete(createDefaultSave(), lessonIds.slice(0, 5));
+    // Finish world 1 (all 8 lessons): Taffy (5 lessons) and Gumdrop (Candy Cove done) are both waiting.
+    let save = complete(createDefaultSave(), worldLessonIds('candy'));
     expect(pendingEggs(save)).toEqual(['taffy', 'gumdrop']);
     expect(ownedPets(save)).toEqual([]);
     expect(activePetId(save)).toBeNull();
@@ -169,7 +169,7 @@ describe('the pet collection', () => {
 
   it('keeps the pets and the chosen pet after a reload', () => {
     const storage = memoryStorage();
-    let save = complete(createDefaultSave(1000), lessonIds.slice(0, 5));
+    let save = complete(createDefaultSave(1000), worldLessonIds('candy'));
     save = hatchPet(save, 'taffy');
     save = hatchPet(save, 'gumdrop');
     save = chooseActivePet(save, 'taffy');
@@ -178,7 +178,7 @@ describe('the pet collection', () => {
     const reloaded = loadSave(storage);
     expect(ownedPets(reloaded)).toEqual(['taffy', 'gumdrop']);
     expect(activePetId(reloaded)).toBe('taffy');
-    expect(completedCountSafe(reloaded)).toBe(5);
+    expect(completedCountSafe(reloaded)).toBe(8);
     expect(pendingEggs(reloaded)).toEqual([]);
   });
 
