@@ -1,5 +1,6 @@
 import { useId } from 'react';
-import { getActivePipOutfit, type OutfitId } from '../game/home';
+import { getActivePipOutfit, normalizeWear, type OutfitId, type WornOutfits } from '../game/home';
+import { BackClothes, BottomClothes, FaceClothes, FrontExtras, HeadClothes, ShoeClothes, TopClothes } from './PipClothes';
 
 export type MathlingPose = 'idle' | 'think' | 'happy' | 'kind' | 'shrug' | 'wave' | 'hop' | 'cheer' | 'sleepy';
 
@@ -10,8 +11,8 @@ type Props = {
   title?: string;
   /** How much extra growth from yummies, 0..0.16. Makes Pip a little bigger. */
   feed?: number;
-  /** Round 38 outfit. Leave out to use the active profile's outfit. */
-  outfit?: OutfitId | null;
+  /** Round 38/41 clothes. One piece, a wear map, or leave out to use the active profile's clothes. */
+  outfit?: WornOutfits | OutfitId | null;
 };
 
 function starPath(cx: number, cy: number, outer: number, inner: number, points = 5): string {
@@ -34,7 +35,7 @@ function sparklePath(cx: number, cy: number, r: number): string {
  */
 export function Mathling({ stage, pose = 'idle', className = '', title, feed = 0, outfit }: Props) {
   const uid = useId().replace(/:/g, '');
-  const wornOutfit = outfit === undefined ? getActivePipOutfit() : outfit;
+  const wornOutfit = outfit === undefined ? getActivePipOutfit() : normalizeWear(outfit);
   const s = Math.max(0, Math.min(5, stage));
   const rx = 61 + s * 3.2;
   const ry = 57 + s *2.8;
@@ -192,24 +193,8 @@ export function Mathling({ stage, pose = 'idle', className = '', title, feed = 0
             </g>
           )}
 
-          {/* star cape flows behind the body */}
-          {wornOutfit === 'star-cape' && (
-            <g className="mathling__outfit mathling__outfit--star-cape">
-              <path
-                d={`M${130 - rx + 8} ${top + 34} Q${130 - rx - 34} ${cy + 8} ${130 - rx - 40} ${cy + ry + 18} Q130 ${cy + ry + 34} ${130 + rx + 40} ${cy + ry + 18} Q${130 + rx + 34} ${cy + 8} ${130 + rx - 8} ${top + 34} Z`}
-                fill="#6C63D9"
-                stroke="#41379B"
-                strokeWidth="4"
-                strokeLinejoin="round"
-              />
-              <path d={`M${130 - rx - 18} ${cy + ry + 6} Q${130 - rx - 10} ${cy + 18} ${130 - rx - 2} ${top + 48}`} stroke="#8F87F0" strokeWidth="4" fill="none" strokeLinecap="round" />
-              <path d={`M${130 + rx + 18} ${cy + ry + 6} Q${130 + rx + 10} ${cy + 18} ${130 + rx + 2} ${top + 48}`} stroke="#8F87F0" strokeWidth="4" fill="none" strokeLinecap="round" />
-              <path d={starPath(130 - rx - 24, cy + ry + 2, 10, 4.5)} fill="#FFD45C" stroke="#D9952B" strokeWidth="2" />
-              <path d={starPath(130 + rx + 24, cy + ry + 2, 10, 4.5)} fill="#FFD45C" stroke="#D9952B" strokeWidth="2" />
-              <path d={starPath(130 - rx - 28, cy + 6, 6, 2.8)} fill="#FFF3B8" />
-              <path d={starPath(130 + rx + 28, cy + 6, 6, 2.8)} fill="#FFF3B8" />
-            </g>
-          )}
+          {/* Round 41: back clothes flow behind the body */}
+          <BackClothes wear={wornOutfit} rx={rx} ry={ry} cy={cy} top={top} s={s} />
 
           {/* arms behind body edge */}
           <g className="mathling__arms">
@@ -235,6 +220,11 @@ export function Mathling({ stage, pose = 'idle', className = '', title, feed = 0
             <ellipse cx="130" cy={cy + 30} rx={30 + s * 1.6} ry={25 + s * 1.2} fill={`url(#${bellyGrad})`} />
             <path d={starPath(130, cy + 31, 12 + s * 1.2, 5.5 + s * 0.5)} fill="#FFC83D" />
           </g>
+
+          {/* Round 41: bottoms, shoes and tops */}
+          <BottomClothes wear={wornOutfit} rx={rx} ry={ry} cy={cy} top={top} s={s} />
+          <ShoeClothes wear={wornOutfit} rx={rx} ry={ry} cy={cy} top={top} s={s} />
+          <TopClothes wear={wornOutfit} rx={rx} ry={ry} cy={cy} top={top} s={s} />
 
           {/* cheeks */}
           {s >= 1 && (
@@ -315,6 +305,9 @@ export function Mathling({ stage, pose = 'idle', className = '', title, feed = 0
             <path d={`M${130 - 13} ${cy + 16} Q130 ${cy + 30} ${130 + 13} ${cy + 16}`} stroke="#7A3B2E" strokeWidth="5" strokeLinecap="round" fill="none" />
           )}
 
+          {/* Round 41: glasses, masks and hats */}
+          <FaceClothes wear={wornOutfit} rx={rx} ry={ry} cy={cy} top={top} s={s} />
+
           {/* candy flower (stage 3+) */}
           {s >= 3 && (
             <g transform={`translate(${130 - rx + 36} ${top + 2}) rotate(-12)`}>
@@ -328,82 +321,11 @@ export function Mathling({ stage, pose = 'idle', className = '', title, feed = 0
             </g>
           )}
 
-          {/* Round 38: Pip's outfits */}
-          {wornOutfit === 'sunhat' && (
-            <g className="mathling__outfit mathling__outfit--sunhat">
-              <ellipse cx="130" cy={top + 18} rx={rx + 26} ry="13" fill="#FFE08A" stroke="#D9952B" strokeWidth="4" />
-              <path d={`M${130 - 37} ${top + 14} Q${130 - 34} ${top - 22} 130 ${top - 26} Q${130 + 34} ${top - 22} ${130 + 37} ${top + 14} Z`} fill="#FFE9A8" stroke="#D9952B" strokeWidth="4" strokeLinejoin="round" />
-              <path d={`M${130 - 37} ${top + 8} Q130 ${top + 14} ${130 + 37} ${top + 8}`} stroke="#F08A5D" strokeWidth="6" fill="none" strokeLinecap="round" />
-              <circle cx={130 + 27} cy={top + 9} r="6" fill="#FF7C8D" stroke="#C9557A" strokeWidth="2.5" />
-            </g>
-          )}
+          {/* Round 41: hats and helmets on top */}
+          <HeadClothes wear={wornOutfit} rx={rx} ry={ry} cy={cy} top={top} s={s} />
 
-          {wornOutfit === 'scarf' && (
-            <g className="mathling__outfit mathling__outfit--scarf">
-              <path
-                d={`M${130 - rx + 4} ${cy + ry - 34} Q130 ${cy + ry - 22} ${130 + rx - 4} ${cy + ry - 34} L${130 + rx - 2} ${cy + ry - 14} Q130 ${cy + ry - 2} ${130 - rx + 2} ${cy + ry - 14} Z`}
-                fill="#7ADDBD"
-                stroke="#2E9A7C"
-                strokeWidth="4"
-                strokeLinejoin="round"
-              />
-              <path d={`M${130 - rx + 8} ${cy + ry - 27} Q130 ${cy + ry - 16} ${130 + rx - 8} ${cy + ry - 27}`} stroke="#FFF3D6" strokeWidth="4" fill="none" opacity="0.85" />
-              <path
-                d={`M${130 + rx - 18} ${cy + ry - 22} Q${130 + rx + 4} ${cy + ry - 10} ${130 + rx + 10} ${cy + ry + 10} L${130 + rx - 2} ${cy + ry + 14} Q${130 + rx - 8} ${cy + ry - 2} ${130 + rx - 24} ${cy + ry - 10} Z`}
-                fill="#7ADDBD"
-                stroke="#2E9A7C"
-                strokeWidth="4"
-                strokeLinejoin="round"
-              />
-              <path d={`M${130 + rx + 4} ${cy + ry + 10} l-2 8 M${130 + rx + 10} ${cy + ry + 8} l0 8`} stroke="#2E9A7C" strokeWidth="3" strokeLinecap="round" />
-            </g>
-          )}
-
-          {wornOutfit === 'flower-crown' && (
-            <g className="mathling__outfit mathling__outfit--flower-crown">
-              {[
-                { x: 130 - rx * 0.62, y: top + 18, c: '#FF8FB0', s: '#D9547A' },
-                { x: 130 - rx * 0.3, y: top + 8, c: '#FFD45C', s: '#D9952B' },
-                { x: 130, y: top + 5, c: '#FF9B6A', s: '#D96B3B' },
-                { x: 130 + rx * 0.3, y: top + 8, c: '#FFD45C', s: '#D9952B' },
-                { x: 130 + rx * 0.62, y: top + 18, c: '#A9B8FF', s: '#5C7EDB' },
-              ].map((f, i) => (
-                <g key={i}>
-                  <ellipse cx={f.x} cy={f.y + 11} rx="9" ry="5" fill="#7ADDBD" stroke="#2E9A7C" strokeWidth="2.5" transform={`rotate(${i < 2 ? -24 : 24} ${f.x} ${f.y + 11})`} />
-                  {[0, 1, 2, 3, 4].map((p) => {
-                    const a = (Math.PI * 2 * p) / 5 - Math.PI / 2;
-                    return <circle key={p} cx={f.x + Math.cos(a) * 8} cy={f.y + Math.sin(a) * 8} r="6.5" fill={f.c} stroke={f.s} strokeWidth="2.2" />;
-                  })}
-                  <circle cx={f.x} cy={f.y} r="5.5" fill="#FFE066" stroke="#D9952B" strokeWidth="2.2" />
-                </g>
-              ))}
-            </g>
-          )}
-
-          {wornOutfit === 'wizard-hat' && (
-            <g className="mathling__outfit mathling__outfit--wizard-hat">
-              <ellipse cx="130" cy={top + 14} rx={rx + 20} ry="12" fill="#7A5CD6" stroke="#4B2E9E" strokeWidth="4" />
-              <path
-                d={`M${130 - 43} ${top + 12} Q${130 - 26} ${top - 28} ${130 + 12} ${top - 82} Q${130 + 26} ${top - 30} ${130 + 43} ${top + 12} Q130 ${top + 22} ${130 - 43} ${top + 12} Z`}
-                fill="#8B6BE8"
-                stroke="#4B2E9E"
-                strokeWidth="4"
-                strokeLinejoin="round"
-              />
-              <path d={`M${130 - 40} ${top + 4} Q130 ${top + 14} ${130 + 40} ${top + 4}`} stroke="#FFD45C" strokeWidth="6" fill="none" />
-              <path d={starPath(130 + 4, top - 34, 9, 4)} fill="#FFD45C" stroke="#D9952B" strokeWidth="2" />
-              <path d={starPath(130 - 15, top - 16, 5, 2.3)} fill="#FFD45C" />
-              <path d={starPath(130 + 18, top - 10, 4.5, 2)} fill="#FFD45C" />
-              <circle cx={130 + 12} cy={top - 82} r="5" fill="#FFD45C" stroke="#D9952B" strokeWidth="2.5" />
-            </g>
-          )}
-
-          {wornOutfit === 'star-cape' && (
-            <g className="mathling__outfit mathling__outfit--star-cape-clasp">
-              <path d={`M${130 - 26} ${top + 40} Q130 ${top + 58} ${130 + 26} ${top + 40}`} stroke="#FFD45C" strokeWidth="6" fill="none" strokeLinecap="round" />
-              <path d={starPath(130, top + 46, 11, 5)} fill="#FFD45C" stroke="#D9952B" strokeWidth="3" />
-            </g>
-          )}
+          {/* Round 41: held things and cape clasp */}
+          <FrontExtras wear={wornOutfit} rx={rx} ry={ry} cy={cy} top={top} s={s} />
         </g>
 
         {/* sparkles (stage 5) */}
