@@ -1,8 +1,9 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { PETS, type PetId } from '../game/pet-data';
 import { activePetId, ownedPets, petCountLabel } from '../game/pets';
+import { DEFAULT_PIP_VOICE, PIP_VOICES, type PipVoiceId } from '../game/pip-voice';
 import type { SaveState } from '../game/storage';
-import { listVoiceChoices, previewVoice, sfx, subscribeVoices, type VoiceChoice } from '../game/audio';
+import { listVoiceChoices, previewPipVoice, previewVoice, sfx, subscribeVoices, type VoiceChoice } from '../game/audio';
 import { BackButton, MuteButton, StarIcon } from './Controls';
 import { PetArt } from './PetArt';
 
@@ -11,16 +12,37 @@ type Props = {
   onBack: () => void;
   onChoose: (petId: PetId | null) => void;
   onChooseVoice: (voice: string | null) => void;
+  onChoosePipVoice: (voice: PipVoiceId) => void;
   onToggleMute: () => void;
 };
 
 /** The Pet Book: every Mathling to collect, the ones she has and the silhouettes still to meet. */
-export function PetBookScreen({ save, onBack, onChoose, onChooseVoice, onToggleMute }: Props) {
+export function PetBookScreen({ save, onBack, onChoose, onChooseVoice, onChoosePipVoice, onToggleMute }: Props) {
   const owned = ownedPets(save);
   const active = activePetId(save);
   const [voices, setVoices] = useState<VoiceChoice[]>(() => listVoiceChoices());
+  const [playingPip, setPlayingPip] = useState<PipVoiceId | null>(null);
+  const sampleTimer = useRef<number | null>(null);
+  const chosenPip = save.pipVoice ?? DEFAULT_PIP_VOICE;
 
   useEffect(() => subscribeVoices(setVoices), []);
+  useEffect(() => () => {
+    if (sampleTimer.current !== null) window.clearTimeout(sampleTimer.current);
+  }, []);
+
+  const playPipSample = (id: PipVoiceId) => {
+    const ok = previewPipVoice(id, save.voice ?? null);
+    if (!ok) {
+      setPlayingPip(null);
+      return;
+    }
+    setPlayingPip(id);
+    if (sampleTimer.current !== null) window.clearTimeout(sampleTimer.current);
+    sampleTimer.current = window.setTimeout(() => {
+      sampleTimer.current = null;
+      setPlayingPip(null);
+    }, 2300);
+  };
 
   const pick = (id: PetId | null) => {
     if (id) sfx.petCall(id);
@@ -54,7 +76,58 @@ export function PetBookScreen({ save, onBack, onChoose, onChooseVoice, onToggleM
         <section className="r16-voice" aria-label="Voice" data-panel="voice">
           <div className="r16-voice__head">
             <h2 className="r16-voice__title">Voice</h2>
-            <p className="r16-voice__note">Hear a voice, then pick it for Pip.</p>
+            <p className="r16-voice__note">Pick Pip's voice, then choose a device voice.</p>
+          </div>
+          <div className="r31-pipvoices" role="group" aria-label="Pip voice style">
+            <div className="r31-pipvoices__head">
+              <h3 className="r31-pipvoices__title">Pip's voice</h3>
+              <p className="r31-pipvoices__note">Pick how Pip sounds.</p>
+            </div>
+            <div className="r31-pipvoices__list">
+              {PIP_VOICES.map((v) => {
+                const chosen = chosenPip === v.id;
+                const playing = playingPip === v.id;
+                return (
+                  <div
+                    key={v.id}
+                    className={`r31-pipvoice ${chosen ? 'is-on' : ''} ${playing ? 'is-playing' : ''}`}
+                    data-pip-voice={v.id}
+                  >
+                    <div className="r31-pipvoice__text">
+                      <span className="r31-pipvoice__name">{v.name}</span>
+                      <span className="r31-pipvoice__note">{v.note}</span>
+                    </div>
+                    <div className="r31-pipvoice__actions">
+                      <button
+                        type="button"
+                        className="r31-pipvoice__sample"
+                        onClick={() => playPipSample(v.id)}
+                        data-action="play-pip-voice"
+                        aria-label={`Hear a sample of ${v.name}`}
+                        aria-pressed={playing}
+                      >
+                        {playing ? (
+                          <>
+                            <span className="r31-pipvoice__bars" aria-hidden="true"><i /><i /><i /></span>
+                            Playing...
+                          </>
+                        ) : 'Hear sample'}
+                      </button>
+                      <button
+                        type="button"
+                        className={`r31-pipvoice__pick ${chosen ? 'is-on' : ''}`}
+                        onClick={() => onChoosePipVoice(v.id)}
+                        data-action="pick-pip-voice"
+                        aria-pressed={chosen}
+                        aria-label={`Pick ${v.name} for Pip`}
+                      >
+                        {chosen ? 'Using' : 'Pick'}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
           {voices.length === 0 ? (
             <p className="r16-voice__empty">No voices on this device yet.</p>

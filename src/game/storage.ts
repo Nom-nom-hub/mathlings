@@ -1,5 +1,6 @@
 import { LESSONS, WORLDS } from './curriculum';
 import { PETS, isPetId, type PetId } from './pet-data';
+import { cleanPipVoice, type PipVoiceId } from './pip-voice';
 import type { LessonId, WorldId } from './types';
 
 export const SAVE_KEY = 'mathlings.save.v1';
@@ -21,6 +22,8 @@ export type SaveState = {
   activePet: PetId | null;
   /** The voice the parent picked for Pip. Null means use the best voice on this device. */
   voice?: string | null;
+  /** Round 31: the Pip voice style picked for this profile. */
+  pipVoice?: PipVoiceId;
   /**
    * Worlds finished before round 7 added new lessons to them. A world listed here stays
    * finished, so old saves keep their map open. The new lessons still show as not done.
@@ -48,6 +51,7 @@ export function createDefaultSave(now: number = Date.now()): SaveState {
     pets: [],
     activePet: null,
     voice: null,
+    pipVoice: 'storyteller',
     legacyDone: [],
   };
 }
@@ -110,6 +114,7 @@ export function sanitizeSave(input: unknown, now: number = Date.now()): SaveStat
       pets,
       activePet,
       voice: typeof parsed.voice === 'string' && parsed.voice.trim() ? parsed.voice.trim().slice(0, 160) : null,
+      pipVoice: cleanPipVoice((parsed as { pipVoice?: unknown }).pipVoice),
       legacyDone,
     };
   } catch {
@@ -184,6 +189,11 @@ export function setMuted(state: SaveState, muted: boolean): SaveState {
 export function setVoice(state: SaveState, voice: string | null): SaveState {
   const clean = typeof voice === 'string' && voice.trim() ? voice.trim().slice(0, 160) : null;
   return { ...state, voice: clean };
+}
+
+/** Save the Pip voice style for this profile (storyteller or cheerer). */
+export function setPipVoice(state: SaveState, voice: PipVoiceId): SaveState {
+  return { ...state, pipVoice: cleanPipVoice(voice) };
 }
 
 export function completedCount(state: SaveState): number {
