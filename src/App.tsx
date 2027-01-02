@@ -41,8 +41,25 @@ import {
   todayKey,
   type DailyState,
 } from './game/daily';
+import {
+  buyDecor as buyHomeDecor,
+  buyOutfit as buyHomeOutfit,
+  equipOutfit as equipHomeOutfit,
+  getProfileHome,
+  loadHome,
+  markHomeNudge,
+  placeDecor as placeHomeDecor,
+  removeDecor as removeHomeDecor,
+  saveHome,
+  setActivePipOutfit,
+  type DecorId,
+  type HomeState,
+  type OutfitId,
+  type SpotId,
+} from './game/home';
 import { LessonScreen } from './components/LessonScreen';
 import { DailyScreen } from './components/DailyScreen';
+import { HomeRoomScreen } from './components/HomeRoomScreen';
 import { ReadingScreen } from './components/ReadingScreen';
 import { ScienceScreen } from './components/ScienceScreen';
 import { WorldTrailScreen } from './components/WorldTrailScreen';
@@ -63,6 +80,7 @@ type Route =
   | { name: 'lesson'; lessonId: LessonId; run: number; wasCompletedBefore: boolean }
   | { name: 'quickplay' }
   | { name: 'daily' }
+  | { name: 'home-room' }
   | { name: 'petbook' };
 
 function subjectOfWorld(worldId: WorldId): SubjectId {
@@ -83,6 +101,9 @@ export default function App() {
   const dailyRef = useRef<DailyState | null>(null);
   if (dailyRef.current === null) dailyRef.current = loadDaily(storageRef.current ?? null);
   const [daily, setDaily] = useState<DailyState>(dailyRef.current);
+  const homeRef = useRef<HomeState | null>(null);
+  if (homeRef.current === null) homeRef.current = loadHome(storageRef.current ?? null);
+  const [home, setHome] = useState<HomeState>(homeRef.current);
   const [view, setView] = useState<'game' | 'profiles'>(() => (activeProfile(initialRef.current!) ? 'game' : 'profiles'));
   const [route, setRoute] = useState<Route>({ name: 'home' });
   const [celebration, setCelebration] = useState<{ worldId: WorldId } | null>(null);
@@ -90,11 +111,18 @@ export default function App() {
 
   const active = activeProfile(profiles);
   const save: SaveState | null = active ? active.save : null;
+  // Round 38: Pip wears the active profile's outfit everywhere Mathling is drawn.
+  setActivePipOutfit(active ? getProfileHome(home, active.id).outfit : null);
 
   // Daily quests live under their own key, so old saves and profiles stay as they are.
   useEffect(() => {
     saveDaily(storageRef.current ?? null, daily);
   }, [daily]);
+
+  // Pip's Home state also has its own key, so old saves stay as they are.
+  useEffect(() => {
+    saveHome(storageRef.current ?? null, home);
+  }, [home]);
 
   // Every change to any profile is written straight to localStorage, so a reload keeps all progress.
   useEffect(() => {
@@ -143,7 +171,33 @@ export default function App() {
     setDaily((prev) => advanceDailyState(prev, active.id, Date.now()));
   }, [active]);
   const openPetBook = useCallback(() => setRoute({ name: 'petbook' }), []);
+  const openPipHome = useCallback(() => setRoute({ name: 'home-room' }), []);
   const backToHome = useCallback(() => setRoute({ name: 'home' }), []);
+
+  const handleBuyHomeDecor = useCallback((id: DecorId) => {
+    if (!active || !save) return;
+    setHome((prev) => buyHomeDecor(prev, active.id, id, save));
+  }, [active, save]);
+  const handlePlaceHomeDecor = useCallback((itemId: DecorId, spotId: SpotId) => {
+    if (!active) return;
+    setHome((prev) => placeHomeDecor(prev, active.id, itemId, spotId));
+  }, [active]);
+  const handleRemoveHomeDecor = useCallback((spotId: SpotId) => {
+    if (!active) return;
+    setHome((prev) => removeHomeDecor(prev, active.id, spotId));
+  }, [active]);
+  const handleBuyHomeOutfit = useCallback((id: OutfitId) => {
+    if (!active || !save) return;
+    setHome((prev) => buyHomeOutfit(prev, active.id, id, save));
+  }, [active, save]);
+  const handleEquipHomeOutfit = useCallback((id: OutfitId | null) => {
+    if (!active) return;
+    setHome((prev) => equipHomeOutfit(prev, active.id, id));
+  }, [active]);
+  const handleHomeNudge = useCallback(() => {
+    if (!active) return;
+    setHome((prev) => markHomeNudge(prev, active.id));
+  }, [active]);
 
   const handleYum = useCallback((lessonId: LessonId) => {
     changeSave((prev) => addYummies(prev, lessonId, 1));
@@ -293,6 +347,23 @@ export default function App() {
         onToggleMute={toggleMute}
       />
     );
+  } else if (route.name === 'home-room') {
+    screen = (
+      <HomeRoomScreen
+        key={`home-room-${active.id}`}
+        save={save}
+        profileName={active.name}
+        home={getProfileHome(home, active.id)}
+        onBack={backToHome}
+        onBuyDecor={handleBuyHomeDecor}
+        onPlaceDecor={handlePlaceHomeDecor}
+        onRemoveDecor={handleRemoveHomeDecor}
+        onBuyOutfit={handleBuyHomeOutfit}
+        onEquipOutfit={handleEquipHomeOutfit}
+        onNudgeDone={handleHomeNudge}
+        onToggleMute={toggleMute}
+      />
+    );
   } else if (route.name === 'daily') {
     const profileDaily = getProfileDaily(daily, active.id);
     const day = profileDaily.current && profileDaily.current.date === todayKey(Date.now()) ? profileDaily.current : null;
@@ -324,6 +395,7 @@ export default function App() {
           onOpenSubject={openSubject}
           onQuickPlay={openQuickPlay}
           onOpenPetBook={openPetBook}
+          onOpenPipHome={openPipHome}
           onHatchEgg={handleHatchEgg}
           onToggleMute={toggleMute}
         />
@@ -375,6 +447,7 @@ export default function App() {
         onOpenSubject={openSubject}
         onQuickPlay={openQuickPlay}
         onOpenPetBook={openPetBook}
+        onOpenPipHome={openPipHome}
         onHatchEgg={handleHatchEgg}
         onToggleMute={toggleMute}
       />

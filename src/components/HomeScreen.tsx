@@ -16,6 +16,7 @@ import { ArtDoorScene } from './art/ArtScenes';
 import { LifeDoorScene } from './art/LifeScenes';
 import { WorldScene } from './worldArt';
 import { BerryIcon, BoltIcon, MuteButton, StarIcon, StreakIcon } from './Controls';
+import { HouseIcon } from './art/HomeArt';
 
 export type SubjectId = 'math' | 'reading' | 'science' | 'world' | 'art' | 'life';
 
@@ -29,6 +30,7 @@ type Props = {
   onOpenDaily: () => void;
   onQuickPlay: () => void;
   onOpenPetBook: () => void;
+  onOpenPipHome: () => void;
   onHatchEgg: (petId: PetId) => void;
   onToggleMute: () => void;
 };
@@ -39,7 +41,7 @@ const WORLD_TRAIL_WORLDS = WORLDS.filter((w) => w.region === 'world');
 const ART_WORLDS = WORLDS.filter((w) => w.region === 'art');
 const LIFE_WORLDS = WORLDS.filter((w) => w.region === 'life');
 
-export function HomeScreen({ save, profile, onOpenProfiles, onOpenSubject, dailyDone, dailyStreak, onOpenDaily, onQuickPlay, onOpenPetBook, onHatchEgg, onToggleMute }: Props) {
+export function HomeScreen({ save, profile, onOpenProfiles, onOpenSubject, dailyDone, dailyStreak, onOpenDaily, onQuickPlay, onOpenPetBook, onOpenPipHome, onHatchEgg, onToggleMute }: Props) {
   const eggs = pendingEggs(save);
   const buddy = activePetId(save);
   const worldsDone = completedWorlds(save);
@@ -128,9 +130,15 @@ export function HomeScreen({ save, profile, onOpenProfiles, onOpenSubject, daily
       <main className="r14-home__main">
         <section className="r14-hello" aria-label="Pip says hello">
           <div className="r14-hello__pip">
-            <div className="bubble r14-hello__bubble">
-              <strong className="bubble__name">{info.title}</strong>
-              <span>{done ? `You did it, ${profile.name}! Pick any trail!` : `Hi, ${profile.name}! Pick a trail.`}</span>
+            <div className="r38-hello__col">
+              <div className="bubble r14-hello__bubble">
+                <strong className="bubble__name">{info.title}</strong>
+                <span>{done ? `You did it, ${profile.name}! Pick any trail!` : `Hi, ${profile.name}! Pick a trail.`}</span>
+              </div>
+              <button type="button" className="r38-piphome-btn" onClick={onOpenPipHome} data-action="open-pip-home" aria-label="Open Pip's Home">
+                <HouseIcon size={17} />
+                <span>Pip's Home</span>
+              </button>
             </div>
             <div className={`r14-hello__art ${greet ? 'is-greet' : ''}`}>
               <Mathling stage={stage} pose={done ? 'happy' : 'idle'} feed={feed} title={`${info.title}, your Mathling`} />
