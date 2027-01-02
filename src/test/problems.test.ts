@@ -116,12 +116,12 @@ describe('checkAnswer', () => {
 });
 
 describe('worlds and curriculum', () => {
-  it('has 54 worlds: every world has 8 lessons, 432 lessons in total', () => {
-    expect(WORLDS).toHaveLength(54);
-    expect(MATH_WORLDS).toHaveLength(24);
-    expect(LESSONS).toHaveLength(432);
-    expect(IDS).toHaveLength(192);
-    expect(new Set(LESSONS.map((l) => l.id)).size).toBe(432);
+  it('has 59 worlds: every world has 8 lessons, 472 lessons in total', () => {
+    expect(WORLDS).toHaveLength(59);
+    expect(MATH_WORLDS).toHaveLength(29);
+    expect(LESSONS).toHaveLength(472);
+    expect(IDS).toHaveLength(232);
+    expect(new Set(LESSONS.map((l) => l.id)).size).toBe(472);
     for (const world of WORLDS) {
       expect(world.lessons).toHaveLength(8);
       world.lessons.forEach((lesson, i) => {
@@ -184,6 +184,11 @@ describe('worlds and curriculum', () => {
       'step-by-step',
       'chance-and-data',
       'big-numbers-patterns',
+      'fraction-forest',
+      'decimal-dunes',
+      'minus-meadow',
+      'pattern-peak',
+      'chance-cove',
     ]);
   });
 
@@ -239,7 +244,7 @@ describe('generateProblem', () => {
         }
       }
     }
-    expect(count).toBe(192 * 3 * 30);
+    expect(count).toBe(232 * 3 * 30);
   });
 
   it('is deterministic for a given seed', () => {
