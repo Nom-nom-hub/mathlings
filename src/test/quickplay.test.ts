@@ -27,9 +27,9 @@ function saveWithCompleted(ids: string[]): SaveState {
 const doneWorlds = (upTo: number) => WORLDS.slice(0, upTo).flatMap((w) => w.lessons.map((l) => l.id));
 
 describe('Quick Play', () => {
-  it('draws from all 20 math worlds from the first minute, with no locks', () => {
+  it('draws from all 29 math worlds from the first minute, with no locks', () => {
     const mathIds = WORLDS.filter((w) => w.region !== 'woods' && w.region !== 'science' && w.region !== 'world' && w.region !== 'art' && w.region !== 'life').map((w) => w.id);
-    expect(mathIds).toHaveLength(24);
+    expect(mathIds).toHaveLength(29);
     const fresh = createQuickPlay(saveWithCompleted([]), 1);
     expect(fresh.poolWorlds).toEqual(mathIds);
     let state = fresh;
@@ -43,7 +43,7 @@ describe('Quick Play', () => {
       expect(out.result).toBe('correct');
       state = out.next;
     }
-    // Progress never changes the pool: a save with worlds done still has all 20 math worlds.
+    // Progress never changes the pool: a save with worlds done still has all 29 math worlds.
     const all = createQuickPlay(saveWithCompleted(doneWorlds(WORLDS.length)), 4);
     expect(all.poolWorlds).toEqual(mathIds);
   });
