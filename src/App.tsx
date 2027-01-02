@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MATH_WORLDS, WORLDS, getLesson, getWorld } from './game/curriculum';
-import { setAudioMuted, setChosenVoice, sfx } from './game/audio';
+import { cleanPipVoice, type PipVoiceId } from './game/pip-voice';
+import { setAudioMuted, setChosenVoice, setPipVoiceStyle, sfx } from './game/audio';
 import { chooseActivePet, hatchPet } from './game/pets';
 import type { PetId } from './game/pet-data';
 import {
@@ -11,6 +12,7 @@ import {
   isWorldCompleted,
   nextLessonInWorldAfter,
   setMuted,
+  setPipVoice,
   setVoice,
   type SaveState,
   type StorageLike,
@@ -78,6 +80,7 @@ export default function App() {
     const activeSave = activeProfile(profiles)?.save;
     setAudioMuted(activeSave?.muted ?? false);
     setChosenVoice(activeSave?.voice ?? null);
+    setPipVoiceStyle(cleanPipVoice(activeSave?.pipVoice));
   }, [profiles]);
 
   /** Change only the active profile's save. Other profiles keep theirs. */
@@ -178,6 +181,12 @@ export default function App() {
     changeSave((prev) => setVoice(prev, voice));
   }, [changeSave]);
 
+  /** Save the Pip voice style a parent picked in the Pet Book. */
+  const handleChoosePipVoice = useCallback((voice: PipVoiceId) => {
+    setPipVoiceStyle(voice);
+    changeSave((prev) => setPipVoice(prev, voice));
+  }, [changeSave]);
+
   const handleChoosePet = useCallback((petId: PetId | null) => {
     changeSave((prev) => chooseActivePet(prev, petId));
   }, [changeSave]);
@@ -226,6 +235,7 @@ export default function App() {
         onBack={backToHome}
         onChoose={handleChoosePet}
         onChooseVoice={handleChooseVoice}
+        onChoosePipVoice={handleChoosePipVoice}
         onToggleMute={toggleMute}
       />
     );
