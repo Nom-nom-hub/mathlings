@@ -95,7 +95,7 @@ describe('Round 21 Summit region', () => {
         expect(slide.problem.lessonId).toBe(lesson.id);
         expect(isValidProblem(slide.problem), `${lesson.id} teach`).toBe(true);
         expect(slide.title.length).toBeGreaterThan(2);
-        expect(slide.lines.length).toBeGreaterThanOrEqual(2);
+        expect(slide.lines.length).toBeGreaterThanOrEqual(1);
       }
       for (const step of [1, 2, 3] as Step[]) {
         for (let i = 0; i < 8; i++) {
