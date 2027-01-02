@@ -15,7 +15,7 @@ import { WorldTrailDoorScene } from './art/WorldTrailScenes';
 import { ArtDoorScene } from './art/ArtScenes';
 import { LifeDoorScene } from './art/LifeScenes';
 import { WorldScene } from './worldArt';
-import { BerryIcon, BoltIcon, MuteButton, StarIcon } from './Controls';
+import { BerryIcon, BoltIcon, MuteButton, StarIcon, StreakIcon } from './Controls';
 
 export type SubjectId = 'math' | 'reading' | 'science' | 'world' | 'art' | 'life';
 
@@ -24,6 +24,9 @@ type Props = {
   profile: Pick<Profile, 'name' | 'avatar'>;
   onOpenProfiles: () => void;
   onOpenSubject: (subject: SubjectId) => void;
+  dailyDone: boolean;
+  dailyStreak: number;
+  onOpenDaily: () => void;
   onQuickPlay: () => void;
   onOpenPetBook: () => void;
   onHatchEgg: (petId: PetId) => void;
@@ -36,7 +39,7 @@ const WORLD_TRAIL_WORLDS = WORLDS.filter((w) => w.region === 'world');
 const ART_WORLDS = WORLDS.filter((w) => w.region === 'art');
 const LIFE_WORLDS = WORLDS.filter((w) => w.region === 'life');
 
-export function HomeScreen({ save, profile, onOpenProfiles, onOpenSubject, onQuickPlay, onOpenPetBook, onHatchEgg, onToggleMute }: Props) {
+export function HomeScreen({ save, profile, onOpenProfiles, onOpenSubject, dailyDone, dailyStreak, onOpenDaily, onQuickPlay, onOpenPetBook, onHatchEgg, onToggleMute }: Props) {
   const eggs = pendingEggs(save);
   const buddy = activePetId(save);
   const worldsDone = completedWorlds(save);
@@ -134,6 +137,36 @@ export function HomeScreen({ save, profile, onOpenProfiles, onOpenSubject, onQui
             </div>
           </div>
         </section>
+
+        <button
+          type="button"
+          className={`r37-daily-card ${dailyDone ? 'is-done' : ''}`}
+          onClick={onOpenDaily}
+          data-action="open-daily"
+          aria-label={dailyDone ? `Pip's Daily is done for today. Streak: ${dailyStreak} ${dailyStreak === 1 ? 'day' : 'days'}. Open sticker calendar.` : `Pip's Daily: 5 quick questions. Streak: ${dailyStreak} ${dailyStreak === 1 ? 'day' : 'days'}. Open Pip's Daily.`}
+        >
+          <span className="r37-daily-card__art" aria-hidden="true">
+            <Mathling stage={stage} pose={dailyDone ? 'happy' : 'wave'} feed={feed} />
+          </span>
+          <span className="r37-daily-card__body">
+            <span className="r37-daily-card__kicker">Pip's Daily</span>
+            <span className="r37-daily-card__title">{dailyDone ? 'Done for today!' : '5 quick questions'}</span>
+            <span className="r37-daily-card__row">
+              <span className="r37-daily-card__streak">
+                <StreakIcon size={18} />
+                <span>
+                  {dailyStreak} {dailyStreak === 1 ? 'day' : 'days'} in a row
+                </span>
+              </span>
+              <span className="r37-daily-card__go">{dailyDone ? 'See stickers' : "Let's go"}</span>
+            </span>
+          </span>
+          {dailyDone && (
+            <span className="r37-daily-card__tick" aria-hidden="true">
+              <StarIcon size={26} fill="#FFF3A8" stroke="#B87800" />
+            </span>
+          )}
+        </button>
 
         <EggStrip eggs={eggs} onHatch={onHatchEgg} />
 
