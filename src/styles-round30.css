@@ -1,0 +1,59 @@
+/* Round 30: the teach card hugs its content and sits centred between the top
+   bar and the bottom of the screen. The 20px text rhythm, full-width paper
+   band, 42% band cap and single read-aloud button stay. */
+
+/* Centre the card in the whole area below the top bar. */
+.lesson-screen--teach .teach {
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+}
+
+.lesson-screen--teach .r11-teachslot {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 680px;
+  height: auto;
+  min-height: 0;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* No forced height and no fixed bottom: the card height comes from its content. */
+.lesson-screen--teach .teach > .teach-card,
+.lesson-screen--teach .r11-teachslot > .teach-card,
+.lesson-screen--teach .r11-teachghost .teach-card {
+  height: auto;
+  max-height: none;
+  min-height: 0;
+  margin: 0 auto;
+}
+
+/* Keep the band at most 42% of the content-height card in every subject. */
+.lesson-screen--teach .teach-card > .r26-scene.r17-pic,
+.lesson-screen--teach .teach-card > .r17-pic--teach {
+  --r29-band-h: calc(var(--r28-band-cap) * 0.61);
+  height: var(--r29-band-h);
+}
+
+.lesson-screen--teach .teach-card > .r26-scene.r12-teach-card__art {
+  --r29-band-h: calc(var(--r28-band-cap) * 0.76);
+  height: var(--r29-band-h);
+}
+
+.lesson-screen--teach .teach-card > .r26-scene.r12-teach-card__art:has(.r26-worldart) {
+  --r29-band-h: calc(var(--r28-band-cap) * 0.70);
+  height: var(--r29-band-h);
+}
+
+.lesson-screen--teach .teach-card--step > .r26-scene {
+  --r29-band-h: calc(var(--r28-band-cap) * 0.61);
+  height: var(--r29-band-h);
+}
+
+/* Math pictures stay within the same 42% band cap. */
+.lesson-screen--teach .teach-card > .r26-scene .visual-svg {
+  max-height: min(calc(var(--r28-band-cap) - 20px), 235px);
+}
