@@ -11,6 +11,8 @@ import { WORLD_TRAIL_LESSONS } from './world-trail-curriculum';
 import { ART_LESSONS } from './art-curriculum';
 import { LIFE_LESSONS } from './life-curriculum';
 import { generateProblem, mulberry32, type Rng } from './problems';
+import { getActiveLevel, type AgeLevel } from './levels';
+import { levelQuestions, type AnyLesson } from './level-questions';
 import type { Problem, Step } from './types';
 import type { SaveState, StorageLike } from './storage';
 
@@ -312,18 +314,18 @@ function mathStep(save: SaveState): Step {
   return 3;
 }
 
-function makeMathQuestion(save: SaveState, rng: Rng): DailyMathQuestion {
+function makeMathQuestion(save: SaveState, rng: Rng, level: AgeLevel = getActiveLevel()): DailyMathQuestion {
   const lessons = MATH_WORLDS.flatMap((w) => w.lessons);
   const base = mathStep(save);
   // Mixed difficulty: mostly the kid's own step, with a step down or up now and then.
   const roll = rng();
-  const step = Math.max(1, Math.min(3, base + (roll < 0.2 ? -1 : roll > 0.85 ? 1 : 0))) as Step;
+  const step = (level === 'easy' ? 1 : level === 'hard' ? 3 : Math.max(1, Math.min(3, base + (roll < 0.2 ? -1 : roll > 0.85 ? 1 : 0)))) as Step;
   for (let tries = 0; tries < 20; tries++) {
     const at = nearLessonIndex(lessons, save, (l) => l.id, rng);
     const lesson = lessons[at];
     if (!lesson) continue;
     try {
-      const problem = generateProblem(lesson.id, step, rng);
+      const problem = generateProblem(lesson.id, step, rng, level);
       return {
         kind: 'math',
         id: `math-${lesson.id}-${problem.id}`,
@@ -339,7 +341,7 @@ function makeMathQuestion(save: SaveState, rng: Rng): DailyMathQuestion {
     }
   }
   const fallbackLesson = lessons[0];
-  const problem = generateProblem(fallbackLesson.id, step, rng);
+  const problem = generateProblem(fallbackLesson.id, step, rng, level);
   return {
     kind: 'math',
     id: `math-${fallbackLesson.id}-${problem.id}`,
@@ -538,6 +540,7 @@ function makeChoiceQuestion(
   save: SaveState,
   rng: Rng,
   seq: number,
+  level: AgeLevel = getActiveLevel(),
 ): DailyChoiceQuestion | null {
   const pool = SUBJECT_LESSONS[subject] as SourceLesson[];
   if (!Array.isArray(pool) || pool.length === 0) return null;
@@ -545,11 +548,13 @@ function makeChoiceQuestion(
     const at = nearLessonIndex(pool, save, (l) => l.id, rng);
     const lesson = pool[at];
     if (!lesson || !Array.isArray(lesson.questions) || lesson.questions.length === 0) continue;
+    // Round 40: Pip's Daily questions follow the kid's age level too.
+    const questions = levelQuestions<unknown>(subject, lesson as unknown as AnyLesson, level);
     // Try every question in this lesson from a random start, so a missed
     // conversion never blocks the subject.
-    const offset = Math.floor(rng() * lesson.questions.length) % lesson.questions.length;
-    for (let i = 0; i < lesson.questions.length; i++) {
-      const raw = lesson.questions[(offset + i) % lesson.questions.length];
+    const offset = Math.floor(rng() * questions.length) % questions.length;
+    for (let i = 0; i < questions.length; i++) {
+      const raw = questions[(offset + i) % questions.length];
       const q = convertQuestion(subject, lesson, raw);
       if (q) {
         return { ...q, id: `daily-${seq}-${q.id}`.slice(0, 180) };
@@ -560,7 +565,7 @@ function makeChoiceQuestion(
 }
 
 /** Build the five questions for one profile on one date. Same inputs give the same quest. */
-export function generateDailyQuestions(profileId: string, dateKey: string, save: SaveState): DailyQuestion[] {
+export function generateDailyQuestions(profileId: string, dateKey: string, save: SaveState, level: AgeLevel = getActiveLevel()): DailyQuestion[] {
   const rng = mulberry32(hashSeed(`${profileId}|${dateKey}|daily-v1`));
   // Math every day, plus four of the five other subjects. The resting subject
   // turns each day, so every quest spans the whole curriculum and all six
@@ -578,19 +583,19 @@ export function generateDailyQuestions(profileId: string, dateKey: string, save:
   for (let i = 0; i < subjects.length; i++) {
     const subject = subjects[i];
     if (subject === 'math') {
-      questions.push(makeMathQuestion(save, rng));
+      questions.push(makeMathQuestion(save, rng, level));
       continue;
     }
-    const q = makeChoiceQuestion(subject, save, rng, i);
+    const q = makeChoiceQuestion(subject, save, rng, i, level);
     if (q) {
       questions.push(q);
       continue;
     }
     // Local fallback: a math question fills the place so the quest still has five.
-    questions.push(makeMathQuestion(save, rng));
+    questions.push(makeMathQuestion(save, rng, level));
   }
   // Final local safety net: a quest always has five questions.
-  while (questions.length < DAILY_QUESTION_COUNT) questions.push(makeMathQuestion(save, rng));
+  while (questions.length < DAILY_QUESTION_COUNT) questions.push(makeMathQuestion(save, rng, level));
   return questions.slice(0, DAILY_QUESTION_COUNT);
 }
 
@@ -604,13 +609,14 @@ export function ensureDaily(
   profileId: string,
   save: SaveState,
   now: number = Date.now(),
+  level: AgeLevel = getActiveLevel(),
 ): DailyState {
   const key = todayKey(now);
   const profile = getProfileDaily(state, profileId);
   if (profile.current && profile.current.date === key) return state;
   const day: DailyDay = {
     date: key,
-    questions: generateDailyQuestions(profileId, key, save),
+    questions: generateDailyQuestions(profileId, key, save, level),
     index: 0,
     done: false,
   };
