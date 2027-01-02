@@ -188,11 +188,11 @@ describe('Reading Trail curriculum', () => {
 });
 
 describe('Reading Trail pets', () => {
-  it('has 58 pets with 6 reading pets earned at reading world milestones', () => {
-    expect(PETS).toHaveLength(58);
-    expect(PET_IDS).toHaveLength(58);
-    expect(new Set(PETS.map((p) => p.name)).size).toBe(58);
-    expect(new Set(PETS.map((p) => p.talk.join(','))).size).toBe(58);
+  it('has 82 pets with 6 reading pets earned at reading world milestones', () => {
+    expect(PETS).toHaveLength(82);
+    expect(PET_IDS).toHaveLength(82);
+    expect(new Set(PETS.map((p) => p.name)).size).toBe(82);
+    expect(new Set(PETS.map((p) => p.talk.join(','))).size).toBe(82);
     const readingPets = PETS.filter((p) => p.milestone.kind === 'world' && READING_WORLD_IDS.includes(p.milestone.worldId));
     expect(readingPets.map((p) => p.milestone.kind === 'world' && p.milestone.worldId)).toEqual(READING_WORLD_IDS);
     for (const pet of readingPets) {
@@ -214,7 +214,8 @@ describe('Reading Trail pets', () => {
     }
     let save = createDefaultSave();
     for (const lesson of LESSONS) save = complete(save, [lesson.id]);
-    expect(pendingEggs(save)).toHaveLength(58);
+    expect(pendingEggs(save)).toHaveLength(PETS.length - 1);
+    expect(eggEarned(save, 'king')).toBe(false);
   });
 });
 
