@@ -53,9 +53,12 @@ import {
   removeDecor as removeHomeDecor,
   saveHome,
   setActivePipOutfit,
+  takeOffSlot as takeOffHomeSlot,
+  wearOutfit as wearHomeOutfit,
   type DecorId,
   type HomeState,
   type OutfitId,
+  type OutfitSlot,
   type SpotId,
 } from './game/home';
 import { LessonScreen } from './components/LessonScreen';
@@ -117,7 +120,7 @@ export default function App() {
   // Round 40: the generators read the active kid's age level.
   setActiveLevel(active?.level ?? 'medium');
   // Round 38: Pip wears the active profile's outfit everywhere Mathling is drawn.
-  setActivePipOutfit(active ? getProfileHome(home, active.id).outfit : null);
+  setActivePipOutfit(active ? getProfileHome(home, active.id).wear : null);
 
   // Daily quests live under their own key, so old saves and profiles stay as they are.
   useEffect(() => {
@@ -199,6 +202,14 @@ export default function App() {
   const handleEquipHomeOutfit = useCallback((id: OutfitId | null) => {
     if (!active) return;
     setHome((prev) => equipHomeOutfit(prev, active.id, id));
+  }, [active]);
+  const handleWearHomeOutfit = useCallback((id: OutfitId) => {
+    if (!active) return;
+    setHome((prev) => wearHomeOutfit(prev, active.id, id));
+  }, [active]);
+  const handleTakeOffHomeSlot = useCallback((slot: OutfitSlot) => {
+    if (!active) return;
+    setHome((prev) => takeOffHomeSlot(prev, active.id, slot));
   }, [active]);
   const handleHomeNudge = useCallback(() => {
     if (!active) return;
@@ -382,6 +393,8 @@ export default function App() {
         onRemoveDecor={handleRemoveHomeDecor}
         onBuyOutfit={handleBuyHomeOutfit}
         onEquipOutfit={handleEquipHomeOutfit}
+        onWearOutfit={handleWearHomeOutfit}
+        onTakeOffSlot={handleTakeOffHomeSlot}
         onNudgeDone={handleHomeNudge}
         onToggleMute={toggleMute}
       />
