@@ -25,7 +25,6 @@ import './styles-round23.css';
 import './styles-round24.css';
 import './styles-round25.css';
 import './styles-round26.css';
-import './styles-round27.css';
 import './styles-round28.css';
 import './styles-round29.css';
 import './styles-round30.css';
@@ -33,6 +32,7 @@ import './styles-round31.css';
 import './styles-round32.css';
 import './styles-round37.css';
 import './styles-round38.css';
+import './styles-round39.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

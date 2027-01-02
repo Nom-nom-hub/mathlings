@@ -7,6 +7,7 @@ import { Mathling } from './Mathling';
 import { ProblemVisual } from './Visual';
 import { SummitStepPicture } from './art/SummitStepPicture';
 import { ReadAloudButton } from './ReadAloudButton';
+import { SayAnotherWay } from './SayAnotherWay';
 
 type Props = {
   lesson: Lesson;
@@ -71,7 +72,10 @@ function TeachCardContent({
         ))}
       </ul>
 
-      <ReadAloudButton text={readText} />
+      <div className="r39-teach-tools">
+        <ReadAloudButton text={readText} />
+        {!ghost && <SayAnotherWay subject="Math" text={readText} cacheKey={`${lesson.id}|${slideIndex}`} />}
+      </div>
 
       <div className="teach-actions">
         <div className="teach-dots" aria-hidden="true">
