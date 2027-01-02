@@ -23,6 +23,7 @@ import { TeachView } from './LessonTeach';
 import { Mathling } from './Mathling';
 import { usePipPose } from './usePipPose';
 import { ProblemVisual } from './Visual';
+import type { AgeLevel } from '../game/levels';
 
 type Props = {
   lesson: Lesson;
@@ -34,6 +35,7 @@ type Props = {
   onToggleMute: () => void;
   /** True when this lesson was already finished before this attempt. */
   wasCompletedBefore: boolean;
+  level: AgeLevel;
 };
 
 type Step = { name: 'teach'; slide: number } | { name: 'practice' } | { name: 'growth' };
@@ -49,6 +51,7 @@ export function LessonScreen({
   onNextLesson,
   onToggleMute,
   wasCompletedBefore,
+  level,
 }: Props) {
   const seedRef = useRef<number>((Date.now() ^ Math.floor(Math.random() * 1_000_000_000)) >>> 0);
   const rngState = useRef<number>(seedRef.current);
@@ -58,7 +61,7 @@ export function LessonScreen({
   }, []);
 
   const [step, setStep] = useState<Step>({ name: 'teach', slide: 0 });
-  const [session, setSession] = useState<LessonSession>(() => createSession(lesson.id, seedRef.current));
+  const [session, setSession] = useState<LessonSession>(() => createSession(lesson.id, seedRef.current, level));
   const [typed, setTyped] = useState('');
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [helpStep, setHelpStep] = useState(0);
@@ -286,6 +289,7 @@ export function LessonScreen({
         onBack={onBack}
         onNext={nextSlide}
         onToggleMute={onToggleMute}
+        level={level}
       />
     );
   }
@@ -296,7 +300,8 @@ export function LessonScreen({
   const isStretch = session.phase === 'stretch' && !session.onFollowUp;
   const isChallenge = (session.phase === 'challenge' || isStretch) && !session.onFollowUp;
   const locked = !!feedback || session.awaiting !== 'answer';
-  const showVisual = !isChallenge || hintShown || !!feedback;
+  // Round 40: Hard hides the picture until the kid tries, and only shows help after a slip.
+  const showVisual = level === 'hard' ? hintShown || !!feedback : !isChallenge || hintShown || !!feedback;
   // Hands-on drag and tap play replaces the static picture on guided and follow-up problems.
   const handsOn = !isChallenge && supportsHandsOn(shown) && !answeredRight;
   const buddyStage = Math.max(prevStage, completedCount(save));
@@ -342,7 +347,7 @@ export function LessonScreen({
 
         <section className="play">
           {helpMode && help ? (
-            <HelpCard help={help} helpStep={helpStep} onNext={advanceHelp} />
+            <HelpCard help={help} helpStep={helpStep} onNext={advanceHelp} level={level} />
           ) : (
             <div key={`${shown.id}-${session.onFollowUp ? 'f' : 'g'}-${session.slot}`} className={`card problem-card r11-card-in ${isChallenge ? 'problem-card--challenge' : ''}`} data-phase={session.phase} data-stretch={isStretch ? 'yes' : 'no'}>
               <div className="problem-card__chips">
@@ -392,17 +397,19 @@ export function LessonScreen({
                 ) : (
                   <div className="problem-visual__hidden">
                     <p>You know how to do this! Work it out in your head.</p>
-                    <button
-                      type="button"
-                      className="btn btn--ghost btn--hint"
-                      onClick={() => {
-                        sfx.tap();
-                        setHintShown(true);
-                      }}
-                      disabled={locked}
-                    >
-                      Show me a picture
-                    </button>
+                    {level !== 'hard' && (
+                      <button
+                        type="button"
+                        className="btn btn--ghost btn--hint"
+                        onClick={() => {
+                          sfx.tap();
+                          setHintShown(true);
+                        }}
+                        disabled={locked}
+                      >
+                        Show me a picture
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
