@@ -1,5 +1,6 @@
 import { createAdaptive, recordResult, type AdaptiveState } from './adaptive';
 import { buildHelp, checkAnswer, generateProblem, generateStretchProblem, mulberry32, type Rng } from './problems';
+import { getActiveLevel, type AgeLevel } from './levels';
 import type { Help, LessonId, Problem, Step } from './types';
 
 export const GUIDED_COUNT = 4;
@@ -11,6 +12,8 @@ export type SessionPhase = 'guided' | 'challenge' | 'stretch' | 'done';
 
 export type LessonSession = {
   lessonId: LessonId;
+  /** Round 40: the age level this lesson is played at. */
+  level: AgeLevel;
   /** Index of the current question slot, 0..LESSON_SLOTS-1. */
   slot: number;
   total: number;
@@ -34,23 +37,26 @@ function phaseForSlot(slot: number): SessionPhase {
 }
 
 /** Problem for a slot: guided/challenge adapt, the last two slots are always stretch. */
-function problemForSlot(lessonId: LessonId, slot: number, adaptiveStep: Step, rng: Rng): Problem {
+function problemForSlot(lessonId: LessonId, slot: number, adaptiveStep: Step, rng: Rng, level: AgeLevel): Problem {
+  const step = level === 'easy' ? 1 : adaptiveStep;
   if (slot >= GUIDED_COUNT + CHALLENGE_COUNT) {
-    return generateStretchProblem(lessonId, rng, (slot - GUIDED_COUNT - CHALLENGE_COUNT) as 0 | 1);
+    return generateStretchProblem(lessonId, rng, (slot - GUIDED_COUNT - CHALLENGE_COUNT) as 0 | 1, level);
   }
-  return generateProblem(lessonId, adaptiveStep, rng);
+  return generateProblem(lessonId, step, rng, level);
 }
 
-export function createSession(lessonId: LessonId, seed: number = Date.now()): LessonSession {
+export function createSession(lessonId: LessonId, seed: number = Date.now(), level: AgeLevel = getActiveLevel()): LessonSession {
   const rng = mulberry32(seed);
   const adaptive = createAdaptive(1);
+  const step = level === 'easy' ? 1 : adaptive.step;
   return {
     lessonId,
+    level,
     slot: 0,
     total: LESSON_SLOTS,
     phase: 'guided',
     adaptive,
-    current: generateProblem(lessonId, adaptive.step, rng),
+    current: generateProblem(lessonId, step, rng, level),
     awaiting: 'answer',
     help: null,
     onFollowUp: false,
@@ -107,7 +113,7 @@ export function submitAnswer(session: LessonSession, given: number | null, rng: 
   }
   return {
     result: 'correct',
-    next: { ...base, current: problemForSlot(session.lessonId, nextSlot, adaptive.step, rng) },
+    next: { ...base, current: problemForSlot(session.lessonId, nextSlot, adaptive.step, rng, session.level) },
   };
 }
 

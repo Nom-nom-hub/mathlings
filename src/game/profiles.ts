@@ -1,5 +1,6 @@
 import { isPetId, type PetId } from './pet-data';
 import { SAVE_KEY, createDefaultSave, sanitizeSave, type SaveState, type StorageLike } from './storage';
+import { cleanAge, cleanLevel, defaultLevel, levelForAge, type AgeLevel } from './levels';
 
 /** Where the list of kid profiles and their saves lives. */
 export const PROFILES_KEY = 'piptrail.profiles.v1';
@@ -16,11 +17,15 @@ export type Profile = {
   avatar: PetId;
   /** This kid's own save: map, stars, pets, active pet and sound setting. */
   save: SaveState;
+  /** Round 40: this kid's age level for the whole game. Old profiles start on Medium. */
+  level: AgeLevel;
+  /** Optional age in years, used to pick the starting level. */
+  age?: number;
 };
 
 export type ProfilesState = {
   version: 1;
-  /** The profile playing right now. Null means the "Who's playing?" picker is showing. */
+  /** The profile playing right now. Null means the \"Who's playing?\" picker is showing. */
   activeId: string | null;
   profiles: Profile[];
 };
@@ -28,6 +33,8 @@ export type ProfilesState = {
 export type ProfileInput = {
   name?: string;
   avatar?: PetId;
+  level?: AgeLevel;
+  age?: number | null;
 };
 
 export function cleanProfileName(value: unknown, fallback = 'Player'): string {
@@ -56,22 +63,27 @@ function makeProfileId(now: number, taken: string[]): string {
 
 function cleanProfile(raw: unknown, now: number, index: number): Profile | null {
   if (!raw || typeof raw !== 'object') return null;
-  const item = raw as { id?: unknown; name?: unknown; avatar?: unknown; save?: unknown };
+  const item = raw as { id?: unknown; name?: unknown; avatar?: unknown; save?: unknown; level?: unknown; age?: unknown };
   const id = typeof item.id === 'string' && item.id.trim() ? item.id.trim().slice(0, 40) : '';
   if (!id) return null;
   const fallbackAvatar = PROFILE_AVATARS[index % PROFILE_AVATARS.length];
+  const age = cleanAge(item.age);
+  // An old profile has no level: it starts on Medium, the difficulty it always had.
+  const level = cleanLevel(item.level) ?? levelForAge(age) ?? 'medium';
   return {
     id,
     name: cleanProfileName(item.name, `Player ${index + 1}`),
     avatar: cleanAvatar(item.avatar, fallbackAvatar),
     save: sanitizeSave(item.save, now) ?? createDefaultSave(now),
+    level,
+    ...(age !== undefined ? { age } : {}),
   };
 }
 
 /**
  * Read every profile. On an older device there is only the one old save: it
  * becomes the first profile, so no stars or pets are lost. A fresh device starts
- * with no profiles and shows "Who's playing?".
+ * with no profiles and shows \"Who's playing?\".
  */
 export function loadProfiles(storage: StorageLike | null, now: number = Date.now()): ProfilesState {
   if (!storage) return emptyProfiles();
@@ -121,7 +133,7 @@ export function loadProfiles(storage: StorageLike | null, now: number = Date.now
       return {
         version: 1,
         activeId: null,
-        profiles: [{ id: 'player-1', name: DEFAULT_PROFILE_NAME, avatar: PROFILE_AVATARS[0], save: oldSave }],
+        profiles: [{ id: 'player-1', name: DEFAULT_PROFILE_NAME, avatar: PROFILE_AVATARS[0], save: oldSave, level: 'medium' }],
       };
     }
   }
@@ -150,7 +162,9 @@ export function addProfile(state: ProfilesState, input: ProfileInput = {}, now: 
   const avatar = cleanAvatar(input.avatar, PROFILE_AVATARS[n % PROFILE_AVATARS.length]);
   const taken = state.profiles.map((p) => p.id);
   let newId = id && !taken.includes(id) ? id : makeProfileId(now, taken);
-  const profile: Profile = { id: newId, name, avatar, save: createDefaultSave(now) };
+  const age = cleanAge(input.age);
+  const level = cleanLevel(input.level) ?? defaultLevel(age);
+  const profile: Profile = { id: newId, name, avatar, save: createDefaultSave(now), level, ...(age !== undefined ? { age } : {}) };
   return { ...state, activeId: newId, profiles: [...state.profiles, profile] };
 }
 
@@ -164,10 +178,14 @@ export function updateProfile(state: ProfilesState, id: string, input: ProfileIn
     ...state,
     profiles: state.profiles.map((p) => {
       if (p.id !== id) return p;
+      const age = input.age === undefined ? p.age : cleanAge(input.age);
+      const level = cleanLevel(input.level) ?? (input.age !== undefined && input.level === undefined ? levelForAge(age) : undefined) ?? p.level;
       return {
         ...p,
         name: input.name === undefined ? p.name : cleanProfileName(input.name, p.name),
         avatar: input.avatar === undefined ? p.avatar : cleanAvatar(input.avatar, p.avatar),
+        level,
+        ...(age !== undefined ? { age } : {}),
       };
     }),
   };

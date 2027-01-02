@@ -5,6 +5,7 @@ import { generateProblem } from './problems-validate';
 import { ROUND21_SPECS } from './problems-round21';
 import { ROUND33_SPECS } from './problems-round33';
 import { stretchComboPrompt } from './round21-math';
+import { getActiveLevel, type AgeLevel } from './levels';
 
 /**
  * Round 21: two stretch questions at the end of every maths lesson.
@@ -19,22 +20,22 @@ function score(p: Problem): number {
   return p.answer * 1000 + p.a + p.b + p.c;
 }
 
-function hardestSpecimen(lessonId: LessonId, rng: Rng, tries = 12): Problem {
+function hardestSpecimen(lessonId: LessonId, rng: Rng, level: AgeLevel, tries = 12): Problem {
   let best: Problem | null = null;
   for (let i = 0; i < tries; i++) {
-    const p = generateProblem(lessonId, 3, rng);
+    const p = generateProblem(lessonId, 3, rng, level);
     if (!best || score(p) > score(best)) best = p;
   }
   return { ...(best as Problem), stretch: true };
 }
 
-function summitStretch(lessonId: LessonId, rng: Rng, index: number): Problem {
-  const first = hardestSpecimen(lessonId, rng, 10);
+function summitStretch(lessonId: LessonId, rng: Rng, index: number, level: AgeLevel): Problem {
+  const first = hardestSpecimen(lessonId, rng, level, 10);
   if (index === 0) return first;
   // Find a different hard specimen for the second stretch question.
   let candidate = first;
   for (let i = 0; i < 20; i++) {
-    const p = generateProblem(lessonId, 3, rng);
+    const p = generateProblem(lessonId, 3, rng, level);
     if (p.prompt !== first.prompt) {
       candidate = p;
       break;
@@ -43,10 +44,10 @@ function summitStretch(lessonId: LessonId, rng: Rng, index: number): Problem {
   return { ...candidate, stretch: true };
 }
 
-function comboStretch(lessonId: LessonId, rng: Rng): Problem {
-  const first = generateProblem(lessonId, 3, rng);
-  let second = generateProblem(lessonId, 3, rng);
-  for (let i = 0; i < 20 && second.prompt === first.prompt; i++) second = generateProblem(lessonId, 3, rng);
+function comboStretch(lessonId: LessonId, rng: Rng, level: AgeLevel): Problem {
+  const first = generateProblem(lessonId, 3, rng, level);
+  let second = generateProblem(lessonId, 3, rng, level);
+  for (let i = 0; i < 20 && second.prompt === first.prompt; i++) second = generateProblem(lessonId, 3, rng, level);
   const p = buildProblem(lessonId, 'summit', first.answer, second.answer, 0, 3, rng, 'stretch-combo');
   return {
     ...p,
@@ -56,10 +57,10 @@ function comboStretch(lessonId: LessonId, rng: Rng): Problem {
 }
 
 /** The stretch question for slot 6 (index 0) or slot 7 (index 1) of a maths lesson. */
-export function generateStretchProblem(lessonId: LessonId, rng: Rng, index: 0 | 1): Problem {
-  if (ROUND21_SPECS[lessonId] || ROUND33_SPECS[lessonId]) return summitStretch(lessonId, rng, index);
-  if (index === 0) return hardestSpecimen(lessonId, rng);
-  return comboStretch(lessonId, rng);
+export function generateStretchProblem(lessonId: LessonId, rng: Rng, index: 0 | 1, level: AgeLevel = getActiveLevel()): Problem {
+  if (ROUND21_SPECS[lessonId] || ROUND33_SPECS[lessonId]) return summitStretch(lessonId, rng, index, level);
+  if (index === 0) return hardestSpecimen(lessonId, rng, level);
+  return comboStretch(lessonId, rng, level);
 }
 
 /** Kept for tests: a fresh RNG for one stretch slot. */
