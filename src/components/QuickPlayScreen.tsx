@@ -31,7 +31,7 @@ const YAY = ['Yum! +1', 'Nummy! +1', 'Munch! +1', 'Delicious! +1'];
 
 /** True when the prompt is a sentence or question, so it does not take an "= ?" after it. */
 function isSentencePrompt(problem: Problem): boolean {
-  if (/\?\s*$/.test(problem.prompt)) return true;
+  if (/[?.]\s*$/.test(problem.prompt) || problem.prompt.includes('=')) return true;
   if (problem.kind === 'mulmissing' || problem.kind === 'compare' || problem.kind === 'fraccompare') return true;
   if (problem.kind === 'hundreds' && problem.variant === 'digit') return true;
   return false;
