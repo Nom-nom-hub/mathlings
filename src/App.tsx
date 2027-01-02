@@ -4,6 +4,7 @@ import { cleanPipVoice, type PipVoiceId } from './game/pip-voice';
 import { setAudioMuted, setChosenVoice, setPipVoiceStyle, sfx } from './game/audio';
 import { chooseActivePet, hatchPet } from './game/pets';
 import type { PetId } from './game/pet-data';
+import { setActiveLevel, type AgeLevel } from './game/levels';
 import {
   addYummies,
   browserStorage,
@@ -113,6 +114,8 @@ export default function App() {
 
   const active = activeProfile(profiles);
   const save: SaveState | null = active ? active.save : null;
+  // Round 40: the generators read the active kid's age level.
+  setActiveLevel(active?.level ?? 'medium');
   // Round 38: Pip wears the active profile's outfit everywhere Mathling is drawn.
   setActivePipOutfit(active ? getProfileHome(home, active.id).outfit : null);
 
@@ -165,7 +168,7 @@ export default function App() {
   const openQuickPlay = useCallback(() => setRoute({ name: 'quickplay' }), []);
   const openDaily = useCallback(() => {
     if (!active || !save) return;
-    setDaily((prev) => ensureDaily(prev, active.id, save, Date.now()));
+    setDaily((prev) => ensureDaily(prev, active.id, save, Date.now(), active.level));
     setRoute({ name: 'daily' });
   }, [active, save]);
   const handleDailyCorrect = useCallback(() => {
@@ -300,6 +303,10 @@ export default function App() {
     setProfiles((prev) => updateProfile(prev, id, input));
   }, []);
 
+  const handleSetLevel = useCallback((id: string, level: AgeLevel) => {
+    setProfiles((prev) => updateProfile(prev, id, { level }));
+  }, []);
+
   const closeProfiles = useCallback(() => setView('game'), []);
 
   let screen: JSX.Element;
@@ -313,6 +320,7 @@ export default function App() {
         onPick={handlePickProfile}
         onCreate={handleCreateProfile}
         onUpdate={handleUpdateProfile}
+        onSetLevel={handleSetLevel}
         onClose={closeProfiles}
       />
     );
@@ -356,6 +364,7 @@ export default function App() {
         key={`teach-pip-${active.id}`}
         save={save}
         profileId={active.id}
+        level={active.level}
         onBack={backToHome}
         onToggleMute={toggleMute}
       />
@@ -403,6 +412,7 @@ export default function App() {
           profile={{ name: active.name, avatar: active.avatar }}
           dailyDone={false}
           dailyStreak={dailyStreak(profileDaily.stickers, Date.now())}
+          level={active.level}
           onOpenDaily={openDaily}
           onOpenProfiles={openProfiles}
           onOpenSubject={openSubject}
@@ -438,6 +448,7 @@ export default function App() {
         key={`${route.lessonId}-${route.run}`}
         lesson={lesson}
         save={save}
+        level={active.level}
         onBack={backFromLesson}
         onYum={handleYum}
         onComplete={handleComplete}
@@ -456,6 +467,7 @@ export default function App() {
         profile={{ name: active.name, avatar: active.avatar }}
         dailyDone={dailyDone}
         dailyStreak={dailyStreak(profileDaily.stickers, Date.now())}
+        level={active.level}
         onOpenDaily={openDaily}
         onOpenProfiles={openProfiles}
         onOpenSubject={openSubject}
