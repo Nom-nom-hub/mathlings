@@ -8,6 +8,7 @@ import { ProblemVisual } from './Visual';
 import { SummitStepPicture } from './art/SummitStepPicture';
 import { ReadAloudButton } from './ReadAloudButton';
 import { SayAnotherWay } from './SayAnotherWay';
+import type { AgeLevel } from '../game/levels';
 
 type Props = {
   lesson: Lesson;
@@ -17,6 +18,7 @@ type Props = {
   onBack: () => void;
   onNext: () => void;
   onToggleMute: () => void;
+  level?: AgeLevel;
 };
 
 /** One teach card. Used for the live slide and for the short slide-out ghost. */
@@ -27,6 +29,7 @@ function TeachCardContent({
   isLast,
   onNext,
   ghost = false,
+  level = 'medium',
 }: {
   lesson: Lesson;
   slide: TeachSlide;
@@ -34,6 +37,7 @@ function TeachCardContent({
   isLast: boolean;
   onNext?: () => void;
   ghost?: boolean;
+  level?: AgeLevel;
 }) {
   const readText = `${slide.title}. ${slide.lines.join(' ')}`;
   return (
@@ -74,7 +78,7 @@ function TeachCardContent({
 
       <div className="r39-teach-tools">
         <ReadAloudButton text={readText} />
-        {!ghost && <SayAnotherWay subject="Math" text={readText} cacheKey={`${lesson.id}|${slideIndex}`} />}
+        {!ghost && level !== 'hard' && <SayAnotherWay subject="Math" text={readText} cacheKey={`${lesson.id}|${slideIndex}`} />}
       </div>
 
       <div className="teach-actions">
@@ -100,7 +104,7 @@ function TeachCardContent({
 }
 
 /** The picture-first teach slides shown before practice. */
-export function TeachView({ lesson, save, slideIndex, stage, onBack, onNext, onToggleMute }: Props) {
+export function TeachView({ lesson, save, slideIndex, stage, onBack, onNext, onToggleMute, level = 'medium' }: Props) {
   const slide = lesson.teach[slideIndex];
   const isLast = slideIndex === lesson.teach.length - 1;
   const lessonStyle = { '--lesson-color': lesson.color, '--lesson-dark': lesson.colorDark } as CSSProperties;
@@ -140,7 +144,7 @@ export function TeachView({ lesson, save, slideIndex, stage, onBack, onNext, onT
 
         <div className="r11-teachslot">
           <section className={`card teach-card r11-card-in ${lesson.picture ? 'teach-card--step' : ''}`} key={`${lesson.id}-${slideIndex}`}>
-            <TeachCardContent lesson={lesson} slide={slide} slideIndex={slideIndex} isLast={isLast} onNext={onNext} />
+            <TeachCardContent lesson={lesson} slide={slide} slideIndex={slideIndex} isLast={isLast} onNext={onNext} level={level} />
           </section>
           {ghost !== null && lesson.teach[ghost] && (
             <div className="r11-teachghost" key={`ghost-${ghost}`} aria-hidden="true">

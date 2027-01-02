@@ -1,6 +1,8 @@
 import type { LessonSession } from '../game/session';
+import type { AgeLevel } from '../game/levels';
 import { ArrowIcon, isSentencePrompt, longPromptStyle } from './LessonParts';
 import { ProblemVisual } from './Visual';
+import { SayAnotherWay } from './SayAnotherWay';
 
 type Help = NonNullable<LessonSession['help']>;
 
@@ -8,10 +10,11 @@ type Props = {
   help: Help;
   helpStep: number;
   onNext: () => void;
+  level?: AgeLevel;
 };
 
 /** The step-by-step "Let's look together" card shown after a wrong answer. */
-export function HelpCard({ help, helpStep, onNext }: Props) {
+export function HelpCard({ help, helpStep, onNext, level = 'medium' }: Props) {
   return (
     <div className="card help-card">
       <div className="help-card__top">
@@ -43,6 +46,11 @@ export function HelpCard({ help, helpStep, onNext }: Props) {
           </li>
         ))}
       </ol>
+      {level === 'hard' && (
+        <div className="r39-teach-tools r40-help-say">
+          <SayAnotherWay subject="Math" text={help.sentence} cacheKey={`${help.problem.id}-help`} />
+        </div>
+      )}
 
       <div className="help-actions">
         <div className="help-dots" aria-hidden="true">
