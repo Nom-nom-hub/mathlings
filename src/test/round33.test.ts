@@ -12,9 +12,21 @@ import { starCount } from '../game/pets';
 import { ProblemVisual } from '../components/Visual';
 import { TeachView } from '../components/LessonTeach';
 import { CHANCE_COVE_LESSONS } from '../game/curriculum-round33';
+import { CANDY_LESSONS, GARDEN_LESSONS } from '../game/curriculum-lessons-a';
+import { ORCHARD_LESSONS, PICNIC_LESSONS } from '../game/curriculum-lessons-b';
+import { BAKERY_LESSONS, MOUNTAIN_LESSONS } from '../game/curriculum-lessons-c';
 
 const noop = () => {};
 const R33_IDS = ROUND33_LESSONS.map((l) => l.id);
+const EARLY_MATH_IDS = new Set(
+  [...CANDY_LESSONS, ...GARDEN_LESSONS, ...ORCHARD_LESSONS, ...PICNIC_LESSONS, ...BAKERY_LESSONS, ...MOUNTAIN_LESSONS].map(
+    (l) => l.id,
+  ),
+);
+const OLDER_MATH_LESSONS = MATH_WORLDS.slice(0, 24)
+  .flatMap((w) => w.lessons)
+  .filter((l) => !EARLY_MATH_IDS.has(l.id));
+const WORKED_MATH_LESSONS = [...OLDER_MATH_LESSONS, ...ROUND33_LESSONS];
 
 describe('Round 33 worlds and curriculum', () => {
   it('adds five worlds after Summit: 29 math worlds, 232 math lessons, 472 lessons in all', () => {
@@ -74,7 +86,9 @@ describe('Round 33 worlds and curriculum', () => {
     }
   });
 
-  it('teaches every new lesson with worked text from its own example and no filler lines', () => {
+  it('teaches all 202 worked maths lessons with real text from their own examples and no filler lines', () => {
+    expect(OLDER_MATH_LESSONS).toHaveLength(162);
+    expect(WORKED_MATH_LESSONS).toHaveLength(202);
     const banned = [
       'Look at the picture first.',
       'Take it one step at a time.',
@@ -130,9 +144,133 @@ describe('Round 33 worlds and curriculum', () => {
       'up',
       'down',
       'mean',
+      'clock',
+      'hour',
+      'minute',
+      'hand',
+      'point',
+      "o'clock",
+      'past',
+      'until',
+      'mirror',
+      'same',
+      'side',
+      'star',
+      'long',
+      'short',
+      'heavy',
+      'light',
+      'measure',
+      'metre',
+      'centimetre',
+      'millimetre',
+      'difference',
+      'cube',
+      'kg',
+      'cm',
+      'mm',
+      'story',
+      'box',
+      'each',
+      'left',
+      'tenth',
+      'hundredth',
+      'dollar',
+      'cent',
+      '%',
+      'quarter',
+      'half',
+      'thermometer',
+      'degree',
+      'drop',
+      'negative',
+      'zero',
+      'ratio',
+      'scale',
+      'km',
+      'recipe',
+      'cost',
+      'price',
+      'fold',
+      'layer',
+      'paper',
+      'square',
+      'power',
+      'copies',
+      'pad',
+      'balance',
+      'missing',
+      'unknown',
+      'map',
+      'step',
+      'across',
+      'column',
+      'row',
+      'treasure',
+      'walk',
+      'north',
+      'south',
+      'east',
+      'west',
+      'event',
+      'fair',
+      'likely',
+      'unlikely',
+      'certain',
+      'impossible',
+      'always',
+      'sometimes',
+      'never',
+      'outcome',
+      'die',
+      'dice',
+      'coin',
+      'spinner',
+      'spin',
+      'bag',
+      'ball',
+      'red',
+      'blue',
+      'outfit',
+      'win',
+      'wins',
+      'pair',
+      'ways',
+      'riddle',
+      'clue',
+      'sequence',
+      'next',
+      'odd',
+      'order',
+      'oldest',
+      'youngest',
+      'true',
+      'false',
+      'if',
+      'then',
+      'chart',
+      'table',
+      'graph',
+      'tally',
+      'bundle',
+      'mark',
+      'bar',
+      'block',
+      'cats',
+      'dogs',
+      'green',
+      'thousands',
+      'hundreds',
+      'tens',
+      'ones',
+      'sum',
+      'product',
+      'gives',
+      'makes',
+      'find',
     ];
     const errors: string[] = [];
-    for (const lesson of ROUND33_LESSONS) {
+    for (const lesson of WORKED_MATH_LESSONS) {
       expect(lesson.teach.map((s) => s.title), lesson.id).toEqual(['What we see', 'How we do it', 'Why']);
       lesson.teach.forEach((slide, stepIndex) => {
         const text = slide.lines.join(' ');
