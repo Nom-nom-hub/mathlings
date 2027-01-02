@@ -1,0 +1,114 @@
+/* Round 27: balance the teach card so it fills the screen.
+   The card keeps its Round 26 order and single read-aloud button, grows to the
+   bottom of the screen, and lets the scene band and picture take the extra room. */
+
+.lesson-screen--teach .teach {
+  align-items: flex-start;
+  justify-content: center;
+  padding: 6px 8px 18px;
+  overflow: hidden;
+}
+
+/* Pip stays out of the way while the card uses the full screen. */
+.lesson-screen--teach .teach__buddy {
+  display: none !important;
+}
+
+.lesson-screen--teach .r11-teachslot {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 680px;
+  height: auto;
+  margin: 0 auto;
+  align-items: flex-start;
+}
+
+.lesson-screen--teach .teach > .teach-card,
+.lesson-screen--teach .r11-teachslot > .teach-card,
+.lesson-screen--teach .r11-teachghost .teach-card {
+  height: calc(100vh - 82px);
+  height: calc(100dvh - 82px);
+  max-height: calc(100vh - 82px);
+  max-height: calc(100dvh - 82px);
+  min-height: 0;
+  margin: 0 auto;
+  justify-content: flex-start;
+  overflow: hidden;
+}
+
+/* The scene band is the flexible part of the card. */
+.lesson-screen--teach .teach-card > .r26-scene,
+.lesson-screen--teach .teach-card > .r17-pic--teach {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 190px;
+  max-height: none;
+  background:
+    radial-gradient(circle at 16% 22%, rgba(255, 255, 255, 0.72) 0 4px, transparent 5px),
+    radial-gradient(circle at 84% 78%, rgba(255, 255, 255, 0.52) 0 5px, transparent 6px),
+    radial-gradient(circle at 80% 18%, rgba(255, 255, 255, 0.45) 0 3px, transparent 4px),
+    radial-gradient(circle at 20% 82%, rgba(255, 255, 255, 0.4) 0 4px, transparent 5px),
+    linear-gradient(180deg, #fff8e7 0%, #ffe9c4 100%);
+}
+
+.lesson-screen--teach .teach-card--step > .r26-scene {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 260px;
+}
+
+/* Trail pictures grow with the band and keep their 5:4 shape. */
+.lesson-screen--teach .teach-card > .r26-scene.r17-pic svg,
+.lesson-screen--teach .teach-card > .r17-pic--teach svg {
+  width: 100% !important;
+  height: auto !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  aspect-ratio: 5 / 4;
+}
+
+/* Reading keeps its square picture, as big as the band allows. */
+.lesson-screen--teach .teach-card > .r26-scene.r12-teach-card__art .r12-pic {
+  width: auto !important;
+  height: 100% !important;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 1;
+}
+
+.lesson-screen--teach .teach-card > .r26-scene.r12-teach-card__art .r26-worldart {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* Math keeps its wide picture, centred in the bigger scene band. */
+.lesson-screen--teach .teach-card > .r26-scene.teach-card__visual {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 190px;
+  padding: 10px 12px;
+}
+
+.lesson-screen--teach .teach-card > .r26-scene .visual-svg {
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* Summit keeps its tall picture, as big as the band allows. */
+.lesson-screen--teach .teach-card--step > .r26-scene .teach-card__picture-art {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 520 / 680;
+}
+
+/* Next stays at the bottom of the card. */
+.lesson-screen--teach .teach-card .r12-next,
+.lesson-screen--teach .teach-card .teach-actions {
+  margin-top: 0;
+}
