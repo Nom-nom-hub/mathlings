@@ -5,6 +5,7 @@ import { ROUND4_SPECS, validRound4 } from './problems-round4';
 import { ROUND5_SPECS, validRound5 } from './problems-round5';
 import { ROUND7_SPECS, validRound7 } from './problems-round7';
 import { ROUND21_SPECS, validRound21 } from './problems-round21';
+import { ROUND33_SPECS, rawForRound33, validRound33 } from './problems-round33';
 
 function validFrac(a: number, b: number, c: number, variant: string | undefined, answer: number): boolean {
   const info = FRAC[fracKey(variant, b, c)];
@@ -180,6 +181,7 @@ export function isValidProblem(problem: Problem): boolean {
   const { lessonId, kind, a, b, c, step, answer, variant } = problem;
   if (!Number.isInteger(a) || !Number.isInteger(b) || !Number.isInteger(c) || a < 0 || b < 0 || c < 0) return false;
   if (!Number.isInteger(answer) || answer < 0 || answer !== calcAnswer(kind, a, b, c, variant)) return false;
+  if (ROUND33_SPECS[lessonId]) return validRound33(lessonId, kind, a, b, c, step, answer, variant);
   if (ROUND21_SPECS[lessonId]) return validRound21(lessonId, kind, a, b, c, step, answer, variant);
   if (kind === 'summit' && variant === 'stretch-combo') {
     return Number.isInteger(a) && Number.isInteger(b) && a >= 0 && b >= 0 && answer === a + b && answer <= 9999;
@@ -233,7 +235,7 @@ export function isValidProblem(problem: Problem): boolean {
 
 export function generateProblem(lessonId: LessonId, step: Step, rng: Rng): Problem {
   for (let tries = 0; tries < 200; tries++) {
-    const raw = rawFor(lessonId, step, rng);
+    const raw = rawForRound33(lessonId, step, rng) ?? rawFor(lessonId, step, rng);
     const problem = buildProblem(lessonId, raw.kind, raw.a, raw.b, raw.c, step, rng, raw.variant);
     if (isValidProblem(problem)) return problem;
   }
