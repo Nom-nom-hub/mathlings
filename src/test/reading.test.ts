@@ -56,9 +56,9 @@ describe('Reading Trail curriculum', () => {
     expect(new Set(READING_LESSONS.map((l) => l.id)).size).toBe(48);
     expect(READING_WORLDS.every((w) => w.lessons.length === 8)).toBe(true);
 
-    expect(WORLDS).toHaveLength(54);
-    expect(LESSONS).toHaveLength(432);
-    expect(MATH_WORLDS).toHaveLength(24);
+    expect(WORLDS).toHaveLength(59);
+    expect(LESSONS).toHaveLength(472);
+    expect(MATH_WORLDS).toHaveLength(29);
     expect(REGIONS.map((r) => r.id)).toEqual(['candy', 'garden', 'mountain', 'shores', 'woods', 'science', 'world', 'art', 'life', 'summit']);
     expect(REGIONS[4].name).toBe('Word Woods');
     expect(REGIONS.find((r) => r.id === 'science')!.name).toBe('Science Trail');
@@ -243,12 +243,12 @@ describe('Reading Trail saves', () => {
     expect(isLessonCompleted(someDone, getReadingWorld('story-time')!.lessons[2].id)).toBe(true);
     for (const world of WORLDS) expect(isWorldOpen(someDone, world.id), world.id).toBe(true);
     for (const lesson of READING_LESSONS) expect(isLessonOpen(someDone, lesson.id), lesson.id).toBe(true);
-    // Finishing all worlds still gives the full 54 stars.
+    // Finishing all worlds still gives the full 59 stars.
     let all = fresh;
     for (const lesson of LESSONS) all = complete(all, [lesson.id]);
-    expect(WORLDS).toHaveLength(54);
-    expect(completedCount(all)).toBe(432);
-    expect(completedWorlds(all)).toBe(54);
+    expect(WORLDS).toHaveLength(59);
+    expect(completedCount(all)).toBe(472);
+    expect(completedWorlds(all)).toBe(59);
   });
 
   it('loads an old save with all progress kept and every lesson open', () => {
@@ -310,7 +310,7 @@ describe('Reading Trail saves', () => {
   it('keeps Quick Play on math worlds only', () => {
     const all = complete(createDefaultSave(), LESSONS.map((l) => l.id));
     const quick = createQuickPlay(all, 5);
-    expect(quick.poolWorlds).toHaveLength(24);
+    expect(quick.poolWorlds).toHaveLength(29);
     for (const id of READING_WORLD_IDS) expect(quick.poolWorlds).not.toContain(id);
     for (const id of ['weather-watch', 'plant-patch', 'my-body', 'light-sound', 'materials-mixing', 'sky-space', 'our-street', 'maps-compass', 'land-water', 'weather-world', 'people-places', 'taking-care', 'all-about-me', 'keeping-clean', 'dressed-ready', 'food-kitchen', 'money-shops', 'getting-along']) expect(quick.poolWorlds).not.toContain(id);
     expect(quick.current.lessonId).not.toMatch(/^(ls|rt|sw|bw|wm|st)-/);
