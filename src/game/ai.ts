@@ -9,6 +9,7 @@
  */
 import { PIP_AI_CONFIG } from './ai-config';
 import { localHint, localQuiz, type PipQuiz, type TeachTopicId } from './teachpip';
+import { getActiveLevel, type AgeLevel } from './levels';
 
 export const PIP_AI_TIMEOUT_MS = 6000;
 export const PIP_AI_LIMITS = {
@@ -106,11 +107,11 @@ async function postWorker(body: Record<string, string>): Promise<unknown | null>
  * Ask the worker for one quiz question, or fall back to the local bank.
  * `avoidQuestion` keeps "Another one" from repeating the current question.
  */
-export async function getPipQuiz(topicId: TeachTopicId, avoidQuestion?: string): Promise<PipQuiz> {
+export async function getPipQuiz(topicId: TeachTopicId, avoidQuestion?: string, level: AgeLevel = getActiveLevel()): Promise<PipQuiz> {
   const raw = await postWorker({ task: 'quiz', topic: topicLabel(topicId) });
   const clean = sanitizeQuiz(raw);
   if (clean && clean.question !== avoidQuestion) return clean;
-  return localQuiz(topicId, avoidQuestion);
+  return localQuiz(topicId, avoidQuestion, level);
 }
 
 function topicLabel(topicId: TeachTopicId): string {
