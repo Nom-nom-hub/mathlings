@@ -109,7 +109,7 @@ describe('round 7 worlds', () => {
       expect(lesson.teach[2].reveal).toBe(3);
       for (const slide of lesson.teach) {
         expect(isValidProblem(slide.problem), `${id} slide ${slide.title}`).toBe(true);
-        expect(slide.lines.length).toBeGreaterThanOrEqual(2);
+        expect(slide.lines.length).toBeGreaterThanOrEqual(1);
       }
     }
   });

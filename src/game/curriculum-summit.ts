@@ -1,4 +1,5 @@
 import { buildProblem, mulberry32 } from './problems';
+import { makeOlderTeachSlide } from './older-teach';
 import { rawForRound21 } from './problems-round21';
 import type { Lesson, LessonIcon, LessonId, Problem, WorldId } from './types';
 
@@ -47,29 +48,7 @@ function makeSummitWorld(worldId: WorldId, seeds: SummitSeed[]): Lesson[] {
       guidedCount: 4,
       challengeCount: 2,
       picture: seed.id,
-      teach: [
-        {
-          title: 'Look at the picture',
-          tag: 'Big idea',
-          lines: ['Look at the picture first.', p1.prompt],
-          problem: p1,
-          reveal: 0,
-        },
-        {
-          title: 'Let us work it out',
-          tag: 'Watch',
-          lines: ['Take it one step at a time.', 'Watch the picture show the answer.'],
-          problem: p2,
-          reveal: 2,
-        },
-        {
-          title: `The answer is ${p3.answer}`,
-          tag: 'Got it!',
-          lines: [`${p3.prompt} Answer: ${p3.answer}.`, 'Now you try one like it!'],
-          problem: p3,
-          reveal: 3,
-        },
-      ],
+      teach: [makeOlderTeachSlide(p1, 0), makeOlderTeachSlide(p2, 1), makeOlderTeachSlide(p3, 2)],
     } satisfies Lesson;
   });
 }
