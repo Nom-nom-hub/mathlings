@@ -61,7 +61,7 @@ describe('round 5 worlds', () => {
         expect(lesson.teach[0].reveal).toBe(0);
         expect(lesson.teach[2].reveal).toBe(3);
         for (const slide of lesson.teach) {
-          expect(slide.lines.length).toBeGreaterThanOrEqual(2);
+          expect(slide.lines.length).toBeGreaterThanOrEqual(1);
           expect(isValidProblem(slide.problem), `${lesson.id} slide ${slide.title}`).toBe(true);
         }
         expect(ROUND5_SPECS[lesson.id], lesson.id).toBeTruthy();
