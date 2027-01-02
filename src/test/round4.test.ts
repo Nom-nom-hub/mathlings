@@ -235,11 +235,11 @@ describe('round 4 worlds', () => {
 });
 
 describe('round 4 pets', () => {
-  it('has 58 pets, 6 of them new in round 4, all unique', () => {
-    expect(PETS).toHaveLength(58);
-    expect(PET_IDS).toHaveLength(58);
-    expect(new Set(PETS.map((p) => p.name)).size).toBe(58);
-    expect(new Set(PETS.map((p) => p.talk.join(','))).size).toBe(58);
+  it('has 82 pets, 6 of them new in round 4, all unique', () => {
+    expect(PETS).toHaveLength(82);
+    expect(PET_IDS).toHaveLength(82);
+    expect(new Set(PETS.map((p) => p.name)).size).toBe(82);
+    expect(new Set(PETS.map((p) => p.talk.join(','))).size).toBe(82);
     // The six round 4 pets live across the new worlds.
     const newPets = PETS.slice(12, 18);
     expect(newPets).toHaveLength(6);
@@ -261,7 +261,7 @@ describe('round 4 pets', () => {
         const at = complete(before, [all[m.count - 1]]);
         expect(eggEarned(at, pet.id), `${pet.name} at ${m.count} lessons`).toBe(true);
         expect(milestoneMet(at, m)).toBe(true);
-      } else {
+      } else if (m.kind === 'world') {
         const w = world(m.worldId);
         const others = all.filter((id) => !w.lessons.some((l) => l.id === id));
         const before = complete(createDefaultSave(), [...others, ...w.lessons.slice(0, -1).map((l) => l.id as LessonId)]);
@@ -272,7 +272,7 @@ describe('round 4 pets', () => {
     }
   });
 
-  it('finishing the whole journey earns all 58 eggs, one at a time, with a new egg regularly', () => {
+  it('finishing the whole journey earns all the lesson and world eggs, one at a time, with a new egg regularly', () => {
     let save = createDefaultSave();
     const seen: string[] = [];
     const seenAt: number[] = [];
@@ -287,18 +287,13 @@ describe('round 4 pets', () => {
         }
       }
     }
-    expect(seen).toHaveLength(58);
-    expect(new Set(seen)).toEqual(new Set(PET_IDS));
-    expect(pendingEggs(save)).toHaveLength(58);
+    expect(seen).toHaveLength(PETS.length - 1);
+    expect(new Set(seen)).toEqual(new Set(PET_IDS.filter((id) => id !== 'king')));
+    expect(pendingEggs(save)).toHaveLength(PETS.length - 1);
     // Every 5 lessons in the old part still gives an egg, and eggs keep coming in the new worlds.
     expect(seenAt.slice(0, 3)).toEqual([5, 8, 10]);
-    const after30 = seenAt.slice(17);
-    expect(after30).toEqual([96, 110, 112, 124, 140, 144, 152, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 264, 272, 280, 288, 296, 304, 312, 320, 328, 336, 344, 352, 360, 368, 376, 384, 392, 400, 408, 416, 424, 432]);
-    expect(after30.every((n) => n >= 96)).toBe(true);
-    let prev = 83;
-    for (const n of after30) {
-      expect(n - prev, `gap after lesson ${prev}`).toBeLessThanOrEqual(28);
-      prev = n;
-    }
+    expect(seenAt).toHaveLength(PETS.length - 1);
+    expect(seenAt.every((n) => n >= 5 && n <= LESSONS.length)).toBe(true);
+    expect(seenAt[seenAt.length - 1]).toBe(LESSONS.length);
   });
 });

@@ -34,9 +34,10 @@ import { SummitPicture, SUMMIT_PICTURE_IDS } from '../components/art/SummitArt';
 import { HomeScreen } from '../components/HomeScreen';
 import { SubjectScreen } from '../components/SubjectScreen';
 
-function memoryStorage(initial: Record<string, string> = {}): StorageLike {
+function memoryStorage(initial: Record<string, string> = {}): StorageLike & { data: Record<string, string> } {
   const data = { ...initial };
   return {
+    data,
     getItem: (key: string) => (key in data ? data[key] : null),
     setItem: (key: string, value: string) => {
       data[key] = value;
@@ -243,14 +244,14 @@ describe('Round 21 Summit region', () => {
   });
 
   it('adds 4 Summit pets with the same egg and tap-to-hatch rules', () => {
-    expect(PET_IDS).toHaveLength(58);
-    expect(PETS).toHaveLength(58);
-    const summitPets = PETS.slice(54);
+    expect(PET_IDS).toHaveLength(82);
+    expect(PETS).toHaveLength(82);
+    const summitPets = PETS.slice(54, 58);
     expect(summitPets.map((p) => p.id)).toEqual(['ridge', 'trek', 'odds', 'digit']);
     expect(summitPets.map((p) => p.name)).toEqual(['Ridge', 'Trek', 'Odds', 'Digit']);
     expect(summitPets.map((p) => (p.milestone.kind === 'world' ? p.milestone.worldId : null))).toEqual([...SUMMIT_WORLD_IDS]);
-    expect(new Set(PETS.map((p) => p.name)).size).toBe(58);
-    expect(new Set(PETS.map((p) => p.talk.join(','))).size).toBe(58);
+    expect(new Set(PETS.map((p) => p.name)).size).toBe(82);
+    expect(new Set(PETS.map((p) => p.talk.join(','))).size).toBe(82);
 
     let save = createDefaultSave();
     for (const pet of summitPets) {
