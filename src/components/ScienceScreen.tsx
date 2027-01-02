@@ -11,6 +11,7 @@ import { Mathling } from './Mathling';
 import { usePipPose } from './usePipPose';
 import { SciencePicture } from './SciencePicture';
 import { PRAISE } from './LessonParts';
+import { SayAnotherWay } from './SayAnotherWay';
 
 type Props = {
   lesson: Lesson;
@@ -409,7 +410,11 @@ export function ScienceScreen({
                   <SpeakButton text={line} label={`Hear: ${line}`} size="sm" />
                 </div>
               ))}
+            </div>
+
+            <div className="r39-teach-tools">
               <SpeakButton text={slide.readAloud} label="Hear the big idea" size="md" />
+              <SayAnotherWay subject="Science" text={slide.readAloud} cacheKey={`${sl.id}|${stage.slide}`} />
             </div>
 
             <button type="button" className="btn btn--primary r12-next" data-action="teach-next" onClick={nextSlide}>
