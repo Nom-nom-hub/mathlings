@@ -172,7 +172,7 @@ export function Mathling({ stage, pose = 'idle', className = '', title, feed = 0
           {s === 0 ? (
             <g>
               <path d={`M130 ${top + 6} Q126 ${top - 12} 112 ${top - 14} Q113 ${top} 130 ${top + 6} Z`} fill="#58C9A5" stroke="#2E9A7C" strokeWidth="3" strokeLinejoin="round" />
-              <path d={`M130 ${top + 6} Q135 ${top - 14} 149 ${top - 16} Q148 ${top} 130 ${top + 6} Z`} fill="#7ADDBD" stroke="#2E9A7C" strokeWidth="3" strokeLinejoin="round" />
+              <path d={`M130 ${top + 6} Q135 ${top - 14} 149 ${top - 16} Q148 ${top - 1} 130 ${top + 6} Z`} fill="#7ADDBD" stroke="#2E9A7C" strokeWidth="3" strokeLinejoin="round" />
             </g>
           ) : (
             <g className="mathling__antenna">
