@@ -34,6 +34,7 @@ import './styles-round32.css';
 import './styles-round37.css';
 import './styles-round38.css';
 import './styles-round39.css';
+import './styles-round40.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

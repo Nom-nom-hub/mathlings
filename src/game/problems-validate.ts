@@ -6,6 +6,8 @@ import { ROUND5_SPECS, validRound5 } from './problems-round5';
 import { ROUND7_SPECS, validRound7 } from './problems-round7';
 import { ROUND21_SPECS, validRound21 } from './problems-round21';
 import { ROUND33_SPECS, rawForRound33, validRound33 } from './problems-round33';
+import { getActiveLevel, type AgeLevel } from './levels';
+import { isValidLevelProblem, levelRaw } from './problems-levels';
 
 function validFrac(a: number, b: number, c: number, variant: string | undefined, answer: number): boolean {
   const info = FRAC[fracKey(variant, b, c)];
@@ -233,7 +235,18 @@ export function isValidProblem(problem: Problem): boolean {
   return true;
 }
 
-export function generateProblem(lessonId: LessonId, step: Step, rng: Rng): Problem {
+export function generateProblem(lessonId: LessonId, step: Step, rng: Rng, level: AgeLevel = getActiveLevel()): Problem {
+  if (level !== 'medium') {
+    // Round 40: Easy and Hard draw from their own numbers and check.
+    const baseStep: Step = level === 'easy' ? 1 : 3;
+    for (let tries = 0; tries < 200; tries++) {
+      const base = rawForRound33(lessonId, baseStep, rng) ?? rawFor(lessonId, baseStep, rng);
+      const raw = levelRaw(base, level, rng);
+      const problem = buildProblem(lessonId, raw.kind, raw.a, raw.b, raw.c, baseStep, rng, raw.variant);
+      if (isValidLevelProblem(problem)) return problem;
+    }
+    throw new Error(`Could not generate a ${level} problem for ${lessonId} step ${step}`);
+  }
   for (let tries = 0; tries < 200; tries++) {
     const raw = rawForRound33(lessonId, step, rng) ?? rawFor(lessonId, step, rng);
     const problem = buildProblem(lessonId, raw.kind, raw.a, raw.b, raw.c, step, rng, raw.variant);
