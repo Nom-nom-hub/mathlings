@@ -8,6 +8,7 @@ import {
   addYummies,
   browserStorage,
   completeLesson,
+  completedWorlds,
   isLessonCompleted,
   isWorldCompleted,
   nextLessonInWorldAfter,
@@ -28,8 +29,20 @@ import {
   type ProfileInput,
   type ProfilesState,
 } from './game/profiles';
+import { feedScale, stageForWorlds, totalYummies } from './game/growth';
 import type { LessonId, WorldId } from './game/types';
+import {
+  advanceDaily as advanceDailyState,
+  dailyStreak,
+  ensureDaily,
+  getProfileDaily,
+  loadDaily,
+  saveDaily,
+  todayKey,
+  type DailyState,
+} from './game/daily';
 import { LessonScreen } from './components/LessonScreen';
+import { DailyScreen } from './components/DailyScreen';
 import { ReadingScreen } from './components/ReadingScreen';
 import { ScienceScreen } from './components/ScienceScreen';
 import { WorldTrailScreen } from './components/WorldTrailScreen';
@@ -49,6 +62,7 @@ type Route =
   | { name: 'world'; worldId: WorldId }
   | { name: 'lesson'; lessonId: LessonId; run: number; wasCompletedBefore: boolean }
   | { name: 'quickplay' }
+  | { name: 'daily' }
   | { name: 'petbook' };
 
 function subjectOfWorld(worldId: WorldId): SubjectId {
@@ -66,6 +80,9 @@ export default function App() {
   const initialRef = useRef<ProfilesState | null>(null);
   if (initialRef.current === null) initialRef.current = loadProfiles(storageRef.current ?? null);
   const [profiles, setProfiles] = useState<ProfilesState>(initialRef.current);
+  const dailyRef = useRef<DailyState | null>(null);
+  if (dailyRef.current === null) dailyRef.current = loadDaily(storageRef.current ?? null);
+  const [daily, setDaily] = useState<DailyState>(dailyRef.current);
   const [view, setView] = useState<'game' | 'profiles'>(() => (activeProfile(initialRef.current!) ? 'game' : 'profiles'));
   const [route, setRoute] = useState<Route>({ name: 'home' });
   const [celebration, setCelebration] = useState<{ worldId: WorldId } | null>(null);
@@ -73,6 +90,11 @@ export default function App() {
 
   const active = activeProfile(profiles);
   const save: SaveState | null = active ? active.save : null;
+
+  // Daily quests live under their own key, so old saves and profiles stay as they are.
+  useEffect(() => {
+    saveDaily(storageRef.current ?? null, daily);
+  }, [daily]);
 
   // Every change to any profile is written straight to localStorage, so a reload keeps all progress.
   useEffect(() => {
@@ -111,6 +133,15 @@ export default function App() {
   const openSubject = useCallback((subject: SubjectId) => setRoute({ name: 'subject', subject }), []);
   const openWorld = useCallback((worldId: WorldId) => setRoute({ name: 'world', worldId }), []);
   const openQuickPlay = useCallback(() => setRoute({ name: 'quickplay' }), []);
+  const openDaily = useCallback(() => {
+    if (!active || !save) return;
+    setDaily((prev) => ensureDaily(prev, active.id, save, Date.now()));
+    setRoute({ name: 'daily' });
+  }, [active, save]);
+  const handleDailyCorrect = useCallback(() => {
+    if (!active) return;
+    setDaily((prev) => advanceDailyState(prev, active.id, Date.now()));
+  }, [active]);
   const openPetBook = useCallback(() => setRoute({ name: 'petbook' }), []);
   const backToHome = useCallback(() => setRoute({ name: 'home' }), []);
 
@@ -262,6 +293,42 @@ export default function App() {
         onToggleMute={toggleMute}
       />
     );
+  } else if (route.name === 'daily') {
+    const profileDaily = getProfileDaily(daily, active.id);
+    const day = profileDaily.current && profileDaily.current.date === todayKey(Date.now()) ? profileDaily.current : null;
+    if (day) {
+      const worldsDone = completedWorlds(save);
+      screen = (
+        <DailyScreen
+          key={`daily-${active.id}-${day.date}`}
+          save={save}
+          profileName={active.name}
+          day={day}
+          stickers={profileDaily.stickers}
+          stage={stageForWorlds(worldsDone)}
+          feed={feedScale(totalYummies(save.lessons))}
+          onCorrect={handleDailyCorrect}
+          onExit={backToHome}
+          onToggleMute={toggleMute}
+        />
+      );
+    } else {
+      screen = (
+        <HomeScreen
+          save={save}
+          profile={{ name: active.name, avatar: active.avatar }}
+          dailyDone={false}
+          dailyStreak={dailyStreak(profileDaily.stickers, Date.now())}
+          onOpenDaily={openDaily}
+          onOpenProfiles={openProfiles}
+          onOpenSubject={openSubject}
+          onQuickPlay={openQuickPlay}
+          onOpenPetBook={openPetBook}
+          onHatchEgg={handleHatchEgg}
+          onToggleMute={toggleMute}
+        />
+      );
+    }
   } else if (route.name === 'quickplay') {
     screen = (
       <QuickPlayScreen
@@ -294,10 +361,16 @@ export default function App() {
       />
     );
   } else {
+    const profileDaily = getProfileDaily(daily, active.id);
+    const today = todayKey(Date.now());
+    const dailyDone = profileDaily.current?.date === today && profileDaily.current.done === true;
     screen = (
       <HomeScreen
         save={save}
         profile={{ name: active.name, avatar: active.avatar }}
+        dailyDone={dailyDone}
+        dailyStreak={dailyStreak(profileDaily.stickers, Date.now())}
+        onOpenDaily={openDaily}
         onOpenProfiles={openProfiles}
         onOpenSubject={openSubject}
         onQuickPlay={openQuickPlay}
