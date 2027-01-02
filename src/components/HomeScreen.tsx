@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { MATH_WORLDS, WORLDS } from '../game/curriculum';
 import type { Profile } from '../game/profiles';
+import { levelInfo, type AgeLevel } from '../game/levels';
 import { activePetId, pendingEggs, petCountLabel } from '../game/pets';
 import { PET_BY_ID, type PetId } from '../game/pet-data';
 import { allDone, completedWorlds, isWorldCompleted, type SaveState } from '../game/storage';
@@ -24,6 +25,7 @@ export type SubjectId = 'math' | 'reading' | 'science' | 'world' | 'art' | 'life
 type Props = {
   save: SaveState;
   profile: Pick<Profile, 'name' | 'avatar'>;
+  level: AgeLevel;
   onOpenProfiles: () => void;
   onOpenSubject: (subject: SubjectId) => void;
   dailyDone: boolean;
@@ -43,7 +45,7 @@ const WORLD_TRAIL_WORLDS = WORLDS.filter((w) => w.region === 'world');
 const ART_WORLDS = WORLDS.filter((w) => w.region === 'art');
 const LIFE_WORLDS = WORLDS.filter((w) => w.region === 'life');
 
-export function HomeScreen({ save, profile, onOpenProfiles, onOpenSubject, dailyDone, dailyStreak, onOpenDaily, onQuickPlay, onOpenPetBook, onOpenPipHome, onOpenTeachPip, onHatchEgg, onToggleMute }: Props) {
+export function HomeScreen({ save, profile, level, onOpenProfiles, onOpenSubject, dailyDone, dailyStreak, onOpenDaily, onQuickPlay, onOpenPetBook, onOpenPipHome, onOpenTeachPip, onHatchEgg, onToggleMute }: Props) {
   const eggs = pendingEggs(save);
   const buddy = activePetId(save);
   const worldsDone = completedWorlds(save);
@@ -103,6 +105,17 @@ export function HomeScreen({ save, profile, onOpenProfiles, onOpenSubject, daily
             <BerryIcon size={20} tone="gold" />
             <span>{yummies}</span>
           </div>
+          <button
+            type="button"
+            className={`r40-level-chip r40-level-chip--${level}`}
+            onClick={onOpenProfiles}
+            data-action="open-level"
+            data-level={level}
+            aria-label={`Level: ${levelInfo(level).label}, ${levelInfo(level).ages}. Tap to change level.`}
+            title={`Level: ${levelInfo(level).label}. Tap to change.`}
+          >
+            {levelInfo(level).label}
+          </button>
           <button
             type="button"
             className="r10-profile-btn"
