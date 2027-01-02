@@ -247,12 +247,12 @@ describe('Art and Music Trail stars and pets', () => {
     expect(completedWorlds(all)).toBe(54);
   });
 
-  it('has 58 pets with 6 art pets, one per art world, earned only when that world is finished', () => {
-    expect(PETS).toHaveLength(58);
-    expect(PET_IDS).toHaveLength(58);
-    expect(new Set(PETS.map((p) => p.name)).size).toBe(58);
-    expect(new Set(PETS.map((p) => p.talk.join(','))).size).toBe(58);
-    expect(new Set(PETS.map((p) => p.color)).size).toBe(58);
+  it('has 82 pets with 6 art pets, one per art world, earned only when that world is finished', () => {
+    expect(PETS).toHaveLength(82);
+    expect(PET_IDS).toHaveLength(82);
+    expect(new Set(PETS.map((p) => p.name)).size).toBe(82);
+    expect(new Set(PETS.map((p) => p.talk.join(','))).size).toBe(82);
+    expect(new Set(PETS.map((p) => p.color)).size).toBe(82);
     const artPets = PETS.slice(42, 48);
     expect(artPets).toHaveLength(6);
     expect(artPets.map((p) => (p.milestone.kind === 'world' ? p.milestone.worldId : null))).toEqual(ART_IDS);

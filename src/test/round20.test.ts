@@ -246,13 +246,13 @@ describe('Life Skills Trail stars and pets', () => {
     expect(completedWorlds(all)).toBe(54);
   });
 
-  it('has 58 pets with 6 life pets, one per life world, earned only when that world is finished', () => {
-    expect(PETS).toHaveLength(58);
-    expect(PET_IDS).toHaveLength(58);
-    expect(new Set(PETS.map((p) => p.name)).size).toBe(58);
-    expect(new Set(PETS.map((p) => p.talk.join(','))).size).toBe(58);
-    expect(new Set(PETS.map((p) => p.color)).size).toBe(58);
-    expect(new Set(PETS.map((p) => p.colorDark)).size).toBe(58);
+  it('has 82 pets with 6 life pets, one per life world, earned only when that world is finished', () => {
+    expect(PETS).toHaveLength(82);
+    expect(PET_IDS).toHaveLength(82);
+    expect(new Set(PETS.map((p) => p.name)).size).toBe(82);
+    expect(new Set(PETS.map((p) => p.talk.join(','))).size).toBe(82);
+    expect(new Set(PETS.map((p) => p.color)).size).toBe(82);
+    expect(new Set(PETS.map((p) => p.colorDark)).size).toBe(82);
     const lifePets = PETS.slice(48, 54);
     expect(lifePets).toHaveLength(6);
     expect(lifePets.map((p) => (p.milestone.kind === 'world' ? p.milestone.worldId : null))).toEqual(LIFE_IDS);
