@@ -399,3 +399,245 @@ export function DecorArt({ id, className = '' }: { id: DecorId; className?: stri
           </g>
         </svg>
       );
+
+    /* ---------------- Round 41: floor decorations ---------------- */
+
+    case 'bean-bag':
+      return (
+        <svg {...common}>
+          <g {...g}>
+            <ellipse cx="60" cy="84" rx="44" ry="9" fill="#7A4A2E" opacity="0.16" />
+            <path d="M18 66 Q14 44 34 34 Q48 18 70 24 Q94 28 100 52 Q106 76 84 84 Q56 92 34 84 Q20 80 18 66 Z" fill="#8FB8FF" stroke="#4F6FC9" strokeWidth="4.5" />
+            <path d="M34 42 Q42 34 52 36 M74 36 Q86 40 90 52" stroke="#C9DBFF" strokeWidth="5" fill="none" />
+            <ellipse cx="58" cy="60" rx="22" ry="14" fill="#A9C8FF" stroke="#4F6FC9" strokeWidth="3" />
+            <path d="M58 54 l3.4 6.8 7.5 1.1 -5.4 5.3 1.3 7.5 -6.8 -3.6 -6.8 3.6 1.3 -7.5 -5.4 -5.3 7.5 -1.1 Z" fill="#FFE066" stroke="#D9952B" strokeWidth="2.4" />
+          </g>
+        </svg>
+      );
+    case 'toy-train':
+      return (
+        <svg {...common}>
+          <g {...g}>
+            <rect x="14" y="58" width="50" height="22" rx="6" fill="#FF9B6A" stroke="#B95A36" strokeWidth="4" />
+            <rect x="54" y="38" width="34" height="42" rx="6" fill="#7ADDBD" stroke="#2E9A7C" strokeWidth="4" />
+            <rect x="42" y="28" width="12" height="18" rx="4" fill="#FFD45C" stroke="#D9952B" strokeWidth="3.5" />
+            <path d="M42 28 Q40 18 48 14 Q52 20 50 28" fill="#FF7C8D" stroke="#C9557A" strokeWidth="3" />
+            <rect x="88" y="50" width="24" height="30" rx="6" fill="#A9B8FF" stroke="#4F6FC9" strokeWidth="4" />
+            <path d="M16 46 H30 V58 H16 Z" fill="#FFD45C" stroke="#D9952B" strokeWidth="3.5" />
+            <circle cx="32" cy="84" r="10" fill="#FFF3D6" stroke="#7A4A2E" strokeWidth="4" />
+            <circle cx="60" cy="84" r="12" fill="#FFF3D6" stroke="#7A4A2E" strokeWidth="4" />
+            <circle cx="100" cy="84" r="10" fill="#FFF3D6" stroke="#7A4A2E" strokeWidth="4" />
+            <circle cx="32" cy="84" r="4" fill="#FF9B6A" />
+            <circle cx="60" cy="84" r="5" fill="#FF9B6A" />
+            <circle cx="100" cy="84" r="4" fill="#FF9B6A" />
+            <path d="M64 50 h14 v14 h-14 Z" fill="#D8F1FF" stroke="#2E9A7C" strokeWidth="3" />
+            <path d="M24 64 h30 M24 70 h22" stroke="#FFE0C9" strokeWidth="3" opacity="0.8" />
+          </g>
+        </svg>
+      );
+    case 'little-drum':
+      return (
+        <svg {...common}>
+          <g {...g}>
+            <path d="M26 52 L36 88 M94 52 L84 88" stroke="#B97A3E" strokeWidth="5" />
+            <rect x="28" y="34" width="64" height="44" rx="10" fill="#FF9B6A" stroke="#B95A36" strokeWidth="4.5" />
+            <ellipse cx="60" cy="34" rx="32" ry="11" fill="#FFF3D6" stroke="#B95A36" strokeWidth="4.5" />
+            <path d="M28 46 Q40 54 52 46 Q66 38 80 46 Q88 50 92 46" stroke="#FFD45C" strokeWidth="4.5" fill="none" />
+            <path d="M28 66 Q40 74 52 66 Q66 58 80 66 Q88 70 92 66" stroke="#FFD45C" strokeWidth="4.5" fill="none" />
+            <path d="M76 22 L98 8" stroke="#B97A3E" strokeWidth="4.5" />
+            <circle cx="100" cy="7" r="6" fill="#FFD45C" stroke="#D9952B" strokeWidth="3" />
+            <path d="M14 26 L38 12" stroke="#B97A3E" strokeWidth="4.5" />
+            <circle cx="12" cy="27" r="6" fill="#FFD45C" stroke="#D9952B" strokeWidth="3" />
+          </g>
+        </svg>
+      );
+    case 'sleepy-puppy':
+      return (
+        <svg {...common}>
+          <g {...g}>
+            <ellipse cx="60" cy="86" rx="42" ry="8" fill="#7A4A2E" opacity="0.16" />
+            <ellipse cx="60" cy="70" rx="36" ry="22" fill="#E8AE70" stroke={OUTLINE} strokeWidth="4.5" />
+            <ellipse cx="60" cy="76" rx="20" ry="12" fill="#FFE3BE" />
+            <ellipse cx="26" cy="66" rx="9" ry="15" fill="#C98A4E" stroke={OUTLINE} strokeWidth="4" transform="rotate(24 26 66)" />
+            <ellipse cx="96" cy="34" rx="10" ry="16" fill="#C98A4E" stroke={OUTLINE} strokeWidth="4" transform="rotate(-20 92 40)" />
+            <circle cx="68" cy="42" r="24" fill="#E8AE70" stroke={OUTLINE} strokeWidth="4.5" />
+            <ellipse cx="92" cy="34" rx="10" ry="16" fill="#C98A4E" stroke={OUTLINE} strokeWidth="4" transform="rotate(22 92 40)" />
+            <ellipse cx="56" cy="48" rx="12" ry="9" fill="#FFE3BE" stroke={OUTLINE} strokeWidth="3" />
+            <path d="M52 38 Q56 42 60 38 M66 38 Q70 42 74 38" stroke="#4A2A22" strokeWidth="3.5" fill="none" />
+            <ellipse cx="56" cy="48" rx="4.5" ry="3.5" fill="#4A2A22" />
+            <path d="M56 52 Q56 57 51 56 M56 52 Q56 57 61 56" stroke={OUTLINE} strokeWidth="2.4" fill="none" />
+            <path d="M84 58 Q92 62 88 70" stroke="#FF9B6A" strokeWidth="4" fill="none" />
+            <path d="M96 24 q6 6 0 12 M102 18 q10 10 0 22" stroke="#8A6AB8" strokeWidth="3" fill="none" />
+          </g>
+        </svg>
+      );
+    case 'block-castle':
+      return (
+        <svg {...common}>
+          <g {...g}>
+            <rect x="14" y="60" width="92" height="26" rx="4" fill="#FFD45C" stroke="#D9952B" strokeWidth="4" />
+            <rect x="22" y="38" width="24" height="24" rx="4" fill="#FF9B6A" stroke="#B95A36" strokeWidth="4" />
+            <rect x="74" y="38" width="24" height="24" rx="4" fill="#FF9B6A" stroke="#B95A36" strokeWidth="4" />
+            <rect x="46" y="22" width="28" height="40" rx="4" fill="#A9B8FF" stroke="#4F6FC9" strokeWidth="4" />
+            <path d="M22 38 h24 M74 38 h24 M14 60 h92" stroke="#FFFFFF" strokeWidth="3" opacity="0.55" />
+            <path d="M40 22 v-8 l8 4 8 -4 v8" fill="#FF7C8D" stroke="#C9557A" strokeWidth="3" />
+            <path d="M26 28 l4 8 8 1 -6 5.5 1.4 8 -7.4 -4 -7.4 4 1.4 -8 -6 -5.5 8 -1 Z" fill="#7ADDBD" stroke="#2E9A7C" strokeWidth="2.2" transform="translate(22 -6) scale(0.8)" />
+            <rect x="55" y="44" width="10" height="18" rx="5" fill="#FFE3BE" stroke="#4F6FC9" strokeWidth="3" />
+          </g>
+        </svg>
+      );
+    case 'big-plant':
+      return (
+        <svg {...common}>
+          <g {...g}>
+            <path d="M60 72 Q60 44 40 30 M60 72 Q60 36 82 24 M60 72 Q64 48 62 14 M60 72 Q52 54 28 50 M60 72 Q70 54 92 48" stroke="#2E9A7C" strokeWidth="5.5" fill="none" />
+            <ellipse cx="36" cy="30" rx="18" ry="11" fill="#7ADDBD" stroke="#2E9A7C" strokeWidth="4" transform="rotate(-34 36 30)" />
+            <ellipse cx="86" cy="24" rx="18" ry="11" fill="#7ADDBD" stroke="#2E9A7C" strokeWidth="4" transform="rotate(28 86 24)" />
+            <ellipse cx="62" cy="14" rx="11" ry="16" fill="#9BE8CA" stroke="#2E9A7C" strokeWidth="4" />
+            <ellipse cx="26" cy="52" rx="15" ry="9" fill="#58C9A5" stroke="#2E9A7C" strokeWidth="4" transform="rotate(-18 26 52)" />
+            <ellipse cx="94" cy="50" rx="15" ry="9" fill="#58C9A5" stroke="#2E9A7C" strokeWidth="4" transform="rotate(18 94 50)" />
+            <ellipse cx="58" cy="42" rx="14" ry="9" fill="#58C9A5" stroke="#2E9A7C" strokeWidth="4" />
+            <path d="M24 72 H96 L86 98 H34 Z" fill="#FF9B6A" stroke="#B95A36" strokeWidth="4.5" />
+            <rect x="20" y="68" width="80" height="13" rx="6.5" fill="#FFB184" stroke="#4A2A22" strokeWidth="4" />
+            <path d="M60 82 l4 7 8 1 -6 5.4 1.4 7.8 -7.4 -3.9 -7.4 3.9 1.4 -7.8 -6 -5.4 8 -1 Z" fill="#FFE066" stroke="#D9952B" strokeWidth="2.4" />
+          </g>
+        </svg>
+      );
+    case 'cushion-pile':
+      return (
+        <svg {...common}>
+          <g {...g}>
+            <ellipse cx="60" cy="88" rx="44" ry="7" fill="#7A4A2E" opacity="0.16" />
+            <rect x="18" y="56" width="52" height="32" rx="14" fill="#FF9BB5" stroke="#C9557A" strokeWidth="4" />
+            <rect x="52" y="58" width="50" height="30" rx="14" fill="#7ADDBD" stroke="#2E9A7C" strokeWidth="4" />
+            <rect x="30" y="30" width="52" height="32" rx="14" fill="#FFD45C" stroke="#D9952B" strokeWidth="4" />
+            <path d="M26 68 Q36 62 46 68 M62 70 Q72 64 82 70 M38 42 Q46 36 54 42" stroke="#FFFFFF" strokeWidth="3" fill="none" opacity="0.7" />
+            <path d="M56 42 l3.4 6.8 7.5 1 -5.4 5.4 1.3 7.5 -6.8 -3.6 -6.8 3.6 1.3 -7.5 -5.4 -5.4 7.5 -1 Z" fill="#FFF3D6" stroke="#D9952B" strokeWidth="2.2" />
+            <circle cx="76" cy="34" r="5" fill="#FF9BB5" stroke="#C9557A" strokeWidth="2.5" />
+          </g>
+        </svg>
+      );
+    case 'paint-easel':
+      return (
+        <svg {...common}>
+          <g {...g}>
+            <path d="M34 92 L48 24 L66 30 L60 92 Z" fill="#F1C086" stroke="#B97A3E" strokeWidth="4" />
+            <path d="M92 90 L62 34" stroke="#D99A5B" strokeWidth="6" />
+            <path d="M44 18 L94 28 L86 74 L36 64 Z" fill="#FFF7E8" stroke="#B97A3E" strokeWidth="4.5" />
+            <circle cx="58" cy="40" r="10" fill="#FF7C8D" stroke="#C9557A" strokeWidth="3" />
+            <circle cx="78" cy="38" r="9" fill="#FFD45C" stroke="#D9952B" strokeWidth="3" />
+            <path d="M48 60 Q58 48 68 58 Q78 50 88 60 L84 70 L42 62 Z" fill="#7ADDBD" stroke="#2E9A7C" strokeWidth="3" />
+            <rect x="26" y="68" width="26" height="10" rx="4" fill="#FF9B6A" stroke="#B95A36" strokeWidth="3" />
+            <circle cx="20" cy="66" r="4" fill="#FF7C8D" />
+            <circle cx="24" cy="60" r="4" fill="#7ADDBD" />
+            <circle cx="30" cy="62" r="4" fill="#FFD45C" />
+          </g>
+        </svg>
+      );
+    case 'desk-globe':
+      return (
+        <svg {...common}>
+          <g {...g}>
+            <ellipse cx="60" cy="92" rx="26" ry="5" fill="#7A4A2E" opacity="0.16" />
+            <path d="M42 88 L48 74 M78 88 L72 74" stroke="#B97A3E" strokeWidth="5" />
+            <path d="M38 90 H82" stroke="#B97A3E" strokeWidth="6" />
+            <circle cx="60" cy="48" r="32" fill="#8FD3F4" stroke="#4F6FC9" strokeWidth="4.5" />
+            <path d="M36 38 Q46 30 56 36 Q62 26 74 34 Q84 38 82 48 Q72 44 64 52 Q52 42 40 52 Q34 46 36 38 Z" fill="#7ADDBD" stroke="#2E9A7C" strokeWidth="3" />
+            <path d="M70 58 Q80 56 84 64 Q76 68 70 64 Z" fill="#7ADDBD" stroke="#2E9A7C" strokeWidth="3" />
+            <path d="M32 48 Q60 58 88 48 M60 16 V80" stroke="#4F6FC9" strokeWidth="2.4" fill="none" opacity="0.55" />
+            <path d="M34 44 Q26 40 30 32" stroke="#FFD45C" strokeWidth="5" fill="none" strokeLinecap="round" />
+          </g>
+        </svg>
+      );
+    case 'tiny-piano':
+      return (
+        <svg {...common}>
+          <g {...g}>
+            <ellipse cx="60" cy="90" rx="40" ry="6" fill="#7A4A2E" opacity="0.16" />
+            <rect x="14" y="38" width="92" height="36" rx="8" fill="#C97A4A" stroke="#8A4A22" strokeWidth="4.5" />
+            <rect x="18" y="44" width="84" height="12" rx="4" fill="#FFF7E8" stroke="#8A4A22" strokeWidth="3" />
+            <path d="M30 44 V56 M42 44 V56 M54 44 V56 M72 44 V56 M84 44 V56" stroke="#4A2A22" strokeWidth="4" />
+            <path d="M20 74 L16 90 M100 74 L104 90" stroke="#8A4A22" strokeWidth="6" />
+            <rect x="34" y="22" width="52" height="18" rx="4" fill="#FFD45C" stroke="#8A4A22" strokeWidth="4" />
+            <path d="M44 31 h32" stroke="#8A4A22" strokeWidth="3" opacity="0.5" />
+            <path d="M104 26 q10 4 8 14 M106 18 q16 6 12 24" stroke="#FF9B6A" strokeWidth="3.5" fill="none" />
+            <circle cx="28" cy="64" r="4" fill="#FFE066" stroke="#D9952B" strokeWidth="2" />
+          </g>
+        </svg>
+      );
+
+    /* ---------------- Round 41: special decorations ---------------- */
+
+    case 'balloon-bunch':
+      return (
+        <svg {...common}>
+          <g {...g}>
+            <path d="M60 62 Q52 78 62 96 M48 60 Q56 78 62 96 M72 60 Q68 78 62 96" stroke="#B97A3E" strokeWidth="3" fill="none" />
+            <ellipse cx="40" cy="34" rx="20" ry="24" fill="#FF9BB5" stroke="#C9557A" strokeWidth="4" />
+            <ellipse cx="80" cy="32" rx="20" ry="24" fill="#FFD45C" stroke="#D9952B" strokeWidth="4" />
+            <ellipse cx="60" cy="24" rx="18" ry="22" fill="#8FD3F4" stroke="#4F6FC9" strokeWidth="4" />
+            <ellipse cx="34" cy="24" rx="6" ry="9" fill="#FFFFFF" opacity="0.6" />
+            <ellipse cx="74" cy="22" rx="6" ry="9" fill="#FFFFFF" opacity="0.55" />
+            <ellipse cx="55" cy="14" rx="5" ry="8" fill="#FFFFFF" opacity="0.6" />
+            <path d="M36 57 l4 5 -4 5 4 5 -4 5 M76 55 l4 5 -4 5 4 5 M64 46 l-4 5 4 5" stroke="#C9557A" strokeWidth="2.8" fill="none" />
+            <path d="M90 66 l3 6 6 1 -4.5 4.5 1 6.5 -5.5 -3 -5.5 3 1 -6.5 -4.5 -4.5 6 -1 Z" fill="#FFD45C" stroke="#D9952B" strokeWidth="2" />
+          </g>
+        </svg>
+      );
+    case 'happy-kite':
+      return (
+        <svg {...common}>
+          <g {...g}>
+            <path d="M64 58 Q76 70 68 80 Q80 86 72 96" stroke="#B97A3E" strokeWidth="3.5" fill="none" />
+            <path d="M64 8 L92 40 L60 80 L28 40 Z" fill="#FF9B6A" stroke="#B95A36" strokeWidth="4.5" />
+            <path d="M64 8 L64 80 M28 40 H92" stroke="#B95A36" strokeWidth="3" />
+            <path d="M64 8 L92 40 L64 40 Z" fill="#FF7C8D" stroke="#B95A36" strokeWidth="3" />
+            <path d="M28 40 H64 V80 Z" fill="#7ADDBD" stroke="#B95A36" strokeWidth="3" />
+            <circle cx="64" cy="42" r="10" fill="#FFF3D6" stroke="#B95A36" strokeWidth="3.5" />
+            <circle cx="60" cy="40" r="2.4" fill="#4A2A22" />
+            <circle cx="68" cy="40" r="2.4" fill="#4A2A22" />
+            <path d="M60 46 Q64 50 68 46" stroke="#4A2A22" strokeWidth="2.8" fill="none" />
+            <path d="M70 66 l8 -6 8 6 -8 6 Z" fill="#FFD45C" stroke="#D9952B" strokeWidth="2.5" />
+            <path d="M76 84 l7 -5 7 5 -7 5 Z" fill="#A9B8FF" stroke="#4F6FC9" strokeWidth="2.5" />
+          </g>
+        </svg>
+      );
+    case 'beep-robot':
+      return (
+        <svg {...common}>
+          <g {...g}>
+            <ellipse cx="60" cy="92" rx="30" ry="5" fill="#7A4A2E" opacity="0.16" />
+            <path d="M60 18 V8" stroke="#7A8AA8" strokeWidth="4" />
+            <circle cx="60" cy="7" r="5" fill="#FF7C8D" stroke="#C9557A" strokeWidth="2.5" />
+            <rect x="30" y="18" width="60" height="34" rx="12" fill="#B8C7D9" stroke="#5E718B" strokeWidth="4.5" />
+            <rect x="38" y="26" width="44" height="18" rx="7" fill="#DFF6E8" stroke="#5E718B" strokeWidth="3" />
+            <circle cx="50" cy="35" r="4.5" fill="#3C3A78" />
+            <circle cx="70" cy="35" r="4.5" fill="#3C3A78" />
+            <path d="M52 40 Q60 45 68 40" stroke="#2E9A7C" strokeWidth="2.8" fill="none" />
+            <rect x="26" y="56" width="68" height="30" rx="8" fill="#8FD3F4" stroke="#4F6FC9" strokeWidth="4.5" />
+            <rect x="42" y="64" width="36" height="14" rx="4" fill="#FFF3D6" stroke="#4F6FC9" strokeWidth="3" />
+            <circle cx="52" cy="71" r="3.4" fill="#FF9B6A" />
+            <circle cx="62" cy="71" r="3.4" fill="#FFD45C" />
+            <circle cx="72" cy="71" r="3.4" fill="#7ADDBD" />
+            <path d="M26 64 L12 56 V82 L26 76 M94 64 L108 56 V82 L94 76" fill="#B8C7D9" stroke="#5E718B" strokeWidth="4" />
+          </g>
+        </svg>
+      );
+    case 'star-tent':
+      return (
+        <svg {...common}>
+          <g {...g}>
+            <ellipse cx="60" cy="90" rx="50" ry="7" fill="#7A4A2E" opacity="0.18" />
+            <path d="M60 12 L102 88 H18 Z" fill="#8B6BE8" stroke="#4B2E9E" strokeWidth="4.5" />
+            <path d="M60 12 L70 40 L60 54 L50 40 Z" fill="#FFE066" stroke="#D9952B" strokeWidth="3" />
+            <path d="M60 54 V88 H76 Q72 68 60 54 Z" fill="#3C2C7A" stroke="#2A1E5C" strokeWidth="3" />
+            <path d="M60 54 Q48 68 44 88 H60 Z" fill="#FFD45C" stroke="#D9952B" strokeWidth="3" />
+            <path d="M35 56 L38 66 L48 67 L40 74 L42 84 L33 79 L24 84 L26 74 L18 67 L28 66 Z" fill="#FFF3B8" opacity="0.9" transform="translate(18 2) scale(0.75)" />
+            <path d="M86 40 l3 6 7 1 -5 4.7 1.2 7 -6.2 -3.4 -6.2 3.4 1.2 -7 -5 -4.7 7 -1 Z" fill="#FFF3B8" />
+            <circle cx="38" cy="38" r="3" fill="#FFF3B8" />
+            <circle cx="84" cy="70" r="2.6" fill="#FFF3B8" />
+          </g>
+        </svg>
+      );
+  }
+}
