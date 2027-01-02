@@ -1,5 +1,6 @@
 import { makeLessons } from './curriculum-helpers';
 import { buildProblem, mulberry32 } from './problems';
+import { makeOlderTeachSlide } from './older-teach';
 import type { Lesson, LessonIcon, ProblemKind, WorldId } from './types';
 
 /**
@@ -27,29 +28,7 @@ function slides(lessonId: string, samples: [Sample, Sample, Sample]) {
   const p1 = buildProblem(lessonId, s1[0], s1[1], s1[2], s1[3], 1, sampleRng, s1[4]);
   const p2 = buildProblem(lessonId, s2[0], s2[1], s2[2], s2[3], 1, sampleRng, s2[4]);
   const p3 = buildProblem(lessonId, s3[0], s3[1], s3[2], s3[3], 1, sampleRng, s3[4]);
-  return [
-    {
-      title: 'Look at the picture',
-      tag: 'Big idea',
-      lines: ['Look at the picture first.', p1.prompt],
-      problem: p1,
-      reveal: 0,
-    },
-    {
-      title: 'Let us work it out',
-      tag: 'Watch',
-      lines: ['Take it one step at a time.', 'Watch the picture show the answer.'],
-      problem: p2,
-      reveal: 2,
-    },
-    {
-      title: `The answer is ${p3.answer}`,
-      tag: 'Got it!',
-      lines: [`${p3.prompt} Answer: ${p3.answer}.`, 'Now you try one like it!'],
-      problem: p3,
-      reveal: 3,
-    },
-  ];
+  return [makeOlderTeachSlide(p1, 0), makeOlderTeachSlide(p2, 1), makeOlderTeachSlide(p3, 2)];
 }
 
 function mk(worldId: WorldId, specs: Spec[]): Lesson[] {
