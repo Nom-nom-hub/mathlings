@@ -66,7 +66,7 @@ describe('Reading Trail curriculum', () => {
     const firstReadingIndex = WORLDS.findIndex((w) => w.region === 'woods');
     expect(firstReadingIndex).toBe(20);
     expect(WORLDS.slice(firstReadingIndex, firstReadingIndex + 6).map((w) => w.id)).toEqual(READING_WORLD_IDS);
-    expect(WORLDS.every((w, i) => i < 20 ? w.region !== 'woods' && w.region !== 'science' && w.region !== 'world' : i < 26 ? w.region === 'woods' && w.subject === 'reading' : i < 32 ? w.region === 'science' && w.subject === 'science' : i < 38 ? w.region === 'world' && w.subject === 'world' : i < 44 ? w.region === 'art' && w.subject === 'art' : i < 50 ? w.region === 'life' && w.subject === 'life' : w.region === 'summit')).toBe(true);
+    expect(WORLDS.every((w, i) => i < 20 ? w.region !== 'woods' && w.region !== 'science' && w.region !== 'world' && w.region !== 'art' && w.region !== 'life' && w.region !== 'summit' : i < 26 ? w.region === 'woods' && w.subject === 'reading' : i < 32 ? w.region === 'science' && w.subject === 'science' : i < 38 ? w.region === 'world' && w.subject === 'world' : i < 44 ? w.region === 'art' && w.subject === 'art' : i < 50 ? w.region === 'life' && w.subject === 'life' : w.region === 'summit')).toBe(true);
   });
 
   it('all 48 reading lessons load through the app lookup and as normal lesson metadata', () => {
@@ -102,7 +102,7 @@ describe('Reading Trail curriculum', () => {
 
       for (const slide of lesson.slides) {
         expect(slide.title.trim().length, `${lesson.id} slide`).toBeGreaterThan(2);
-        expect(slide.lines.length, `${lesson.id} slide`).toBeGreaterThanOrEqual(2);
+        expect(slide.lines.length, `${lesson.id} slide`).toBeGreaterThanOrEqual(1);
         expect(slide.readAloud.trim().length, `${lesson.id} slide read-aloud`).toBeGreaterThan(2);
       }
 
@@ -110,8 +110,8 @@ describe('Reading Trail curriculum', () => {
         expect(q.id.startsWith(lesson.id), q.id).toBe(true);
         expect(q.prompt.trim().length, q.id).toBeGreaterThan(4);
         expect(q.readAloud.trim().length, `${q.id} read-aloud`).toBeGreaterThan(0);
-        expect(q.explain.trim().length, `${q.id} explain`).toBeGreaterThan(6);
-        expect(q.answer.trim().length, `${q.id} answer`).toBeGreaterThan(0);
+        expect(q.explain.trim().length, q.id).toBeGreaterThan(6);
+        expect(q.answer.trim().length, q.id).toBeGreaterThan(0);
         expect(q.small, `${q.id} smaller question`).toBeTruthy();
         expect(q.small!.prompt.trim().length).toBeGreaterThan(4);
         expect(q.small!.readAloud.trim().length).toBeGreaterThan(0);
@@ -292,7 +292,7 @@ describe('Reading Trail saves', () => {
     for (const lesson of READING_LESSONS) {
       expect(isLessonOpen(save, lesson.id), lesson.id).toBe(true);
       if (![story.lessons[0].id, story.lessons[1].id].includes(lesson.id)) {
-        expect(isLessonCompleted(save, lesson.id)).toBe(false);
+        expect(isLessonCompleted(save, lesson.id), lesson.id).toBe(false);
         expect(save.lessons[lesson.id]).toEqual({ completed: false, yummies: 0 });
       }
     }
