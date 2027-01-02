@@ -3,6 +3,7 @@
  * "right today" counter. Saved under its own key so old saves stay untouched.
  */
 import type { StorageLike } from './storage';
+import { getActiveLevel, type AgeLevel } from './levels';
 
 export const TEACH_PIP_KEY = 'piptrail.teachpip.v1';
 
@@ -91,9 +92,97 @@ export const LOCAL_QUIZ_BANK: Record<TeachTopicId, PipQuiz[]> = {
   ],
 };
 
-/** Pick a local question, avoiding the last question when possible. */
-export function localQuiz(topic: TeachTopicId, avoidQuestion?: string): PipQuiz {
-  const bank = LOCAL_QUIZ_BANK[topic] ?? LOCAL_QUIZ_BANK.animals;
+/** Round 40: easier questions for Easy and harder ones for Hard, for every topic. */
+export const LOCAL_QUIZ_BANK_EASY: Record<TeachTopicId, PipQuiz[]> = {
+  animals: [
+    { question: 'Which animal says woof?', choices: ['Dog', 'Fish', 'Duck'], answer: 0, hint: 'It is a pet that likes to run and fetch.' },
+    { question: 'Which animal lives in water?', choices: ['Cat', 'Fish', 'Bird'], answer: 1, hint: 'It swims and has fins.' },
+    { question: 'Which animal gives us milk?', choices: ['Cow', 'Frog', 'Bee'], answer: 0, hint: 'It lives on a farm and says moo.' },
+  ],
+  space: [
+    { question: 'What shines in the sky in the day?', choices: ['The sun', 'The moon', 'A lamp'], answer: 0, hint: 'It is bright and yellow.' },
+    { question: 'What do you see outside at night?', choices: ['Stars', 'Traffic lights', 'Trees only'], answer: 0, hint: 'They are tiny lights high up.' },
+    { question: 'What colour is the sky on a clear day?', choices: ['Blue', 'Black', 'Pink'], answer: 0, hint: 'It is the colour of the sea.' },
+  ],
+  numbers: [
+    { question: 'What is 1 + 1?', choices: ['2', '3', '4'], answer: 0, hint: 'Count one more after one.' },
+    { question: 'What number comes after 2?', choices: ['1', '3', '5'], answer: 1, hint: 'Count up: 1, 2, ...' },
+    { question: 'How many fingers are on one hand?', choices: ['3', '4', '5'], answer: 2, hint: 'Count your thumb and the rest.' },
+  ],
+  words: [
+    { question: 'Which letter starts the word sun?', choices: ['S', 'B', 'M'], answer: 0, hint: 'Say sss for sun.' },
+    { question: 'Which word rhymes with ball?', choices: ['Cat', 'Wall', 'Dog'], answer: 1, hint: 'It is part of a room.' },
+    { question: 'Which word is the opposite of up?', choices: ['Down', 'Big', 'Fast'], answer: 0, hint: 'Think about a lift going down.' },
+  ],
+  body: [
+    { question: 'What do you use to hear?', choices: ['Your ears', 'Your nose', 'Your feet'], answer: 0, hint: 'They are on the sides of your head.' },
+    { question: 'What do you use to walk?', choices: ['Your hands', 'Your legs', 'Your ears'], answer: 1, hint: 'They are under your tummy.' },
+    { question: 'What do you use to taste food?', choices: ['Your tongue', 'Your hair', 'Your knees'], answer: 0, hint: 'It is inside your mouth.' },
+  ],
+  weather: [
+    { question: 'What do you wear when it rains?', choices: ['A coat', 'Sunglasses', 'Shorts'], answer: 0, hint: 'It keeps you dry.' },
+    { question: 'What is the weather like when snow falls?', choices: ['Cold', 'Hot', 'Dry'], answer: 0, hint: 'You need gloves and a hat.' },
+    { question: 'What do you see in the sky on a sunny day?', choices: ['Rain', 'The sun', 'Fog'], answer: 1, hint: 'It is round and bright.' },
+  ],
+  nature: [
+    { question: 'What colour are most leaves?', choices: ['Green', 'Purple', 'Black'], answer: 0, hint: 'It is the colour of grass.' },
+    { question: 'What falls from the sky to water plants?', choices: ['Rain', 'Sand', 'Stones'], answer: 0, hint: 'It makes puddles.' },
+    { question: 'Which one is a plant?', choices: ['A tree', 'A rock', 'A cup'], answer: 0, hint: 'It grows tall and has leaves.' },
+  ],
+  world: [
+    { question: 'Where do fish live?', choices: ['In water', 'In trees', 'In caves'], answer: 0, hint: 'Think about rivers and seas.' },
+    { question: 'What do we call a very big hot place with sand?', choices: ['A desert', 'A forest', 'A lake'], answer: 0, hint: 'Camels walk there.' },
+    { question: 'Which one is a country?', choices: ['France', 'London', 'Asia'], answer: 0, hint: 'It is a place with its own flag.' },
+  ],
+};
+
+export const LOCAL_QUIZ_BANK_HARD: Record<TeachTopicId, PipQuiz[]> = {
+  animals: [
+    { question: 'Which animal is a mammal that lays eggs?', choices: ['Platypus', 'Shark', 'Penguin'], answer: 0, hint: 'It lives in Australia and has a duck-like bill.' },
+    { question: 'Which animal can regrow a lost arm?', choices: ['Starfish', 'Dolphin', 'Ostrich'], answer: 0, hint: 'It lives in the sea and has five arms.' },
+    { question: 'Which group do frogs belong to?', choices: ['Amphibians', 'Reptiles', 'Mammals'], answer: 0, hint: 'They live in water and on land.' },
+  ],
+  space: [
+    { question: 'Which planet is the largest in our solar system?', choices: ['Jupiter', 'Saturn', 'Neptune'], answer: 0, hint: 'It has a giant red storm spot.' },
+    { question: 'How long does Earth take to orbit the Sun?', choices: ['365 days', '24 hours', '30 days'], answer: 0, hint: 'It is about one year.' },
+    { question: 'What force keeps planets in orbit around the Sun?', choices: ['Gravity', 'Magnetism', 'Friction'], answer: 0, hint: 'It pulls things toward each other.' },
+  ],
+  numbers: [
+    { question: 'What is 25% of 80?', choices: ['20', '25', '40'], answer: 0, hint: 'A quarter of 80.' },
+    { question: 'What is 7 × 8?', choices: ['56', '54', '64'], answer: 0, hint: '7 × 7 = 49, then add 7.' },
+    { question: 'Which number is prime?', choices: ['29', '21', '27'], answer: 0, hint: 'It has only two factors: 1 and itself.' },
+  ],
+  words: [
+    { question: 'Which word is a synonym for brave?', choices: ['Courageous', 'Careless', 'Cautious'], answer: 0, hint: 'It starts with c and means full of courage.' },
+    { question: 'What is the plural of leaf?', choices: ['Leaves', 'Leafs', 'Leafes'], answer: 0, hint: 'The f changes to v.' },
+    { question: 'Which word is an adverb?', choices: ['Quickly', 'Quick', 'Quickest'], answer: 0, hint: 'It tells you how something is done.' },
+  ],
+  body: [
+    { question: 'Which organ pumps blood around the body?', choices: ['The heart', 'The liver', 'The lungs'], answer: 0, hint: 'It beats about 100,000 times a day.' },
+    { question: 'What are the tiny building blocks of the body?', choices: ['Cells', 'Bones', 'Muscles'], answer: 0, hint: 'They are too small to see without a microscope.' },
+    { question: 'Which gas do we breathe in to stay alive?', choices: ['Oxygen', 'Carbon dioxide', 'Helium'], answer: 0, hint: 'Plants make it and we need it.' },
+  ],
+  weather: [
+    { question: 'What instrument measures air pressure?', choices: ['A barometer', 'A thermometer', 'A rain gauge'], answer: 0, hint: 'It helps predict storms and sunny days.' },
+    { question: 'What causes the seasons on Earth?', choices: ['Earth tilting as it orbits', 'The Sun moving closer', 'The Moon pulling'], answer: 0, hint: 'The North and South Poles lean at different times of year.' },
+    { question: 'What is a long period with very little rain called?', choices: ['A drought', 'A flood', 'A breeze'], answer: 0, hint: 'Crops struggle to grow then.' },
+  ],
+  nature: [
+    { question: 'What gas do plants take in to make food?', choices: ['Carbon dioxide', 'Oxygen', 'Nitrogen'], answer: 0, hint: 'It is the gas we breathe out.' },
+    { question: 'Which part of a plant makes seeds?', choices: ['The flower', 'The root', 'The stem'], answer: 0, hint: 'Bees visit it.' },
+    { question: 'What is the process called when plants make food using sunlight?', choices: ['Photosynthesis', 'Digestion', 'Evaporation'], answer: 0, hint: 'Photo means light.' },
+  ],
+  world: [
+    { question: 'Which river is the longest in Africa?', choices: ['The Nile', 'The Amazon', 'The Thames'], answer: 0, hint: 'It flows north through Egypt.' },
+    { question: 'Which is the largest continent by area?', choices: ['Asia', 'Africa', 'Europe'], answer: 0, hint: 'It has the most people too.' },
+    { question: 'What is the imaginary line around the middle of Earth called?', choices: ['The equator', 'The horizon', 'The meridian'], answer: 0, hint: 'It is halfway between the poles.' },
+  ],
+};
+
+/** Pick a local question for the kid's level, avoiding the last question when possible. */
+export function localQuiz(topic: TeachTopicId, avoidQuestion?: string, level: AgeLevel = getActiveLevel()): PipQuiz {
+  const forLevel = level === 'easy' ? LOCAL_QUIZ_BANK_EASY : level === 'hard' ? LOCAL_QUIZ_BANK_HARD : LOCAL_QUIZ_BANK;
+  const bank = forLevel[topic] ?? forLevel.animals;
   const fresh = bank.filter((q) => q.question !== avoidQuestion);
   const pool = fresh.length > 0 ? fresh : bank;
   const pick = pool[Math.floor(Math.random() * pool.length)] ?? bank[0];
