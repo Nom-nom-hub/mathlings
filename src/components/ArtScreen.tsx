@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { sfx, speakText, stopSpeech } from '../game/audio';
 import { getArtLesson } from '../game/art-curriculum';
-import type { ArtOption, ArtSortQ } from '../game/art';
+import type { ArtOption, ArtSortQ, ArtQuestion } from '../game/art';
 import type { Lesson, LessonId } from '../game/types';
 import { completedCount, type SaveState } from '../game/storage';
 import { Confetti } from './Confetti';
@@ -12,6 +12,8 @@ import { usePipPose } from './usePipPose';
 import { ArtPicture } from './ArtPicture';
 import { PRAISE } from './LessonParts';
 import { SayAnotherWay } from './SayAnotherWay';
+import { levelQuestions, type AnyLesson } from '../game/level-questions';
+import type { AgeLevel } from '../game/levels';
 
 type Props = {
   lesson: Lesson;
@@ -22,6 +24,7 @@ type Props = {
   onNextLesson: () => void;
   onToggleMute: () => void;
   wasCompletedBefore: boolean;
+  level: AgeLevel;
 };
 
 type Stage = { name: 'teach'; slide: number } | { name: 'practice' } | { name: 'growth' };
@@ -86,10 +89,11 @@ export function ArtScreen({
   onNextLesson,
   onToggleMute,
   wasCompletedBefore,
+  level,
 }: Props) {
   const sl = getArtLesson(lesson.id);
   if (!sl) throw new Error(`Missing Art and Music lesson ${lesson.id}`);
-  const questions = sl.questions;
+  const questions = useMemo(() => levelQuestions<ArtQuestion>('art', sl as unknown as AnyLesson, level), [sl, level]);
 
   const [stage, setStage] = useState<Stage>({ name: 'teach', slide: 0 });
   const [qIndex, setQIndex] = useState(0);
@@ -414,7 +418,7 @@ export function ArtScreen({
 
             <div className="r39-teach-tools">
               <SpeakButton text={slide.readAloud} label="Hear the big idea" size="md" />
-              <SayAnotherWay subject="Art" text={slide.readAloud} cacheKey={`${sl.id}|${stage.slide}`} />
+              {level !== 'hard' && <SayAnotherWay subject="Art" text={slide.readAloud} cacheKey={`${sl.id}|${stage.slide}`} />}
             </div>
 
             <button type="button" className="btn btn--primary r12-next" data-action="teach-next" onClick={nextSlide}>
@@ -485,6 +489,7 @@ export function ArtScreen({
                 <div className="r12-help__say">
                   <p className="r12-explain">{q.explain}</p>
                   <SpeakButton text={q.explain} label="Hear the explanation" size="lg" />
+                  {level === 'hard' && <SayAnotherWay subject="Art" text={q.explain} cacheKey={`${q.id}-help`} />}
                 </div>
               </div>
               <button
@@ -527,7 +532,7 @@ export function ArtScreen({
                 <SpeakButton text={(inSmall ? smallQ?.prompt : q?.prompt) ?? ''} label="Hear the question" />
               </div>
 
-              {!inSmall && q?.picture && (
+              {!inSmall && q?.picture && (level !== 'hard' || wrongs > 0) && (
                 <div className="r17-pic r17-pic--question">
                   <ArtPicture id={q.picture} size={q.type === 'choice' ? 150 : 126} />
                 </div>
