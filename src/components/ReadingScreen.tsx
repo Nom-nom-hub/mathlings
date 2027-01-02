@@ -3,7 +3,7 @@ import { sfx, speakText, stopSpeech } from '../game/audio';
 import { getReadingLesson } from '../game/reading-curriculum';
 import type { Lesson, LessonId } from '../game/types';
 import { completedCount, type SaveState } from '../game/storage';
-import type { ReadingOption } from '../game/reading';
+import type { ReadingOption, ReadingQuestion } from '../game/reading';
 import { Confetti } from './Confetti';
 import { BackButton, LessonGlyph, MuteButton } from './Controls';
 import { GrowthScreen } from './GrowthScreen';
@@ -14,6 +14,8 @@ import { WorldScene } from './worldArt';
 import { PRAISE } from './LessonParts';
 import { ReadAloudButton } from './ReadAloudButton';
 import { SayAnotherWay } from './SayAnotherWay';
+import { levelQuestions, type AnyLesson } from '../game/level-questions';
+import type { AgeLevel } from '../game/levels';
 
 type Props = {
   lesson: Lesson;
@@ -24,6 +26,7 @@ type Props = {
   onNextLesson: () => void;
   onToggleMute: () => void;
   wasCompletedBefore: boolean;
+  level: AgeLevel;
 };
 
 type Stage = { name: 'teach'; slide: number } | { name: 'practice' } | { name: 'growth' };
@@ -81,10 +84,11 @@ export function ReadingScreen({
   onNextLesson,
   onToggleMute,
   wasCompletedBefore,
+  level,
 }: Props) {
   const rl = getReadingLesson(lesson.id);
   if (!rl) throw new Error(`Missing reading lesson ${lesson.id}`);
-  const questions = rl.questions;
+  const questions = useMemo(() => levelQuestions<ReadingQuestion>('reading', rl as unknown as AnyLesson, level), [rl, level]);
 
   const [stage, setStage] = useState<Stage>({ name: 'teach', slide: 0 });
   const [qIndex, setQIndex] = useState(0);
@@ -427,7 +431,7 @@ export function ReadingScreen({
 
             <div className="r39-teach-tools">
               <ReadAloudButton text={slide.readAloud} />
-              <SayAnotherWay subject="Reading" text={slide.readAloud} cacheKey={`${rl.id}|${stage.slide}`} />
+              {level !== 'hard' && <SayAnotherWay subject="Reading" text={slide.readAloud} cacheKey={`${rl.id}|${stage.slide}`} />}
             </div>
 
             <button type="button" className="btn btn--primary r12-next" data-action="teach-next" onClick={nextSlide}>
@@ -500,6 +504,7 @@ export function ReadingScreen({
                 <div className="r12-help__say">
                   <p className="r12-explain">{q.explain}</p>
                   <SpeakButton text={q.explain} label="Hear the explanation" size="lg" />
+                  {level === 'hard' && <SayAnotherWay subject="Reading" text={q.explain} cacheKey={`${q.id}-help`} />}
                 </div>
               </div>
               <button
@@ -561,7 +566,7 @@ export function ReadingScreen({
 
               {!inSmall && q && (
                 <div className="r12-readrow">
-                  {q.picture && <ReadingPicture id={q.picture} size={q.type === 'tiles' || q.story ? 128 : 150} />}
+                  {(level !== 'hard' || wrongs > 0) && q.picture && <ReadingPicture id={q.picture} size={q.type === 'tiles' || q.story ? 128 : 150} />}
                   <div className="r12-readrow__main">
                     {q.story ? (
                       <div className="r12-bigread r12-bigread--soft">

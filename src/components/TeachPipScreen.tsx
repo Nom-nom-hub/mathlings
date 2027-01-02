@@ -23,10 +23,12 @@ import {
 import { BackButton, MuteButton, StarIcon } from './Controls';
 import { Mathling, type MathlingPose } from './Mathling';
 import { TopicArt, TeachPipIcon } from './art/TeachPipArt';
+import type { AgeLevel } from '../game/levels';
 
 type Props = {
   save: SaveState;
   profileId: string;
+  level?: AgeLevel;
   onBack: () => void;
   onToggleMute: () => void;
 };
@@ -53,7 +55,7 @@ function CrossIcon() {
  * answer buttons, cheers when right, and gives a hint bubble when wrong so
  * the kid can try again. Local fallback works with no worker at all.
  */
-export function TeachPipScreen({ save, profileId, onBack, onToggleMute }: Props) {
+export function TeachPipScreen({ save, profileId, level = 'medium', onBack, onToggleMute }: Props) {
   const stage = stageForWorlds(completedWorlds(save));
   const info = stageInfo(stage);
   const feed = feedScale(totalYummies(save.lessons));
@@ -84,7 +86,7 @@ export function TeachPipScreen({ save, profileId, onBack, onToggleMute }: Props)
     const req = ++reqRef.current;
     // With no worker URL, use the local bank at once: no thinking spinner at all.
     if (!(PIP_AI_CONFIG.workerUrl || '').trim()) {
-      const q = localQuiz(topicId, avoid);
+      const q = localQuiz(topicId, avoid, level);
       setQuiz(q);
       setQuizState(createQuizState(q));
       setLoading(false);
@@ -93,7 +95,7 @@ export function TeachPipScreen({ save, profileId, onBack, onToggleMute }: Props)
     setLoading(true);
     setQuiz(null);
     setQuizState(null);
-    void getPipQuiz(topicId, avoid).then((q) => {
+    void getPipQuiz(topicId, avoid, level).then((q) => {
       if (!aliveRef.current || req !== reqRef.current) return;
       setQuiz(q);
       setQuizState(createQuizState(q));
