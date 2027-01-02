@@ -1,0 +1,722 @@
+/* ------------------------------------------------------------------ */
+/* Round 38: Pip's Home — room, decorations, outfits, daily centering  */
+/* ------------------------------------------------------------------ */
+
+/* --- Daily card centering fix (Round 37 follow-up) ----------------- */
+
+.r37-daily-screen {
+  display: flex;
+  flex-direction: column;
+}
+
+.r37-daily-top {
+  flex: 0 0 auto;
+}
+
+.r37-daily-main {
+  flex: 1 1 auto;
+  justify-content: center;
+  padding-bottom: clamp(10px, 1.8vh, 18px);
+}
+
+/* --- Home greeting: small Pip's Home button ------------------------ */
+
+.r38-hello__col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-bottom: 30px;
+  min-width: 0;
+}
+
+.r38-hello__col .r14-hello__bubble {
+  margin-bottom: 0;
+}
+
+.r38-piphome-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px 5px 8px;
+  border: 2.5px solid #ffffff;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fffaf0 0%, #ffe9c8 100%);
+  box-shadow:
+    0 3px 0 rgba(185, 98, 58, 0.4),
+    0 5px 10px rgba(74, 42, 34, 0.14);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 13px;
+  line-height: 1;
+  color: #8a4a1c;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.12s;
+}
+
+.r38-piphome-btn:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 5px 0 rgba(185, 98, 58, 0.4),
+    0 8px 14px rgba(74, 42, 34, 0.16);
+}
+
+.r38-piphome-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(185, 98, 58, 0.4);
+}
+
+.r38-house-icon {
+  display: block;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 700px) {
+  .r38-hello__col {
+    margin-bottom: 22px;
+    gap: 5px;
+  }
+
+  .r38-piphome-btn {
+    font-size: 12px;
+    padding: 4px 10px 4px 7px;
+  }
+}
+
+@media (min-width: 900px) and (orientation: landscape) {
+  .r38-hello__col {
+    margin-bottom: 0;
+    align-items: center;
+  }
+
+  .r38-piphome-btn {
+    font-size: 12px;
+  }
+}
+
+/* --- Pip's Home screen --------------------------------------------- */
+
+.r38-home {
+  position: relative;
+  min-height: 100dvh;
+  height: 100dvh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(255, 255, 255, 0.55) 0 8%, transparent 9%),
+    radial-gradient(circle at 88% 78%, rgba(255, 255, 255, 0.35) 0 10%, transparent 11%),
+    linear-gradient(180deg, #ffe9c4 0%, #ffd7ac 52%, #ffc794 100%);
+}
+
+.r38-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px clamp(10px, 2vw, 20px);
+  background: rgba(255, 247, 228, 0.92);
+  backdrop-filter: blur(6px);
+}
+
+.r38-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(19px, 2.4vw, 26px);
+  line-height: 1.05;
+  color: #8a3a12;
+}
+
+.r38-title__icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.r38-title__text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.r38-topbar__right {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.r38-balance {
+  white-space: nowrap;
+}
+
+.r38-main {
+  width: min(900px, 100%);
+  margin: 0 auto;
+  padding: clamp(8px, 1.6vh, 16px) clamp(10px, 2.5vw, 24px) 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.r38-room-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.r38-room {
+  position: relative;
+  width: 100%;
+  max-width: 660px;
+  margin: 0 auto;
+  aspect-ratio: 4 / 3;
+  border: 4px solid #ffffff;
+  border-radius: 28px;
+  overflow: hidden;
+  background: #ffd8b1;
+  box-shadow:
+    0 7px 0 rgba(185, 98, 58, 0.38),
+    0 16px 26px rgba(74, 42, 34, 0.18);
+}
+
+.r38-room-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.r38-room__pip {
+  position: absolute;
+  left: 46.5%;
+  bottom: 3.5%;
+  width: 22%;
+  z-index: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 5px 0 rgba(74, 42, 34, 0.16));
+}
+
+.r38-room__pip svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.r38-room__nudge {
+  position: absolute;
+  z-index: 6;
+  left: 31%;
+  top: 46%;
+  max-width: 44%;
+  padding: 5px 10px;
+  border: 2.5px solid #ffffff;
+  border-radius: 15px;
+  background: #fffdf5;
+  box-shadow:
+    0 3px 0 rgba(185, 98, 58, 0.32),
+    0 6px 12px rgba(74, 42, 34, 0.16);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(11px, 2.5vw, 15px);
+  line-height: 1.08;
+  text-align: center;
+  color: #8a3a12;
+  pointer-events: none;
+  animation: r38-pop-in 0.35s 0.15s both;
+}
+
+.r38-room__nudge::after {
+  content: '';
+  position: absolute;
+  left: 55%;
+  bottom: -8px;
+  width: 13px;
+  height: 13px;
+  background: #fffdf5;
+  border-right: 2.5px solid #ffffff;
+  border-bottom: 2.5px solid #ffffff;
+  border-radius: 0 0 3px 0;
+  transform: rotate(45deg);
+}
+
+.r38-spot {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.r38-spot.has-item {
+  z-index: 4;
+}
+
+.r38-spot__art {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 3px 0 rgba(74, 42, 34, 0.2));
+  pointer-events: none;
+}
+
+.r38-spot__art svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.r38-spot__empty {
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2.5px dashed rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.34);
+  box-shadow: 0 0 0 3px rgba(185, 98, 58, 0.12);
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 17px;
+  line-height: 1;
+  color: #b9623a;
+  opacity: 0.65;
+  transition: transform 0.15s;
+  pointer-events: none;
+}
+
+.r38-room.is-placing .r38-spot.wants-item .r38-spot__empty {
+  opacity: 1;
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.82);
+  animation: r38-spot-pulse 1s ease-in-out infinite;
+}
+
+.r38-spot.is-selected {
+  outline: 3px dashed #ffe066;
+  outline-offset: 2px;
+  filter: drop-shadow(0 0 8px rgba(255, 224, 102, 0.85));
+}
+
+.r38-spot:focus-visible,
+.r38-pick-btn:focus-visible,
+.r38-buy-btn:focus-visible,
+.r38-wear-btn:focus-visible,
+.r38-tab:focus-visible,
+.r38-piphome-btn:focus-visible,
+.r38-remove-btn:focus-visible,
+.r38-cancel-btn:focus-visible {
+  outline: 3px solid #4f9ed8;
+  outline-offset: 2px;
+}
+
+.r38-helper {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 2px 6px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(12px, 1.5vw, 14px);
+  line-height: 1.15;
+  text-align: center;
+  color: #8a3a12;
+}
+
+.r38-helper__text {
+  flex: 0 1 auto;
+}
+
+.r38-remove-btn,
+.r38-cancel-btn {
+  padding: 4px 11px;
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.r38-remove-btn {
+  background: linear-gradient(180deg, #ff9b8a 0%, #ff7c6b 100%);
+  color: #ffffff;
+  box-shadow: 0 3px 0 #b94a3a;
+}
+
+.r38-cancel-btn {
+  background: #fff7e3;
+  color: #8a4a1c;
+  box-shadow: 0 3px 0 rgba(185, 98, 58, 0.35);
+}
+
+/* --- Tabs ---------------------------------------------------------- */
+
+.r38-tabs {
+  width: min(520px, 100%);
+  margin: 2px auto 0;
+  padding: 5px;
+  display: flex;
+  gap: 6px;
+  border: 3px solid #ffffff;
+  border-radius: 999px;
+  background: rgba(255, 247, 228, 0.9);
+  box-shadow: 0 4px 0 rgba(185, 98, 58, 0.24);
+}
+
+.r38-tab {
+  flex: 1 1 50%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(14px, 1.7vw, 17px);
+  line-height: 1;
+  color: #9a6a45;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.r38-tab.is-on {
+  background: linear-gradient(180deg, #ffe071 0%, #ffb13d 100%);
+  color: #7a3b12;
+  box-shadow: 0 3px 0 #c98a00;
+}
+
+/* --- Shelf / tray -------------------------------------------------- */
+
+.r38-tray {
+  width: min(720px, 100%);
+  margin: 0 auto;
+  padding: 10px clamp(8px, 1.6vw, 14px) 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 4px solid #ffffff;
+  border-radius: 26px;
+  background: rgba(255, 250, 238, 0.94);
+  box-shadow:
+    0 6px 0 rgba(185, 98, 58, 0.25),
+    0 12px 22px rgba(74, 42, 34, 0.12);
+}
+
+.r38-tray__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 0 4px;
+}
+
+.r38-tray__head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(15px, 1.8vw, 19px);
+  line-height: 1.1;
+  color: #8a3a12;
+}
+
+.r38-tray__note {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 11.5px;
+  color: #a06b45;
+}
+
+.r38-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(6px, 1vw, 10px);
+}
+
+.r38-item,
+.r38-outfit-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 5px 4px 7px;
+  border: 2.5px solid #f4d7b0;
+  border-radius: 16px;
+  background: #fffdf6;
+}
+
+.r38-item.is-owned,
+.r38-outfit-card.is-owned {
+  border-color: #f1c086;
+  background: #fff7e3;
+}
+
+.r38-item.is-picked {
+  border-color: #ffb13d;
+  background: #fff1c2;
+  box-shadow: 0 0 0 2px #ffd45c;
+}
+
+.r38-item__art {
+  width: 100%;
+  height: 46px;
+  display: block;
+}
+
+.r38-item__art svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.r38-item__name,
+.r38-outfit-card__name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(10.5px, 1.2vw, 13px);
+  line-height: 1.05;
+  text-align: center;
+  color: #7a4a2e;
+}
+
+.r38-pick-btn,
+.r38-buy-btn,
+.r38-wear-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 54px;
+  min-height: 26px;
+  padding: 3px 10px;
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.r38-pick-btn:active,
+.r38-buy-btn:active:not(:disabled),
+.r38-wear-btn:active {
+  transform: translateY(2px);
+}
+
+.r38-pick-btn {
+  background: linear-gradient(180deg, #c8f6dd 0%, #7addbd 100%);
+  color: #145c49;
+  box-shadow: 0 3px 0 #2e9a7c;
+}
+
+.r38-pick-btn.is-on {
+  background: linear-gradient(180deg, #ffe071 0%, #ffb13d 100%);
+  color: #7a3b12;
+  box-shadow: 0 3px 0 #c98a00;
+}
+
+.r38-buy-btn {
+  background: linear-gradient(180deg, #ffe071 0%, #ffb13d 100%);
+  color: #7a3b12;
+  box-shadow: 0 3px 0 #c98a00;
+}
+
+.r38-buy-btn.is-short,
+.r38-buy-btn:disabled {
+  background: #ede0ce;
+  color: #8a6a50;
+  box-shadow: 0 2px 0 #b98a6a;
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
+.r38-wear-btn {
+  background: linear-gradient(180deg, #ffb7c8 0%, #ff8fb0 100%);
+  color: #7a2340;
+  box-shadow: 0 3px 0 #c9557a;
+}
+
+.r38-worn-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  padding: 3px 10px;
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #86e3b8 0%, #58c9a5 100%);
+  box-shadow: 0 3px 0 #1f7a5c;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 11.5px;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.r38-outfit-card.is-worn {
+  border-color: #58c9a5;
+  background: #eefcf5;
+  box-shadow: 0 0 0 2px #86e3b8;
+}
+
+.r38-outfit-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(6px, 1vw, 10px);
+}
+
+.r38-outfit-card__art {
+  width: 100%;
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.r38-outfit-card__art svg {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  display: block;
+}
+
+/* --- Outfit on Pip during teach slides ----------------------------- */
+
+.lesson-screen--teach .teach__buddy {
+  display: flex !important;
+  position: fixed;
+  left: clamp(10px, 2.4vw, 22px);
+  top: 72px;
+  bottom: auto;
+  width: clamp(58px, 7vw, 72px);
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  z-index: 6;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 0 rgba(74, 42, 34, 0.14));
+}
+
+.lesson-screen--teach .teach__buddy .bubble {
+  display: none;
+}
+
+/* --- Responsive ---------------------------------------------------- */
+
+@media (max-width: 700px) {
+  .r38-outfit-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .r38-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .r38-tray {
+    border-radius: 22px;
+    padding: 8px 8px 10px;
+  }
+
+  .r38-room {
+    border-radius: 22px;
+    border-width: 3px;
+  }
+}
+
+@media (max-width: 380px) {
+  .r38-title {
+    font-size: 18px;
+  }
+
+  .r38-item__art {
+    height: 40px;
+  }
+
+  .r38-outfit-card__art {
+    height: 66px;
+  }
+
+  .r38-pick-btn,
+  .r38-buy-btn,
+  .r38-wear-btn,
+  .r38-worn-tag {
+    min-width: 48px;
+    padding-inline: 8px;
+    font-size: 11.5px;
+  }
+}
+
+@media (min-width: 1024px) and (orientation: landscape) {
+  .r38-room {
+    max-width: 560px;
+  }
+}
+
+@keyframes r38-pop-in {
+  0% {
+    transform: scale(0.7) translateY(6px);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.06) translateY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes r38-spot-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.18);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .r38-room__nudge,
+  .r38-room.is-placing .r38-spot.wants-item .r38-spot__empty {
+    animation: none;
+  }
+}
