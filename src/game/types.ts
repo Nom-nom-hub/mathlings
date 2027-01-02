@@ -52,7 +52,12 @@ export type WorldId =
   | 'unknown-garden'
   | 'step-by-step'
   | 'chance-and-data'
-  | 'big-numbers-patterns';
+  | 'big-numbers-patterns'
+  | 'fraction-forest'
+  | 'decimal-dunes'
+  | 'minus-meadow'
+  | 'pattern-peak'
+  | 'chance-cove';
 
 export type WorldIcon =
   | 'candy'
@@ -161,7 +166,9 @@ export type ProblemKind =
   | 'logic'
   | 'data'
   // round 21
-  | 'summit';
+  | 'summit'
+  // round 33
+  | 'deep';
 
 export type Problem = {
   id: string;

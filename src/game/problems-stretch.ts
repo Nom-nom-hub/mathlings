@@ -3,6 +3,7 @@ import { mulberry32, type Rng } from './problems-core';
 import { buildProblem } from './problems-core';
 import { generateProblem } from './problems-validate';
 import { ROUND21_SPECS } from './problems-round21';
+import { ROUND33_SPECS } from './problems-round33';
 import { stretchComboPrompt } from './round21-math';
 
 /**
@@ -56,7 +57,7 @@ function comboStretch(lessonId: LessonId, rng: Rng): Problem {
 
 /** The stretch question for slot 6 (index 0) or slot 7 (index 1) of a maths lesson. */
 export function generateStretchProblem(lessonId: LessonId, rng: Rng, index: 0 | 1): Problem {
-  if (ROUND21_SPECS[lessonId]) return summitStretch(lessonId, rng, index);
+  if (ROUND21_SPECS[lessonId] || ROUND33_SPECS[lessonId]) return summitStretch(lessonId, rng, index);
   if (index === 0) return hardestSpecimen(lessonId, rng);
   return comboStretch(lessonId, rng);
 }
