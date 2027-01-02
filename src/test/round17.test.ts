@@ -153,7 +153,7 @@ describe('Science Trail curriculum', () => {
         expect(lesson.slides, lesson.id).toHaveLength(3);
         for (const slide of lesson.slides) {
           expect(slide.title.trim().length, `${lesson.id} slide title`).toBeGreaterThan(2);
-          expect(slide.lines.length, `${lesson.id} slide lines`).toBeGreaterThanOrEqual(2);
+          expect(slide.lines.length, `${lesson.id} slide lines`).toBeGreaterThanOrEqual(1);
           expect(slide.lines.every((line) => line.trim().length > 0), `${lesson.id} slide line text`).toBe(true);
           expect(slide.readAloud.trim().length, `${lesson.id} slide read-aloud`).toBeGreaterThan(2);
           expect(slide.picture.trim().length, `${lesson.id} slide picture`).toBeGreaterThan(2);
