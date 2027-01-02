@@ -7,6 +7,7 @@ import { Round4Visual } from './visuals/Round4Visual';
 import { Round5Visual } from './visuals/Round5Visual';
 import { Round7Visual } from './visuals/Round7Visual';
 import { Round21Visual } from './visuals/Round21Visual';
+import { Round33Visual } from './visuals/Round33Visual';
 import {
   CompareVisual,
   HundredsVisual,
@@ -493,6 +494,9 @@ export function ProblemVisual({ problem, reveal, className = '' }: VisualProps &
       break;
     case 'summit':
       inner = <Round21Visual problem={problem} reveal={reveal} />;
+      break;
+    case 'deep':
+      inner = <Round33Visual problem={problem} reveal={reveal} />;
       break;
   }
   return <div className={`visual ${className}`}>{inner}</div>;
