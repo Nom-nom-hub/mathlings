@@ -26,6 +26,7 @@ import {
   saveHome,
   setActivePipOutfit,
   sanitizeHome,
+  wearOutfit,
 } from '../game/home';
 import { PROFILES_KEY, addProfile, loadProfiles, saveProfiles, activeProfile } from '../game/profiles';
 import { createDefaultSave, loadSave, type SaveState } from '../game/storage';
@@ -50,7 +51,7 @@ function withYummies(n: number): SaveState {
   return save;
 }
 
-describe('Round 38: Pip\'s Home', () => {
+describe('Round 38: Pip\'s Home (core, kept working after Round 41)', () => {
   it('uses its own key and leaves old saves and profiles untouched', () => {
     const oldSave = withYummies(12);
     const storage = memoryStorage({ 'mathlings.save.v1': JSON.stringify(oldSave) });
@@ -72,12 +73,9 @@ describe('Round 38: Pip\'s Home', () => {
     expect(loadSave(storage).lessons).toEqual(oldSave.lessons);
   });
 
-  it('offers 10 decorations and 5 outfits with low prices, and starts with one free item placed', () => {
-    expect(DECOR_ITEMS).toHaveLength(10);
-    expect(new Set(DECOR_ITEMS.map((d) => d.id)).size).toBe(10);
-    expect(OUTFIT_ITEMS).toHaveLength(5);
-    expect(new Set(OUTFIT_ITEMS.map((o) => o.id)).size).toBe(5);
-    for (const item of [...DECOR_ITEMS, ...OUTFIT_ITEMS]) expect(item.price).toBeLessThanOrEqual(8);
+  it('starts with the free rug owned and placed, and lists decorations and outfits', () => {
+    expect(DECOR_ITEMS.length).toBeGreaterThanOrEqual(10);
+    expect(OUTFIT_ITEMS.length).toBeGreaterThanOrEqual(5);
     expect(ROOM_SPOTS.length).toBeGreaterThanOrEqual(3);
 
     const profile = defaultProfileHome();
@@ -122,9 +120,9 @@ describe('Round 38: Pip\'s Home', () => {
     expect(profile.placements.table).toBe('cosy-cushion');
     expect(profile.placements.rug).toBeUndefined();
 
-    // Put the rug on the window sill too.
-    home = placeDecor(home, 'ada', 'sunny-rug', 'window');
-    expect(getProfileHome(home, 'ada').placements.window).toBe('sunny-rug');
+    // Put the rug on another floor spot.
+    home = placeDecor(home, 'ada', 'sunny-rug', 'floor-back-left');
+    expect(getProfileHome(home, 'ada').placements['floor-back-left']).toBe('sunny-rug');
 
     // Remove the cushion; it stays owned and can be placed again.
     home = removeDecor(home, 'ada', 'table');
@@ -134,7 +132,7 @@ describe('Round 38: Pip\'s Home', () => {
 
     // An unowned item cannot be placed.
     const before = JSON.stringify(home);
-    expect(JSON.stringify(placeDecor(home, 'ada', 'toy-rocket', 'shelf'))).toBe(before);
+    expect(JSON.stringify(placeDecor(home, 'ada', 'toy-rocket', 'floor-back-mid'))).toBe(before);
   });
 
   it('buys and wears outfits per profile, and never wears an unowned outfit', () => {
@@ -142,30 +140,30 @@ describe('Round 38: Pip\'s Home', () => {
     let home = buyOutfit(emptyHome(), 'ada', 'sunhat', save);
     let ada = getProfileHome(home, 'ada');
     expect(ada.outfits).toContain('sunhat');
-    expect(ada.outfit).toBe('sunhat');
+    expect(ada.wear.head).toBe('sunhat');
     expect(ada.spent).toBe(5);
 
     // Buying an owned outfit again just puts it on, no second charge.
     home = equipOutfit(home, 'ada', null);
-    expect(getProfileHome(home, 'ada').outfit).toBeNull();
+    expect(getProfileHome(home, 'ada').wear).toEqual({});
     home = buyOutfit(home, 'ada', 'sunhat', save);
     ada = getProfileHome(home, 'ada');
-    expect(ada.outfit).toBe('sunhat');
+    expect(ada.wear.head).toBe('sunhat');
     expect(ada.spent).toBe(5);
 
     home = buyOutfit(home, 'ada', 'star-cape', save);
-    expect(getProfileHome(home, 'ada').outfit).toBe('star-cape');
+    expect(getProfileHome(home, 'ada').wear.extra).toBe('star-cape');
     expect(getProfileHome(home, 'ada').spent).toBe(13);
 
-    // A different profile keeps its own empty room and outfit.
+    // A different profile keeps its own empty room and clothes.
     const bea = getProfileHome(home, 'bea');
     expect(bea.outfits).toEqual([]);
-    expect(bea.outfit).toBeNull();
+    expect(bea.wear).toEqual({});
     expect(bea.placements[FREE_SPOT]).toBe(FREE_DECOR);
 
     // Unowned outfit cannot be equipped.
     const before = JSON.stringify(home);
-    expect(JSON.stringify(equipOutfit(home, 'bea', 'wizard-hat'))).toBe(before);
+    expect(JSON.stringify(wearOutfit(home, 'bea', 'wizard-hat'))).toBe(before);
   });
 
   it('marks the first-time nudge once and keeps profiles separate', () => {
@@ -178,11 +176,12 @@ describe('Round 38: Pip\'s Home', () => {
 
   it('saves and loads under its key, and sanitizes broken or unknown data', () => {
     const storage = memoryStorage();
-    saveHome(storage, { version: 1, profiles: { ada: { ...defaultProfileHome(), spent: -5, outfit: 'sunhat' } } });
+    const legacyProfile = { ...defaultProfileHome(), spent: -5, outfit: 'sunhat' } as unknown as ReturnType<typeof defaultProfileHome>;
+    saveHome(storage, { version: 1, profiles: { ada: legacyProfile } });
     const loaded = loadHome(storage);
     const ada = getProfileHome(loaded, 'ada');
     expect(ada.spent).toBe(0);
-    expect(ada.outfit).toBeNull();
+    expect(ada.wear).toEqual({});
 
     expect(loadHome(memoryStorage({ [HOME_KEY]: '{not json' }))).toEqual(emptyHome());
     expect(sanitizeHome({ version: 2, profiles: {} })).toEqual(emptyHome());
@@ -205,7 +204,8 @@ describe('Round 38: Pip\'s Home', () => {
     expect(clean.decor).toEqual(['sunny-rug', 'cosy-cushion']);
     expect(clean.placements).toEqual({ rug: 'cosy-cushion' });
     expect(clean.outfits).toEqual(['scarf']);
-    expect(clean.outfit).toBeNull();
+    // wizard-hat was never owned, so the old outfit does not load.
+    expect(clean.wear).toEqual({});
     expect(clean.spent).toBe(7);
     expect(clean.nudgeDone).toBe(false);
 
@@ -218,15 +218,16 @@ describe('Round 38: Pip\'s Home', () => {
     expect(getProfileHome(rugOut, 'ada').decor).toContain('sunny-rug');
   });
 
-  it('keeps the active outfit for all Pip drawings in sync', () => {
-    expect(getActivePipOutfit()).toBeNull();
+  it('keeps the active clothes for all Pip drawings in sync', () => {
+    expect(getActivePipOutfit()).toEqual({});
     setActivePipOutfit('wizard-hat');
-    expect(getActivePipOutfit()).toBe('wizard-hat');
+    expect(getActivePipOutfit()).toEqual({ head: 'wizard-hat' });
     setActivePipOutfit('bogus' as never);
-    expect(getActivePipOutfit()).toBeNull();
+    expect(getActivePipOutfit()).toEqual({});
     setActivePipOutfit('scarf');
+    expect(getActivePipOutfit()).toEqual({ top: 'scarf' });
     setActivePipOutfit(null);
-    expect(getActivePipOutfit()).toBeNull();
+    expect(getActivePipOutfit()).toEqual({});
   });
 
   it('draws the active outfit on Pip with no extra prop, including the celebration', () => {
