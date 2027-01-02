@@ -13,6 +13,7 @@ import { ReadingPicture } from './ReadingPicture';
 import { WorldScene } from './worldArt';
 import { PRAISE } from './LessonParts';
 import { ReadAloudButton } from './ReadAloudButton';
+import { SayAnotherWay } from './SayAnotherWay';
 
 type Props = {
   lesson: Lesson;
@@ -424,7 +425,10 @@ export function ReadingScreen({
               ))}
             </div>
 
-            <ReadAloudButton text={slide.readAloud} />
+            <div className="r39-teach-tools">
+              <ReadAloudButton text={slide.readAloud} />
+              <SayAnotherWay subject="Reading" text={slide.readAloud} cacheKey={`${rl.id}|${stage.slide}`} />
+            </div>
 
             <button type="button" className="btn btn--primary r12-next" data-action="teach-next" onClick={nextSlide}>
               {isLast ? 'Your turn!' : 'Next'}
