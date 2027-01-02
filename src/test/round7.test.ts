@@ -57,9 +57,9 @@ const RAISED: Partial<Record<WorldId, LessonId[]>> = {
 };
 
 describe('round 7 worlds', () => {
-  it('has 54 worlds, 432 lessons, 82 pets and 10 regions', () => {
-    expect(WORLDS).toHaveLength(54);
-    expect(LESSONS).toHaveLength(432);
+  it('has 59 worlds, 472 lessons, 82 pets and 10 regions', () => {
+    expect(WORLDS).toHaveLength(59);
+    expect(LESSONS).toHaveLength(472);
     expect(PETS).toHaveLength(82);
     expect(REGIONS.map((r) => r.id)).toEqual(['candy', 'garden', 'mountain', 'shores', 'woods', 'science', 'world', 'art', 'life', 'summit']);
     for (const w of WORLDS) {
@@ -70,7 +70,7 @@ describe('round 7 worlds', () => {
       });
     }
     const ids = LESSONS.map((l) => l.id);
-    expect(new Set(ids).size).toBe(432);
+    expect(new Set(ids).size).toBe(472);
   });
 
   it('adds Lucky Lagoon, Riddle Ruins and Chart Cliffs in Puzzle Shores', () => {
