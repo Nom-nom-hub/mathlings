@@ -294,8 +294,8 @@ describe('round 31 saved Pip voice per profile and picker UI', () => {
       version: 1,
       activeId: 'p1',
       profiles: [
-        { id: 'p1', name: 'Mia', avatar: 'taffy', save: createDefaultSave(1) },
-        { id: 'p2', name: 'Leo', avatar: 'clover', save: createDefaultSave(2) },
+        { id: 'p1', name: 'Mia', avatar: 'taffy', level: 'medium', save: createDefaultSave(1) },
+        { id: 'p2', name: 'Leo', avatar: 'clover', level: 'medium', save: createDefaultSave(2) },
       ],
     };
     profiles = updateActiveSave(profiles, (s) => setPipVoice(s, 'storyteller'));
