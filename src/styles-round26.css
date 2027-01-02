@@ -217,6 +217,12 @@
   text-align: left;
 }
 
+.lesson-screen--teach .teach-card .r12-teach-lines .r17-sayline p {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
 .lesson-screen--teach .teach-card > .teach-lines {
   flex: 0 0 auto;
   gap: 2px;
