@@ -11,6 +11,7 @@ import { Mathling } from './Mathling';
 import { usePipPose } from './usePipPose';
 import { LifePicture } from './LifePicture';
 import { PRAISE } from './LessonParts';
+import { SayAnotherWay } from './SayAnotherWay';
 
 type Props = {
   lesson: Lesson;
@@ -409,7 +410,11 @@ export function LifeScreen({
                   <SpeakButton text={line} label={`Hear: ${line}`} size="sm" />
                 </div>
               ))}
+            </div>
+
+            <div className="r39-teach-tools">
               <SpeakButton text={slide.readAloud} label="Hear the big idea" size="md" />
+              <SayAnotherWay subject="Life Skills" text={slide.readAloud} cacheKey={`${sl.id}|${stage.slide}`} />
             </div>
 
             <button type="button" className="btn btn--primary r12-next" data-action="teach-next" onClick={nextSlide}>
