@@ -10,6 +10,14 @@ import { PetPuddle, PetAtlas, PetRiver, PetSunny, PetMomo, PetFern } from './art
 import { PetCrayon, PetSketch, PetFoldy, PetTempo, PetMelody, PetFrame } from './art/pets9';
 import { PetDot, PetBubbles, PetZippy, PetPepper, PetPenny, PetHuggy } from './art/pets10';
 import { PetRidge, PetTrek, PetOdds, PetDigit } from './art/pets11';
+import {
+  PetMimo, PetTango, PetScoop, PetWillow,
+  PetNori, PetGizmo, PetDune, PetComet,
+  PetKiko, PetZephyr, PetTuk, PetTerra,
+  PetDoodle, PetEasel, PetBongo, PetAria,
+  PetMitten, PetMuffet, PetButton, PetGusto,
+  PetPatch, PetDash, PetLuna, PetKing,
+} from './art/pets-round32';
 
 /** The hand-built SVG art for one collectible Mathling. */
 export function PetArt({ id, className = '' }: { id: PetId; className?: string }) {
@@ -130,6 +138,54 @@ export function PetArt({ id, className = '' }: { id: PetId; className?: string }
       return <PetOdds className={className} />;
     case 'digit':
       return <PetDigit className={className} />;
+    case 'mimo':
+      return <PetMimo className={className} />;
+    case 'tango':
+      return <PetTango className={className} />;
+    case 'scoop':
+      return <PetScoop className={className} />;
+    case 'willow':
+      return <PetWillow className={className} />;
+    case 'nori':
+      return <PetNori className={className} />;
+    case 'gizmo':
+      return <PetGizmo className={className} />;
+    case 'dune':
+      return <PetDune className={className} />;
+    case 'comet':
+      return <PetComet className={className} />;
+    case 'kiko':
+      return <PetKiko className={className} />;
+    case 'zephyr':
+      return <PetZephyr className={className} />;
+    case 'tuk':
+      return <PetTuk className={className} />;
+    case 'terra':
+      return <PetTerra className={className} />;
+    case 'doodle':
+      return <PetDoodle className={className} />;
+    case 'easel':
+      return <PetEasel className={className} />;
+    case 'bongo':
+      return <PetBongo className={className} />;
+    case 'aria':
+      return <PetAria className={className} />;
+    case 'mitten':
+      return <PetMitten className={className} />;
+    case 'muffet':
+      return <PetMuffet className={className} />;
+    case 'button':
+      return <PetButton className={className} />;
+    case 'gusto':
+      return <PetGusto className={className} />;
+    case 'patch':
+      return <PetPatch className={className} />;
+    case 'dash':
+      return <PetDash className={className} />;
+    case 'luna':
+      return <PetLuna className={className} />;
+    case 'king':
+      return <PetKing className={className} />;
     default:
       return null;
   }
