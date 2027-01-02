@@ -1,0 +1,378 @@
+/* ------------------------------------------------------------------ */
+/* Round 41: a bigger Pip's Home, more decorations, clothes in slots   */
+/* ------------------------------------------------------------------ */
+
+.r41-main {
+  width: min(980px, 100%);
+  gap: 10px;
+}
+
+/* --- Bigger room --------------------------------------------------- */
+
+.r41-room {
+  max-width: 880px;
+  aspect-ratio: 800 / 660;
+}
+
+.r41-room__pip {
+  left: 43%;
+  bottom: 4%;
+  width: 19%;
+  z-index: 3;
+}
+
+.r41-room .r38-room__nudge {
+  left: 27%;
+  top: 40%;
+  max-width: 40%;
+  z-index: 7;
+}
+
+.r41-spot {
+  border-radius: 14px;
+  transition: background 0.12s, box-shadow 0.12s, opacity 0.12s;
+}
+
+.r41-spot:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.r41-spot .r38-spot__empty {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.r41-spot--wall .r38-spot__empty {
+  border-radius: 8px;
+  border-color: rgba(255, 255, 255, 0.95);
+}
+
+.r41-spot--floor .r38-spot__empty {
+  border-radius: 50%;
+}
+
+.r41-room.is-placing .r41-spot.wants-item {
+  background: rgba(255, 255, 255, 0.22);
+  outline: 3px dashed rgba(255, 255, 255, 0.95);
+  outline-offset: 1px;
+}
+
+.r41-room.is-placing .r41-spot.has-item.wants-item {
+  background: transparent;
+}
+
+.r41-room.is-placing .r41-spot.wants-item .r38-spot__empty {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.85);
+  animation: r38-spot-pulse 1s ease-in-out infinite;
+}
+
+.r41-room .r41-spot.is-nofit {
+  opacity: 0.22;
+  pointer-events: none;
+  filter: saturate(0.4);
+}
+
+.r41-room .r41-spot.is-nofit .r38-spot__art {
+  filter: none;
+}
+
+.r41-room .r41-spot.is-selected {
+  z-index: 5;
+}
+
+/* --- Shop groups and tags ------------------------------------------ */
+
+.r41-shop {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.r41-shop-group .r38-tray__head h2 {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.r41-slot-hint {
+  font-weight: 700;
+  font-size: 0.72em;
+  color: #a06b45;
+}
+
+.r41-grid {
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+}
+
+.r41-outfit-grid {
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+}
+
+.r41-shop .r38-item,
+.r41-shop .r38-outfit-card {
+  position: relative;
+  gap: 4px;
+}
+
+.r41-shop .r38-item__art {
+  height: 54px;
+}
+
+.r41-shop .r38-outfit-card__art {
+  height: 84px;
+}
+
+.r41-shop .r38-item.is-locked,
+.r41-shop .r38-outfit-card.is-locked {
+  border-color: #e7d6c0;
+  background: #fbf4e8;
+}
+
+.r41-shop .r38-item.is-locked .r38-item__art,
+.r41-shop .r38-outfit-card.is-locked .r38-outfit-card__art {
+  opacity: 0.72;
+  filter: saturate(0.65);
+}
+
+.r41-shop .r38-item.is-locked .r38-item__name,
+.r41-shop .r38-outfit-card.is-locked .r38-outfit-card__name {
+  color: #9a7a60;
+}
+
+.r41-save-tag,
+.r41-in-room-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 10px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.r41-save-tag {
+  background: #f3e2cb;
+  color: #8a5a34;
+  border: 1.5px dashed #c9a17a;
+}
+
+.r41-in-room-tag {
+  background: #d9f6e8;
+  color: #1f7a5c;
+  border: 1.5px solid #7addbd;
+}
+
+/* --- What Pip wears now -------------------------------------------- */
+
+.r41-worn {
+  background: linear-gradient(180deg, #fffdf5 0%, #fff3df 100%);
+}
+
+.r41-worn__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 4px 2px;
+}
+
+.r41-chip {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 84px;
+  max-width: 100%;
+  padding: 4px 10px;
+  border: 2px solid #edd7ba;
+  border-radius: 12px;
+  background: #fbf1e2;
+  font-family: var(--font-display);
+  line-height: 1.1;
+}
+
+.r41-chip.is-on {
+  border-color: #58c9a5;
+  background: #eefcf5;
+  box-shadow: 0 2px 0 #86e3b8;
+}
+
+.r41-chip__slot {
+  font-weight: 700;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #a06b45;
+}
+
+.r41-chip.is-on .r41-chip__slot {
+  color: #1f7a5c;
+}
+
+.r41-chip__item {
+  font-weight: 800;
+  font-size: 12.5px;
+  color: #7a4a2e;
+  overflow-wrap: anywhere;
+}
+
+.r41-chip.is-on .r41-chip__item {
+  color: #145c49;
+}
+
+.r41-takeoff-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 4px 12px;
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff3d6 0%, #ffe3b8 100%);
+  box-shadow: 0 3px 0 rgba(185, 98, 58, 0.35);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 12px;
+  line-height: 1;
+  color: #8a4a1c;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.r41-takeoff-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(185, 98, 58, 0.35);
+}
+
+.r41-takeall {
+  display: flex;
+  justify-content: center;
+  padding: 2px 0 4px;
+}
+
+/* --- Save bar ------------------------------------------------------ */
+
+.r41-savebar {
+  width: min(720px, 100%);
+  margin: 4px auto 0;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  border: 3px solid #ffffff;
+  border-radius: 20px;
+  background: rgba(255, 250, 238, 0.9);
+  box-shadow: 0 4px 0 rgba(185, 98, 58, 0.22);
+}
+
+.r41-savebar__note {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 12px;
+  color: #8a5a34;
+}
+
+.r41-done-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 6px 18px;
+  border: 2.5px solid #ffffff;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffe071 0%, #ffb13d 100%);
+  box-shadow: 0 4px 0 #c98a00;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 1;
+  color: #7a3b12;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.r41-done-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #c98a00;
+}
+
+.r41-takeoff-btn:focus-visible,
+.r41-done-btn:focus-visible {
+  outline: 3px solid #4f9ed8;
+  outline-offset: 2px;
+}
+
+/* --- Responsive ---------------------------------------------------- */
+
+@media (max-width: 700px) {
+  .r41-grid {
+    grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+  }
+
+  .r41-outfit-grid {
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  }
+
+  .r41-shop .r38-item__art {
+    height: 46px;
+  }
+
+  .r41-shop .r38-outfit-card__art {
+    height: 76px;
+  }
+}
+
+@media (max-width: 420px) {
+  .r41-main {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .r41-grid {
+    grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+    gap: 6px;
+  }
+
+  .r41-outfit-grid {
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 6px;
+  }
+
+  .r41-room {
+    border-radius: 20px;
+  }
+
+  .r41-spot .r38-spot__empty {
+    width: 16px;
+    height: 16px;
+    font-size: 13px;
+    border-width: 2px;
+  }
+
+  .r41-chip {
+    min-width: 72px;
+    padding: 3px 8px;
+  }
+
+  .r41-room .r38-room__nudge {
+    left: 24%;
+    top: 38%;
+    max-width: 44%;
+  }
+}
+
+@media (min-width: 1024px) and (orientation: landscape) {
+  .r41-room {
+    max-width: 780px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .r41-room.is-placing .r41-spot.wants-item .r38-spot__empty {
+    animation: none;
+  }
+}
