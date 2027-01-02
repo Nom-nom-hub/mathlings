@@ -61,17 +61,17 @@ function completeWorld(save: SaveState, worldId: string): SaveState {
 const noop = () => {};
 
 describe('Round 21 Summit region', () => {
-  it('adds Summit as the sixth maths region with 4 worlds and 32 lessons at the end', () => {
+  it('adds Summit as the sixth maths region with 4 worlds and 32 lessons', () => {
     expect(SUMMIT_WORLD_IDS).toEqual(['unknown-garden', 'step-by-step', 'chance-and-data', 'big-numbers-patterns']);
     expect(SUMMIT_WORLDS).toHaveLength(4);
     expect(SUMMIT_LESSONS).toHaveLength(32);
     expect(SUMMIT_LESSONS.every((l) => l.worldId && l.teach.length === 3)).toBe(true);
-    expect(MATH_WORLDS).toHaveLength(24);
-    expect(WORLDS).toHaveLength(54);
-    expect(LESSONS).toHaveLength(432);
+    expect(MATH_WORLDS).toHaveLength(29);
+    expect(WORLDS).toHaveLength(59);
+    expect(LESSONS).toHaveLength(472);
     expect(REGIONS).toHaveLength(10);
     expect(REGIONS[REGIONS.length - 1].id).toBe('summit');
-    expect(MATH_WORLDS.slice(20).map((w) => w.id)).toEqual([...SUMMIT_WORLD_IDS]);
+    expect(MATH_WORLDS.slice(20, 24).map((w) => w.id)).toEqual([...SUMMIT_WORLD_IDS]);
     for (const world of SUMMIT_WORLDS) {
       expect(world.lessons).toHaveLength(8);
       for (const lesson of world.lessons) {
@@ -146,7 +146,7 @@ describe('Round 21 Summit region', () => {
     }
   });
 
-  it('counts Summit stars and lets the maths chip reach 24', () => {
+  it('counts Summit stars and lets the maths chip reach 29', () => {
     let save = createDefaultSave();
     for (const world of SUMMIT_WORLDS) save = completeWorld(save, world.id);
     expect(completedWorlds(save)).toBe(4);
@@ -162,16 +162,16 @@ describe('Round 21 Summit region', () => {
         onToggleMute: noop,
       }),
     );
-    expect(summitHtml).toContain('data-count="subject-worlds">4/24<');
-    expect(summitHtml).toContain('data-count="total-worlds">4/54<');
+    expect(summitHtml).toContain('data-count="subject-worlds">4/29<');
+    expect(summitHtml).toContain('data-count="total-worlds">4/59<');
     expect(summitHtml).toContain('data-region="summit"');
     expect(summitHtml.indexOf('data-world="unknown-garden"')).toBeGreaterThan(summitHtml.indexOf('data-world="getting-along"'));
     expect(summitHtml).toContain('r14-summit-banner');
 
     let allMath = save;
     for (const world of MATH_WORLDS) allMath = completeWorld(allMath, world.id);
-    expect(completedWorlds(allMath)).toBe(24);
-    expect(MATH_WORLDS.filter((w) => isWorldCompleted(allMath, w.id))).toHaveLength(24);
+    expect(completedWorlds(allMath)).toBe(29);
+    expect(MATH_WORLDS.filter((w) => isWorldCompleted(allMath, w.id))).toHaveLength(29);
     const mathHtml = renderToStaticMarkup(
       createElement(SubjectScreen, {
         subject: 'math',
@@ -183,11 +183,11 @@ describe('Round 21 Summit region', () => {
         onToggleMute: noop,
       }),
     );
-    expect(mathHtml).toContain('data-count="subject-worlds">24/24<');
-    expect(mathHtml).toContain('data-count="total-worlds">24/54<');
+    expect(mathHtml).toContain('data-count="subject-worlds">29/29<');
+    expect(mathHtml).toContain('data-count="total-worlds">29/59<');
   });
 
-  it('loads an old save with 20 maths worlds done and shows 20/54 in the top bar', () => {
+  it('loads an old save with 20 maths worlds done and shows 20/59 in the top bar', () => {
     const old: Record<string, { completed: boolean; yummies: number }> = {};
     for (const world of MATH_WORLDS.slice(0, 20)) {
       for (const lesson of world.lessons) old[lesson.id] = { completed: true, yummies: 6 };
@@ -225,8 +225,8 @@ describe('Round 21 Summit region', () => {
         onToggleMute: noop,
       } as never),
     );
-    expect(home).toContain('20/54');
-    expect(home).toContain('20 of 24 worlds done');
+    expect(home).toContain('20/59');
+    expect(home).toContain('20 of 29 worlds done');
     const math = renderToStaticMarkup(
       createElement(SubjectScreen, {
         subject: 'math',
@@ -238,8 +238,8 @@ describe('Round 21 Summit region', () => {
         onToggleMute: noop,
       }),
     );
-    expect(math).toContain('data-count="subject-worlds">20/24<');
-    expect(math).toContain('data-count="total-worlds">20/54<');
+    expect(math).toContain('data-count="subject-worlds">20/29<');
+    expect(math).toContain('data-count="total-worlds">20/59<');
   });
 
   it('adds 4 Summit pets with the same egg and tap-to-hatch rules', () => {
