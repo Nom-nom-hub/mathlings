@@ -1,0 +1,133 @@
+/* Round 29: one shape for every scene band and one even rhythm for the text.
+   The band is always full card width and keeps the card's own paper background;
+   only the picture has its own surface. Text blocks use one 20px gap, and any
+   spare height stays in one place under the Next button. */
+
+.lesson-screen--teach .teach > .teach-card,
+.lesson-screen--teach .r11-teachslot > .teach-card,
+.lesson-screen--teach .r11-teachghost .teach-card {
+  --r29-gap: 20px;
+  justify-content: flex-start;
+  gap: var(--r29-gap);
+}
+
+/* One band shape in every subject: full card width, same paper as the card,
+   no separate panel, no seam and no extra corners. */
+.lesson-screen--teach .teach-card > .r26-scene,
+.lesson-screen--teach .teach-card > .r17-pic--teach {
+  --r28-band-w: calc(100% + 2 * var(--r26-px));
+  --r29-band-h: var(--r28-band-cap);
+  flex: 0 0 auto;
+  align-self: center;
+  width: var(--r28-band-w);
+  max-width: none;
+  height: var(--r29-band-h);
+  min-height: 0;
+  max-height: none;
+  margin-left: calc(-1 * var(--r26-px));
+  margin-right: calc(-1 * var(--r26-px));
+  padding: 8px 12px;
+  background: var(--paper);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+/* Trail pictures keep their own rounded surface and fit inside the full-width band. */
+.lesson-screen--teach .teach-card > .r26-scene.r17-pic,
+.lesson-screen--teach .teach-card > .r17-pic--teach {
+  --r28-band-w: calc(100% + 2 * var(--r26-px));
+  --r29-band-h: var(--r28-band-cap);
+  aspect-ratio: auto;
+  height: var(--r29-band-h);
+  background: var(--paper);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.lesson-screen--teach .teach-card > .r26-scene.r17-pic svg,
+.lesson-screen--teach .teach-card > .r17-pic--teach svg {
+  width: min(100%, calc((var(--r29-band-h) - 16px) * 5 / 4)) !important;
+  height: auto !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  aspect-ratio: 5 / 4;
+}
+
+/* Reading keeps only the picture's own rounded surface. The band is a little
+   shorter than the cap so the taller Reading text column fits on 1024x768. */
+.lesson-screen--teach .teach-card > .r26-scene.r12-teach-card__art {
+  --r28-band-w: calc(100% + 2 * var(--r26-px));
+  --r29-band-h: calc(var(--r28-band-cap) * 0.90);
+  aspect-ratio: auto;
+  height: var(--r29-band-h);
+  background: var(--paper);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.lesson-screen--teach .teach-card > .r26-scene.r12-teach-card__art:has(.r26-worldart) {
+  --r28-band-w: calc(100% + 2 * var(--r26-px));
+  --r29-band-h: calc(var(--r28-band-cap) * 0.70);
+}
+
+.lesson-screen--teach .teach-card > .r26-scene.r12-teach-card__art .r12-pic {
+  width: min(100%, calc(var(--r29-band-h) - 16px)) !important;
+  height: auto !important;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 1;
+}
+
+.lesson-screen--teach .teach-card > .r26-scene.r12-teach-card__art .r26-worldart {
+  width: min(100%, calc(var(--r29-band-h) - 16px));
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 1;
+}
+
+/* Summit keeps only the picture's own rounded surface. */
+.lesson-screen--teach .teach-card--step > .r26-scene {
+  --r28-band-w: calc(100% + 2 * var(--r26-px));
+  --r29-band-h: var(--r28-band-cap);
+  aspect-ratio: auto;
+  height: var(--r29-band-h);
+  background: var(--paper);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.lesson-screen--teach .teach-card--step > .r26-scene .teach-card__picture-art {
+  width: min(100%, calc((var(--r29-band-h) - 16px) * 520 / 680));
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 520 / 680;
+}
+
+/* Math stays full width and fits its own picture height, on the same paper. */
+.lesson-screen--teach .teach-card > .r26-scene.teach-card__visual {
+  --r28-band-w: calc(100% + 2 * var(--r26-px));
+  aspect-ratio: auto;
+  height: auto;
+  padding: 10px 12px;
+  background: var(--paper);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.lesson-screen--teach .teach-card > .r26-scene .visual-svg {
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(var(--r28-band-cap) - 20px);
+}
+
+/* The shared trail cards keep the read button inside the lines box.
+   The lines box already has a 3px gap, so 17px gives the same 20px beat. */
+.lesson-screen--teach .teach-card > .r12-teach-lines > .r12-speak {
+  margin-top: 17px;
+  margin-bottom: 0;
+}
