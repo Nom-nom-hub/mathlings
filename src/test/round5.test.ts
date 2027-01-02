@@ -178,7 +178,7 @@ describe('round 5 worlds', () => {
   });
 
   it('does not add pets in round 5 and Quick Play mixes the new worlds once they are open', () => {
-    expect(PETS).toHaveLength(58);
+    expect(PETS).toHaveLength(82);
     const allIds = WORLDS.flatMap((w) => w.lessons.map((l) => l.id));
     const state = createQuickPlay(complete(createDefaultSave(), allIds), 9);
     expect(state.poolWorlds).toHaveLength(24);

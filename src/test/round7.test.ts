@@ -57,10 +57,10 @@ const RAISED: Partial<Record<WorldId, LessonId[]>> = {
 };
 
 describe('round 7 worlds', () => {
-  it('has 54 worlds, 432 lessons, 58 pets and 10 regions', () => {
+  it('has 54 worlds, 432 lessons, 82 pets and 10 regions', () => {
     expect(WORLDS).toHaveLength(54);
     expect(LESSONS).toHaveLength(432);
-    expect(PETS).toHaveLength(58);
+    expect(PETS).toHaveLength(82);
     expect(REGIONS.map((r) => r.id)).toEqual(['candy', 'garden', 'mountain', 'shores', 'woods', 'science', 'world', 'art', 'life', 'summit']);
     for (const w of WORLDS) {
       expect(w.lessons, w.id).toHaveLength(8);
@@ -202,7 +202,7 @@ describe('round 7 saves', () => {
     expect(isLessonCompleted(save, 'candy-doubles')).toBe(true);
   });
 
-  it('keeps every world open from the start and hands out all 58 pets by the end', () => {
+  it('keeps every world open from the start and hands out all 82 pets by the end', () => {
     const fresh = createDefaultSave();
     for (const w of WORLDS) expect(isWorldOpen(fresh, w.id), w.id).toBe(true);
     expect(WORLDS.find((w) => w.id === 'lagoon')).toBeTruthy();
@@ -211,8 +211,9 @@ describe('round 7 saves', () => {
     for (const lesson of LESSONS) save = complete(save, [lesson.id]);
     expect(isWorldOpen(save, 'lagoon')).toBe(true);
     expect(isWorldOpen(save, 'charts')).toBe(true);
-    expect(pendingEggs(save)).toHaveLength(58);
-    for (const id of PET_IDS) expect(eggEarned(save, id), id).toBe(true);
+    expect(pendingEggs(save)).toHaveLength(PETS.length - 1);
+    for (const id of PET_IDS) if (id !== 'king') expect(eggEarned(save, id), id).toBe(true);
+    expect(eggEarned(save, 'king')).toBe(false);
     expect(idsOf('lagoon').length + idsOf('riddle').length + idsOf('charts').length).toBe(24);
   });
 });
