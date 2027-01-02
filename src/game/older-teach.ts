@@ -26,12 +26,13 @@ function shapeTeach(p: Problem): TeachText {
   if (v === 'sides' || v === 'corners') {
     const shape = SHAPES2D[a];
     const what = v === 'sides' ? 'sides' : 'corners';
+    const one = v === 'sides' ? 'side' : 'corner';
     const count = answer === 0 ? 'none' : countList(answer);
     return {
       see: `The picture shows a ${shape.name}; count its ${what} from 1 around the shape.`,
       work: [
         `Start at 1 corner of the ${shape.name}.`,
-        answer === 0 ? `It has no ${what}.` : `Count each ${what}: ${count}.`,
+        answer === 0 ? `It has no ${what}.` : `Count each ${one}: ${count}.`,
         `A ${shape.name} has ${answer} ${what}.`,
       ],
       why: `Counting the ${what} of the ${shape.name} gives ${answer}, so the answer is ${answer}.`,
