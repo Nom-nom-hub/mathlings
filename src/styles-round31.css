@@ -1,0 +1,204 @@
+/* ------------------------------------------------------------------ */
+/* Round 31: two parent-selectable Pip voice styles                    */
+/* ------------------------------------------------------------------ */
+
+.r31-pipvoices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  background: #fff7e8;
+  border: 2.5px solid #f5dfbd;
+  border-radius: 16px;
+}
+
+.r31-pipvoices__head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.r31-pipvoices__title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.r31-pipvoices__note {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.r31-pipvoices__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.r31-pipvoice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-height: 48px;
+  padding: 6px 7px 6px 10px;
+  background: #fffdf6;
+  border: 2.5px solid #f0d5ac;
+  border-radius: 14px;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.r31-pipvoice.is-on {
+  border-color: #1fb5a0;
+  background: #e8fbf5;
+}
+
+.r31-pipvoice.is-playing {
+  box-shadow: 0 0 0 3px rgba(255, 190, 70, 0.35);
+}
+
+.r31-pipvoice__text {
+  flex: 1 1 120px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.r31-pipvoice__name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.r31-pipvoice__note {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--ink-soft);
+}
+
+.r31-pipvoice__actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.r31-pipvoice__sample,
+.r31-pipvoice__pick {
+  min-height: 36px;
+  padding: 5px 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 13px;
+  line-height: 1;
+  border: 2.5px solid transparent;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(74, 42, 34, 0.14);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.r31-pipvoice__sample {
+  background: #fff3dc;
+  color: #7a4b00;
+  border-color: #f0d5ac;
+}
+
+.r31-pipvoice.is-playing .r31-pipvoice__sample {
+  background: #ffe9a8;
+  border-color: #f2c14e;
+  color: #5a3a00;
+}
+
+.r31-pipvoice__pick {
+  background: #ffe9c2;
+  color: #7a4b00;
+  border-color: #f0d5ac;
+}
+
+.r31-pipvoice__pick.is-on {
+  background: linear-gradient(180deg, #43d5bb, #1fb5a0);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 3px 0 #0e7c6b;
+}
+
+.r31-pipvoice__sample:active,
+.r31-pipvoice__pick:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(74, 42, 34, 0.14);
+}
+
+.r31-pipvoice__bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.r31-pipvoice__bars i {
+  display: block;
+  width: 3px;
+  border-radius: 2px;
+  background: #b36a00;
+  animation: r31-bar 0.7s ease-in-out infinite alternate;
+}
+
+.r31-pipvoice__bars i:nth-child(1) { height: 6px; animation-delay: 0s; }
+.r31-pipvoice__bars i:nth-child(2) { height: 11px; animation-delay: 0.14s; }
+.r31-pipvoice__bars i:nth-child(3) { height: 8px; animation-delay: 0.28s; }
+
+@keyframes r31-bar {
+  0% { transform: scaleY(0.45); }
+  100% { transform: scaleY(1); }
+}
+
+@media (min-width: 720px) {
+  .r31-pipvoices__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .r31-pipvoice {
+    flex-wrap: nowrap;
+  }
+}
+
+@media (max-width: 400px) {
+  .r31-pipvoice {
+    padding: 6px 6px 6px 9px;
+    gap: 6px;
+  }
+
+  .r31-pipvoice__name {
+    font-size: 14px;
+  }
+
+  .r31-pipvoice__sample,
+  .r31-pipvoice__pick {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .r31-pipvoice__bars i {
+    animation: none;
+  }
+}
