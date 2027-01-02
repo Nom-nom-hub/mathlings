@@ -1,4 +1,10 @@
 import { PET_BY_ID, PIP_TALK, type PetId } from './pet-data';
+import { DEFAULT_PIP_VOICE, PIP_VOICE_SAMPLE, cleanPipVoice, pipVoiceInfo, type PipVoiceId } from './pip-voice';
+import { pickBestVoice as pickRankedVoice, rankVoices, voiceDebugLine, voiceKey, type VoiceLike } from './voice-ranking';
+
+export { rankVoices, scoreVoice, voiceDebugLine, voiceKey } from './voice-ranking';
+export type { VoiceLike } from './voice-ranking';
+export { PIP_VOICES, PIP_VOICE_SAMPLE, type PipVoiceId } from './pip-voice';
 
 /**
  * Mathlings sound layer. Every sound is made in the browser with Web Audio and speech,
@@ -233,16 +239,35 @@ export const sfx = {
 /* Round 16: friendly device voice                                     */
 /* ------------------------------------------------------------------ */
 
-export type VoiceLike = { name: string; lang: string; voiceURI?: string };
 export type VoiceChoice = { key: string; name: string; lang: string };
 
-export const SPEECH_RATE = 0.9;
-export const SPEECH_PITCH = 1.1;
+export const SPEECH_RATE = 0.95;
+export const SPEECH_PITCH = 1.05;
+export const WARM_RATE = 0.85;
+export const WARM_PITCH = 1.15;
 export const SPEECH_PAUSE_MS = 170;
+export const COMMA_PAUSE_MS = 80;
 
 let chosenVoiceKey: string | null = null;
+let chosenPipVoice: PipVoiceId = DEFAULT_PIP_VOICE;
 let speechToken = 0;
+let lastVoiceLog = '';
 const pauseTimers = new Set<number>();
+
+function clamp(n: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, n));
+}
+
+function logPickedVoice(chosen: VoiceLike | null, total: number): void {
+  const line = voiceDebugLine(chosen, total);
+  if (line === lastVoiceLog) return;
+  lastVoiceLog = line;
+  try {
+    if (typeof console !== 'undefined' && typeof console.info === 'function') console.info(line);
+  } catch {
+    // A debug line must never break speech.
+  }
+}
 
 function speechSynth(): SpeechSynthesis | null {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
@@ -317,47 +342,9 @@ function waitForVoices(cb: (voices: VoiceLike[]) => void): void {
   timer = window.setTimeout(finish, 1600);
 }
 
-/** A stable key for one device voice. */
-export function voiceKey(v: VoiceLike): string {
-  const uri = v.voiceURI || v.name || '';
-  return `${uri}|${v.lang || ''}`;
-}
-
-function scoreVoice(v: VoiceLike): number {
-  const name = `${v.name || ''} ${v.voiceURI || ''}`.toLowerCase();
-  const lang = (v.lang || '').toLowerCase();
-  let score = 0;
-  if (/enhanced|natural|premium|neural|online/.test(name)) score += 60;
-  if (/samantha/.test(name)) score += 55;
-  else if (/\b(ava|karen|moira|serena)\b/.test(name)) score += 50;
-  else if (/\b(tessa|fiona|victoria|allison|susan|zoe|kate|libby|nicky|martha|stephanie)\b/.test(name)) score += 40;
-  if (/google uk english female/.test(name)) score += 55;
-  else if (/google us english/.test(name)) score += 48;
-  else if (/google uk english/.test(name)) score += 10;
-  if (/female|woman|girl/.test(name)) score += 20;
-  if (/\b(albert|daniel|fred|alex|tom|aaron|arthur|male|man)\b/.test(name)) score -= 35;
-  if (/^en[-_](us|gb)/.test(lang)) score += 6;
-  else if (/^en[-_]/.test(lang)) score += 2;
-  return score;
-}
-
-/** English voices only, best first. Never returns the list order as a shortcut. */
-export function rankVoices<T extends VoiceLike>(voices: T[]): T[] {
-  return voices
-    .map((v, i) => ({ v, i, score: scoreVoice(v) }))
-    .filter((x) => /^en([-_]|$)/i.test(x.v.lang || ''))
-    .sort((a, b) => b.score - a.score || a.i - b.i)
-    .map((x) => x.v);
-}
-
 /** The picked voice if it is on this device, else the warmest English voice. Null when none fits. */
 export function pickBestVoice<T extends VoiceLike>(voices: T[], chosenKey: string | null = chosenVoiceKey): T | null {
-  if (chosenKey) {
-    const chosen = voices.find((v) => voiceKey(v) === chosenKey);
-    if (chosen) return chosen;
-  }
-  const ranked = rankVoices(voices);
-  return ranked.length > 0 ? ranked[0] : null;
+  return pickRankedVoice(voices, chosenKey);
 }
 
 /** Up to three of the best voices on this device, for the parent voice picker. */
@@ -401,8 +388,26 @@ export function getChosenVoice(): string | null {
   return chosenVoiceKey;
 }
 
+/** Use the parent's saved Pip voice style (storyteller or cheerer). */
+export function setPipVoiceStyle(id: PipVoiceId | string | null): void {
+  chosenPipVoice = cleanPipVoice(id);
+}
+
+export function getPipVoiceStyle(): PipVoiceId {
+  return chosenPipVoice;
+}
+
 /** Split text after full stops so there is a short pause between sentences. */
 export function splitSentences(text: string): string[] {
+  return splitAtPunctuation(text, false);
+}
+
+/** Split at full stops, commas, semicolons and colons so delivery can pause gently. */
+export function splitSpeechChunks(text: string): string[] {
+  return splitAtPunctuation(text, true);
+}
+
+function splitAtPunctuation(text: string, commas: boolean): string[] {
   const clean = String(text ?? '').replace(/\s+/g, ' ').trim();
   if (!clean) return [];
   const out: string[] = [];
@@ -418,11 +423,26 @@ export function splitSentences(text: string): string[] {
         start = j;
         i = j - 1;
       }
+    } else if (commas && (ch === ',' || ch === ';' || ch === ':')) {
+      const next = clean[i + 1];
+      if (next === undefined || /\s/.test(next)) {
+        const part = clean.slice(start, i + 1).trim();
+        if (part) out.push(part);
+        start = i + 1;
+      }
     }
   }
   const rest = clean.slice(start).trim();
   if (rest) out.push(rest);
   return out.length > 0 ? out : [clean];
+}
+
+/** How long to pause after one spoken chunk. Full stops breathe a little longer than commas. */
+export function pauseAfterChunk(chunk: string): number {
+  const c = chunk.trim();
+  if (/[.!?]["')\]]*$/.test(c)) return SPEECH_PAUSE_MS;
+  if (/[,;:]["')\]]*$/.test(c)) return COMMA_PAUSE_MS;
+  return 50;
 }
 
 /**
@@ -437,16 +457,24 @@ export function sayNumber(n: number): void {
   const synth = speechSynth();
   if (!synth) return;
   const token = beginSpeech();
+  const style = pipVoiceInfo(chosenPipVoice);
+  const rate = clamp(SPEECH_RATE + style.rateDelta, 0.72, 1.3);
+  const pitch = clamp(SPEECH_PITCH + style.pitchDelta, 0.6, 2);
   waitForVoices((voices) => {
     if (token !== speechToken || muted) return;
+    const chosen = pickBestVoice(voices, chosenVoiceKey);
+    if (!chosen) {
+      logPickedVoice(null, voices.length);
+      return;
+    }
+    logPickedVoice(chosen, voices.length);
     try {
-      const chosen = pickBestVoice(voices, chosenVoiceKey);
       const utter = new SpeechSynthesisUtterance(String(value));
-      utter.lang = chosen?.lang || 'en-US';
-      utter.rate = SPEECH_RATE;
-      utter.pitch = SPEECH_PITCH;
+      utter.lang = chosen.lang || 'en-US';
+      utter.rate = rate;
+      utter.pitch = pitch;
       utter.volume = 0.9;
-      if (chosen) utter.voice = chosen as SpeechSynthesisVoice;
+      utter.voice = chosen as SpeechSynthesisVoice;
       synth.speak(utter);
     } catch {
       // Speech is a nice-to-have.
@@ -461,64 +489,89 @@ export type SpeakOptions = {
   warm?: boolean;
   /** Use this voice for this line, for example in the voice picker. */
   voiceKey?: string | null;
-  /** Parent voice previews can be heard even when the game is muted. */
-  ignoreMute?: boolean;
+  /** Override Pip's voice style for this line, for example a sample. */
+  pipVoice?: PipVoiceId;
 };
 
 /**
  * Read a word, sentence or story aloud in the warmest device voice.
- * Waits for the voice list, cancels any old line first, and adds a short pause at full stops.
+ * Waits for the voice list, cancels any old line first, and pauses at full stops and commas.
  * Safe when speech is missing or muted. Returns true when speech was requested.
  */
 export function speakText(text: string, opts: SpeakOptions = {}): boolean {
   const clean = String(text ?? '').replace(/\s+/g, ' ').trim();
-  if (!clean || (muted && !opts.ignoreMute)) return false;
+  if (!clean || muted) return false;
   const synth = speechSynth();
   if (!synth) return false;
   const token = beginSpeech();
-  tone({ freq: 660, duration: 0.05, type: 'triangle', volume: 0.055 });
-  const rate = opts.rate ?? (opts.warm ? 0.88 : SPEECH_RATE);
-  const pitch = opts.pitch ?? (opts.warm ? 1.13 : SPEECH_PITCH);
-  const segments = splitSentences(clean);
+  const style = pipVoiceInfo(cleanPipVoice(opts.pipVoice ?? chosenPipVoice));
+  const baseRate = opts.warm ? WARM_RATE : SPEECH_RATE;
+  const basePitch = opts.warm ? WARM_PITCH : SPEECH_PITCH;
+  const rate = clamp(opts.rate ?? baseRate + style.rateDelta, 0.72, 1.3);
+  const pitch = clamp(opts.pitch ?? basePitch + style.pitchDelta, 0.6, 2);
+  const segments = splitSpeechChunks(clean);
   waitForVoices((voices) => {
-    if (token !== speechToken) return;
+    if (token !== speechToken || muted) return;
     const chosen = pickBestVoice(voices, opts.voiceKey ?? chosenVoiceKey);
-    const speakOne = (seg: string) => {
-      if (token !== speechToken) return;
+    if (!chosen) {
+      logPickedVoice(null, voices.length);
+      return;
+    }
+    logPickedVoice(chosen, voices.length);
+    tone({ freq: 660, duration: 0.05, type: 'triangle', volume: 0.055 });
+    const speakChunk = (index: number) => {
+      if (token !== speechToken || index >= segments.length) return;
+      const seg = segments[index];
+      let advanced = false;
+      let fallback = 0;
+      const advance = () => {
+        if (advanced) return;
+        advanced = true;
+        if (fallback) {
+          window.clearTimeout(fallback);
+          pauseTimers.delete(fallback);
+        }
+        if (token !== speechToken || index + 1 >= segments.length) return;
+        const t = window.setTimeout(() => {
+          pauseTimers.delete(t);
+          speakChunk(index + 1);
+        }, pauseAfterChunk(seg));
+        pauseTimers.add(t);
+      };
       try {
         const utter = new SpeechSynthesisUtterance(seg);
-        utter.lang = chosen?.lang || 'en-US';
+        utter.lang = chosen.lang || 'en-US';
         utter.rate = rate;
         utter.pitch = pitch;
         utter.volume = 1;
-        if (chosen) utter.voice = chosen as SpeechSynthesisVoice;
+        utter.voice = chosen as SpeechSynthesisVoice;
+        utter.onend = advance;
+        utter.onerror = advance;
+        fallback = window.setTimeout(advance, Math.max(1400, (seg.length * 80) / Math.max(0.5, rate)));
+        pauseTimers.add(fallback);
         synth.speak(utter);
       } catch {
-        // Speech is a nice-to-have.
+        if (fallback) {
+          window.clearTimeout(fallback);
+          pauseTimers.delete(fallback);
+        }
       }
     };
-    segments.forEach((seg, i) => {
-      if (i === 0) {
-        speakOne(seg);
-      } else {
-        const t = window.setTimeout(() => {
-          pauseTimers.delete(t);
-          speakOne(seg);
-        }, i * SPEECH_PAUSE_MS);
-        pauseTimers.add(t);
-      }
-    });
+    speakChunk(0);
   });
   return true;
 }
 
-/** Play a short sample with one of the device voices, for the parent voice picker. */
+/** Play the Pip sample with one of the device voices, for the parent voice picker. */
 export function previewVoice(key: string): boolean {
-  return speakText('Hi! I am Pip. Let us read and play together.', {
-    voiceKey: key,
-    warm: true,
-    ignoreMute: true,
-  });
+  if (muted || getVoicesNow().length === 0) return false;
+  return speakText(PIP_VOICE_SAMPLE, { voiceKey: key, warm: true });
+}
+
+/** Play the exact Pip sample with one Pip voice style, so a parent can hear the difference. */
+export function previewPipVoice(style: PipVoiceId, voiceForSample: string | null = chosenVoiceKey): boolean {
+  if (muted || getVoicesNow().length === 0) return false;
+  return speakText(PIP_VOICE_SAMPLE, { voiceKey: voiceForSample, warm: true, pipVoice: cleanPipVoice(style) });
 }
 
 /** Stop any word that is being read aloud right now. */
