@@ -43,11 +43,11 @@ function genFraction(variant: string, step: Step, rng: Rng): Raw {
       return D(variant, den * k);
     }
     case 'half-which':
-      return D(variant, pick(rng, step === 1 ? [3, 4] : step === 2 ? [3, 5, 6] : [3, 5, 6, 7, 8]), randInt(rng, 1, 2));
+      return D(variant, pick(rng, step === 1 ? [3, 4] : step === 2 ? [3, 5, 6] : [3, 5, 6, 7, 8]), 1);
     case 'quarter-which':
-      return D(variant, pick(rng, [3, 5, 6, 7, 8]), randInt(rng, 1, 2));
+      return D(variant, pick(rng, [3, 5, 6, 7, 8]), 1);
     case 'eighth-which':
-      return D(variant, pick(rng, [2, 3, 4, 5, 6, 7, 10, 12]), randInt(rng, 1, 2));
+      return D(variant, pick(rng, [2, 3, 4, 5, 6, 7, 10, 12]), 1);
     case 'cmp-den': {
       const [a, b] = distinct2(rng, 2, step === 1 ? 4 : step === 2 ? 6 : 8);
       return D(variant, a, b);
@@ -512,7 +512,7 @@ export function validRound33(
     case 'half-which':
     case 'quarter-which':
     case 'eighth-which':
-      return c === 0 && a >= 2 && a <= 16 && a !== (variant === 'half-which' ? 2 : variant === 'quarter-which' ? 4 : 8) && isChoice(b) && answer === b;
+      return c === 0 && a >= 2 && a <= 16 && a !== (variant === 'half-which' ? 2 : variant === 'quarter-which' ? 4 : 8) && b === 1 && answer === 1;
     case 'cmp-den':
       return c === 0 && a >= 2 && b >= 2 && a !== b && isChoice(answer);
     case 'cmp-num':
