@@ -1,0 +1,339 @@
+/* Round 26: teaching card polish.
+   One full-bleed scene band at the top, one "Read it to me" control, and a card
+   that sits right under the top bar on phones and tablets with no scroll. */
+
+.lesson-screen--teach .teach {
+  align-items: flex-start;
+  justify-content: center;
+  padding: 6px 8px calc(10px + env(safe-area-inset-bottom, 0px));
+  overflow: hidden;
+}
+
+.lesson-screen--teach .r11-teachslot {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 680px;
+  height: auto;
+  max-height: none;
+  margin: 0 auto;
+  align-items: flex-start;
+}
+
+.lesson-screen--teach .teach > .teach-card,
+.lesson-screen--teach .r11-teachslot > .teach-card,
+.lesson-screen--teach .r11-teachghost .teach-card {
+  --r26-px: clamp(12px, 3vw, 18px);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 7px;
+  width: 100%;
+  max-width: 680px;
+  max-height: none;
+  margin: 0 auto;
+  padding: 0 var(--r26-px) 12px;
+  overflow: hidden;
+  border-width: 4px;
+  border-radius: 26px;
+  box-shadow:
+    0 6px 0 rgba(74, 42, 34, 0.14),
+    0 14px 28px rgba(74, 42, 34, 0.1);
+}
+
+/* Scene band: the lesson picture or world art, full width at the top. */
+.lesson-screen--teach .teach-card > .r26-scene,
+.lesson-screen--teach .teach-card > .r17-pic--teach {
+  order: -3;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(100% + 2 * var(--r26-px));
+  height: clamp(172px, 22vh, 224px);
+  margin: 0 calc(-1 * var(--r26-px));
+  padding: 8px 12px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background:
+    radial-gradient(circle at 16% 24%, rgba(255, 255, 255, 0.7) 0 4px, transparent 5px),
+    radial-gradient(circle at 84% 76%, rgba(255, 255, 255, 0.5) 0 5px, transparent 6px),
+    linear-gradient(180deg, #fff8e7 0%, #ffe9c4 100%);
+  box-shadow: inset 0 -3px 0 rgba(232, 190, 126, 0.22);
+}
+
+.lesson-screen--teach .teach-card--step > .r26-scene {
+  height: clamp(250px, 35vh, 330px);
+  padding: 8px 12px;
+}
+
+.lesson-screen--teach .teach-card > .r26-scene.r17-pic,
+.lesson-screen--teach .teach-card > .r17-pic--teach {
+  margin: 0 calc(-1 * var(--r26-px));
+}
+
+.lesson-screen--teach .teach-card > .r26-scene.r17-pic svg,
+.lesson-screen--teach .teach-card > .r17-pic--teach svg {
+  width: auto !important;
+  height: 92% !important;
+  max-width: 88% !important;
+  max-height: 92% !important;
+  aspect-ratio: 5 / 4;
+  border-radius: 16px;
+  box-shadow: 0 4px 0 rgba(74, 42, 34, 0.12);
+  background: #fffdf6;
+}
+
+.lesson-screen--teach .teach-card > .r26-scene.r12-teach-card__art .r12-pic {
+  width: auto !important;
+  height: 96% !important;
+  max-width: 80%;
+  aspect-ratio: 1;
+  border-radius: 20px;
+}
+
+.lesson-screen--teach .teach-card > .r26-scene.r12-teach-card__art .r26-worldart {
+  display: block;
+  width: 88%;
+  height: 96%;
+  max-width: 88%;
+  max-height: 96%;
+  border-radius: 18px;
+  box-shadow: 0 4px 0 rgba(74, 42, 34, 0.12);
+}
+
+.lesson-screen--teach .teach-card > .r26-scene.teach-card__visual {
+  padding: 10px 12px;
+  background:
+    radial-gradient(circle at 16% 24%, rgba(255, 255, 255, 0.7) 0 4px, transparent 5px),
+    radial-gradient(circle at 84% 76%, rgba(255, 255, 255, 0.5) 0 5px, transparent 6px),
+    linear-gradient(180deg, #fff8e7 0%, #ffe9c4 100%);
+}
+
+.lesson-screen--teach .teach-card > .r26-scene .visual-svg {
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.lesson-screen--teach .teach-card--step > .r26-scene .teach-card__picture-art {
+  width: auto;
+  height: 94%;
+  max-width: 92%;
+  max-height: 94%;
+  aspect-ratio: 520 / 680;
+  border-radius: 16px;
+}
+
+/* Card text stays easy to read under the band. */
+.lesson-screen--teach .teach-card > .r12-teach-card__head,
+.lesson-screen--teach .teach-card > .teach-card__head {
+  order: -2;
+  flex: 0 0 auto;
+  padding: 0 2px;
+}
+
+.lesson-screen--teach .teach-card > .r12-teach-card__title,
+.lesson-screen--teach .teach-card > .teach-card__title {
+  order: -1;
+  flex: 0 0 auto;
+  margin: 0 2px;
+  font-size: clamp(23px, 6.4vw, 30px);
+  line-height: 1.06;
+}
+
+.lesson-screen--teach .teach-card > .r12-teach-lines {
+  order: 0;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  padding: 0 2px;
+}
+
+/* Shared trail screens keep their single whole-card speaker and line speakers:
+   hide the per-line ones and turn the whole-card one into the same big pill. */
+.lesson-screen--teach .teach-card .r17-sayline .r12-speak,
+.lesson-screen--teach .teach-card .r12-bigread .r12-speak {
+  display: none !important;
+}
+
+.lesson-screen--teach .teach-card > .r12-teach-lines > .r12-speak {
+  order: 1;
+  align-self: center;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: auto;
+  height: auto;
+  min-width: 212px;
+  min-height: 50px;
+  margin: 1px 0;
+  padding: 7px 20px;
+  border: 3px solid #ffffff;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #4aa8ed, #2f8cda);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 19px;
+  line-height: 1.1;
+  box-shadow:
+    0 5px 0 #1a66b5,
+    0 8px 14px rgba(26, 102, 181, 0.18);
+  transition: transform 0.08s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.08s, background 0.12s;
+}
+
+.lesson-screen--teach .teach-card > .r12-teach-lines > .r12-speak::after {
+  content: "Read it to me";
+  display: block;
+  white-space: nowrap;
+}
+
+.lesson-screen--teach .teach-card > .r12-teach-lines > .r12-speak svg {
+  width: 26px;
+  height: 26px;
+}
+
+.lesson-screen--teach .teach-card > .r12-teach-lines > .r12-speak:hover {
+  background: linear-gradient(180deg, #5db4f2, #3a98e3);
+}
+
+.lesson-screen--teach .teach-card > .r12-teach-lines > .r12-speak:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #1a66b5;
+}
+
+.lesson-screen--teach .teach-card > .r12-teach-lines p {
+  flex: 0 0 auto;
+  margin: 0;
+  font-size: clamp(16px, 4.3vw, 20px);
+  line-height: 1.25;
+  text-align: left;
+}
+
+.lesson-screen--teach .teach-card > .teach-lines {
+  flex: 0 0 auto;
+  gap: 2px;
+  padding: 0 2px;
+}
+
+.lesson-screen--teach .teach-card > .teach-lines li {
+  font-size: clamp(16px, 4.3vw, 20px);
+  line-height: 1.25;
+}
+
+.lesson-screen--teach .teach-card > .r12-bigread {
+  order: 0;
+  flex: 0 0 auto;
+  padding: 6px 14px;
+}
+
+.lesson-screen--teach .teach-card > .r12-bigread .r12-bigread__text {
+  text-align: center;
+}
+
+/* One read-aloud control on every teach card. */
+.r26-read {
+  order: 1;
+  align-self: center;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 212px;
+  min-height: 50px;
+  margin: 1px 0;
+  padding: 7px 20px 7px 8px;
+  border: 3px solid #ffffff;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #4aa8ed, #2f8cda);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 19px;
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow:
+    0 5px 0 #1a66b5,
+    0 8px 14px rgba(26, 102, 181, 0.18);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform 0.08s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.08s, background 0.12s;
+}
+
+.r26-read__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.r26-read__icon svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+.r26-read__label {
+  display: block;
+}
+
+.r26-read:hover {
+  background: linear-gradient(180deg, #5db4f2, #3a98e3);
+}
+
+.r26-read:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #1a66b5;
+}
+
+.r26-read:focus-visible {
+  outline: 4px solid #ffd447;
+  outline-offset: 3px;
+}
+
+/* Next stays big and easy to hit, and sits inside the same screen. */
+.lesson-screen--teach .teach-card .r12-next,
+.lesson-screen--teach .teach-card .teach-actions .btn--next {
+  order: 2;
+  flex: 0 0 auto;
+  min-width: 218px;
+  min-height: 52px;
+  padding: 11px 24px;
+  font-size: 21px;
+}
+
+.lesson-screen--teach .teach-card .r12-next {
+  align-self: center;
+  margin-top: 1px;
+}
+
+.lesson-screen--teach .teach-card .teach-actions {
+  order: 2;
+  flex: 0 0 auto;
+  margin-top: 1px;
+  padding: 0 2px;
+}
+
+@media (max-width: 700px) {
+  .lesson-screen--teach .teach-card > .r12-teach-card__title,
+  .lesson-screen--teach .teach-card > .teach-card__title {
+    font-size: clamp(22px, 6.8vw, 28px);
+  }
+
+  .lesson-screen--teach .teach-card .r12-next,
+  .lesson-screen--teach .teach-card .teach-actions .btn--next {
+    min-width: 208px;
+    padding: 10px 22px;
+  }
+}

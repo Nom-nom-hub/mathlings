@@ -6,6 +6,7 @@ import { ArrowIcon } from './LessonParts';
 import { Mathling } from './Mathling';
 import { ProblemVisual } from './Visual';
 import { SummitStepPicture } from './art/SummitStepPicture';
+import { ReadAloudButton } from './ReadAloudButton';
 
 type Props = {
   lesson: Lesson;
@@ -33,19 +34,11 @@ function TeachCardContent({
   onNext?: () => void;
   ghost?: boolean;
 }) {
+  const readText = `${slide.title}. ${slide.lines.join(' ')}`;
   return (
     <>
-      <div className="teach-card__head">
-        <span className="tag" style={{ background: lesson.color }}>
-          {slide.tag ?? 'Learn'}
-        </span>
-        <span className="teach-card__count">
-          Step {slideIndex + 1} of {lesson.teach.length}
-        </span>
-      </div>
-
       {lesson.picture ? (
-        <div className="teach-card__picture" data-step-picture={slideIndex + 1}>
+        <div className="r26-scene teach-card__picture" data-step-picture={slideIndex + 1}>
           <SummitStepPicture
             problem={slide.problem}
             reveal={slide.reveal}
@@ -54,10 +47,19 @@ function TeachCardContent({
           />
         </div>
       ) : (
-        <div className="teach-card__visual">
+        <div className="r26-scene teach-card__visual">
           <ProblemVisual problem={slide.problem} reveal={slide.reveal} />
         </div>
       )}
+
+      <div className="teach-card__head">
+        <span className="tag" style={{ background: lesson.color }}>
+          {slide.tag ?? 'Learn'}
+        </span>
+        <span className="teach-card__count">
+          Step {slideIndex + 1} of {lesson.teach.length}
+        </span>
+      </div>
 
       <h2 className="teach-card__title">{slide.title}</h2>
       <ul className="teach-lines">
@@ -68,6 +70,8 @@ function TeachCardContent({
           </li>
         ))}
       </ul>
+
+      <ReadAloudButton text={readText} />
 
       <div className="teach-actions">
         <div className="teach-dots" aria-hidden="true">
