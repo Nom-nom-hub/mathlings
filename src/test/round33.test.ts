@@ -12,6 +12,11 @@ import { starCount } from '../game/pets';
 import { ProblemVisual } from '../components/Visual';
 import { TeachView } from '../components/LessonTeach';
 import { CHANCE_COVE_LESSONS } from '../game/curriculum-round33';
+import { READING_LESSONS } from '../game/reading-curriculum';
+import { SCIENCE_LESSONS } from '../game/science-curriculum';
+import { ART_LESSONS } from '../game/art-curriculum';
+import { LIFE_LESSONS } from '../game/life-curriculum';
+import { WORLD_TRAIL_LESSONS } from '../game/world-trail-curriculum';
 import { CANDY_LESSONS, GARDEN_LESSONS } from '../game/curriculum-lessons-a';
 import { ORCHARD_LESSONS, PICNIC_LESSONS } from '../game/curriculum-lessons-b';
 import { BAKERY_LESSONS, MOUNTAIN_LESSONS } from '../game/curriculum-lessons-c';
@@ -27,6 +32,20 @@ const OLDER_MATH_LESSONS = MATH_WORLDS.slice(0, 24)
   .flatMap((w) => w.lessons)
   .filter((l) => !EARLY_MATH_IDS.has(l.id));
 const WORKED_MATH_LESSONS = [...OLDER_MATH_LESSONS, ...ROUND33_LESSONS];
+const ALL_MATH_LESSONS = MATH_WORLDS.flatMap((w) => w.lessons);
+const SUBJECT_LESSONS = [
+  ...READING_LESSONS,
+  ...SCIENCE_LESSONS,
+  ...WORLD_TRAIL_LESSONS,
+  ...ART_LESSONS,
+  ...LIFE_LESSONS,
+] as {
+  id: string;
+  title: string;
+  slides: { title: string; lines: string[]; readAloud: string }[];
+  questions: { type: string; prompt: string; answer: string; explain: string; options?: { id: string; label: string }[] }[];
+}[];
+const ALL_GAME_LESSONS = ALL_MATH_LESSONS.length + SUBJECT_LESSONS.length;
 
 describe('Round 33 worlds and curriculum', () => {
   it('adds five worlds after Summit: 29 math worlds, 232 math lessons, 472 lessons in all', () => {
@@ -285,6 +304,71 @@ describe('Round 33 worlds and curriculum', () => {
         if (!methodWords.some((word) => text.toLowerCase().includes(word))) errors.push(`${label} has no method word: ${text}`);
         if (stepIndex === 2 && !text.includes(String(slide.problem.answer))) errors.push(`${label} does not give the answer: ${text}`);
       });
+    }
+    expect(errors).toEqual([]);
+  });
+
+  it('teaches all 240 non-maths lessons with worked text from their own content', () => {
+    expect(SUBJECT_LESSONS).toHaveLength(240);
+    expect(READING_LESSONS).toHaveLength(48);
+    expect(SCIENCE_LESSONS).toHaveLength(48);
+    expect(WORLD_TRAIL_LESSONS).toHaveLength(48);
+    expect(ART_LESSONS).toHaveLength(48);
+    expect(LIFE_LESSONS).toHaveLength(48);
+    const banned = [
+      'Look at the picture first.',
+      'Take it one step at a time.',
+      'Watch the picture show the answer.',
+      'Now you try one like it!',
+    ];
+    const titles = ['What we see', 'How we do it', 'Why'];
+    const errors: string[] = [];
+    for (const lesson of SUBJECT_LESSONS) {
+      const label = lesson.id;
+      if (lesson.slides.map((s) => s.title).join('|') !== titles.join('|')) {
+        errors.push(`${label}: titles ${lesson.slides.map((s) => s.title).join('|')}`);
+      }
+      const [see, how, why] = lesson.slides;
+      if (!see || see.lines.length !== 1) errors.push(`${label}: What we see needs 1 line`);
+      if (!how || how.lines.length < 2 || how.lines.length > 3) errors.push(`${label}: How we do it needs 2 or 3 lines (${how?.lines.length})`);
+      if (!why || why.lines.length !== 1) errors.push(`${label}: Why needs 1 line`);
+      for (const slide of lesson.slides) {
+        if (slide.readAloud.trim().length <= 2) errors.push(`${label}: short read-aloud`);
+        for (const line of slide.lines) {
+          if (line.trim().length < 3) errors.push(`${label}: line too short: ${line}`);
+          for (const filler of banned) if (line.includes(filler)) errors.push(`${label}: filler line: ${line}`);
+          for (const q of lesson.questions) {
+            if (q.prompt.trim().length > 8 && line.includes(q.prompt)) errors.push(`${label}: repeats the question: ${line}`);
+          }
+          if (line.includes('undefined') || line.includes('  ')) errors.push(`${label}: bad spacing: ${line}`);
+        }
+      }
+    }
+    expect(errors).toEqual([]);
+  });
+
+  it('has no banned filler line in any of the 472 lessons', () => {
+    expect(ALL_GAME_LESSONS).toBe(472);
+    const banned = [
+      'Look at the picture first.',
+      'Take it one step at a time.',
+      'Watch the picture show the answer.',
+      'Now you try one like it!',
+    ];
+    const errors: string[] = [];
+    for (const lesson of ALL_MATH_LESSONS) {
+      for (const slide of lesson.teach) {
+        for (const line of slide.lines) {
+          for (const filler of banned) if (line.includes(filler)) errors.push(`${lesson.id}: filler line: ${line}`);
+        }
+      }
+    }
+    for (const lesson of SUBJECT_LESSONS) {
+      for (const slide of lesson.slides) {
+        for (const line of slide.lines) {
+          for (const filler of banned) if (line.includes(filler)) errors.push(`${lesson.id}: filler line: ${line}`);
+        }
+      }
     }
     expect(errors).toEqual([]);
   });
