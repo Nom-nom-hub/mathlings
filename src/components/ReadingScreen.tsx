@@ -10,7 +10,9 @@ import { GrowthScreen } from './GrowthScreen';
 import { Mathling } from './Mathling';
 import { usePipPose } from './usePipPose';
 import { ReadingPicture } from './ReadingPicture';
+import { WorldScene } from './worldArt';
 import { PRAISE } from './LessonParts';
+import { ReadAloudButton } from './ReadAloudButton';
 
 type Props = {
   lesson: Lesson;
@@ -395,6 +397,13 @@ export function ReadingScreen({
           </aside>
 
           <section className="card teach-card r11-card-in r12-teach-card" key={`${rl.id}-${stage.slide}`} data-slide={stage.slide}>
+            <div className="r26-scene r12-teach-card__art">
+              {slide.picture ? (
+                <ReadingPicture id={slide.picture} size={170} />
+              ) : (
+                <WorldScene icon={rl.icon} className="r26-worldart" />
+              )}
+            </div>
             <div className="r12-teach-card__head">
               <span className="r12-chip">{slide.tag ?? 'Read'}</span>
               <span className="r12-teach-card__step">
@@ -403,16 +412,9 @@ export function ReadingScreen({
             </div>
             <h1 className="r12-teach-card__title">{slide.title}</h1>
 
-            {slide.picture && (
-              <div className="r12-teach-card__art">
-                <ReadingPicture id={slide.picture} size={170} />
-              </div>
-            )}
-
             {slide.target && (
               <div className="r12-bigread">
                 <span className="r12-bigread__text">{slide.target}</span>
-                <SpeakButton text={slide.readAloud} label={`Hear: ${slide.target}`} size="lg" />
               </div>
             )}
 
@@ -420,8 +422,9 @@ export function ReadingScreen({
               {slide.lines.map((line, i) => (
                 <p key={i}>{line}</p>
               ))}
-              <SpeakButton text={slide.readAloud} label="Hear the lesson" size="md" />
             </div>
+
+            <ReadAloudButton text={slide.readAloud} />
 
             <button type="button" className="btn btn--primary r12-next" data-action="teach-next" onClick={nextSlide}>
               {isLast ? 'Your turn!' : 'Next'}
