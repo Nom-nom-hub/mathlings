@@ -34,10 +34,9 @@ import { SummitPicture, SUMMIT_PICTURE_IDS } from '../components/art/SummitArt';
 import { HomeScreen } from '../components/HomeScreen';
 import { SubjectScreen } from '../components/SubjectScreen';
 
-function memoryStorage(initial: Record<string, string> = {}): StorageLike & { data: Record<string, string> } {
+function memoryStorage(initial: Record<string, string> = {}): StorageLike {
   const data = { ...initial };
   return {
-    data,
     getItem: (key: string) => (key in data ? data[key] : null),
     setItem: (key: string, value: string) => {
       data[key] = value;
