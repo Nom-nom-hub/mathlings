@@ -1,5 +1,6 @@
 import { buildProblem, mulberry32 } from './problems';
 import { rawForRound33 } from './problems-round33';
+import { makeRound33TeachSlide } from './round33-teach';
 import type { Lesson, LessonIcon, LessonId, Problem, WorldId } from './types';
 
 /**
@@ -45,29 +46,7 @@ function makeDeepWorld(worldId: WorldId, seeds: DeepSeed[]): Lesson[] {
       colorDark: seed.colorDark,
       guidedCount: 4,
       challengeCount: 2,
-      teach: [
-        {
-          title: 'Look at the picture',
-          tag: 'Big idea',
-          lines: ['Look at the picture first.', p1.prompt],
-          problem: p1,
-          reveal: 0,
-        },
-        {
-          title: 'Let us work it out',
-          tag: 'Watch',
-          lines: ['Take it one step at a time.', 'Watch the picture show the answer.'],
-          problem: p2,
-          reveal: 2,
-        },
-        {
-          title: `The answer is ${p3.answer}`,
-          tag: 'Got it!',
-          lines: [`${p3.prompt} Answer: ${p3.answer}.`, 'Now you try one like it!'],
-          problem: p3,
-          reveal: 3,
-        },
-      ],
+      teach: [makeRound33TeachSlide(p1, 0), makeRound33TeachSlide(p2, 1), makeRound33TeachSlide(p3, 2)],
     } satisfies Lesson;
   });
 }
