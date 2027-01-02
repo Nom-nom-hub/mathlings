@@ -67,11 +67,88 @@ describe('Round 33 worlds and curriculum', () => {
         expect(slide.problem.answer).toBe(calcAnswer(slide.problem.kind, slide.problem.a, slide.problem.b, slide.problem.c, slide.problem.variant));
         expect(slide.problem.prompt).toBe(formatPrompt(slide.problem.kind, slide.problem.a, slide.problem.b, slide.problem.c, slide.problem.variant));
         expect(isValidProblem(slide.problem), `${lesson.id} ${slide.problem.variant}`).toBe(true);
-        expect(slide.lines.length).toBeGreaterThanOrEqual(2);
+        expect(slide.lines.length).toBeGreaterThanOrEqual(1);
         expect(slide.reveal).toBeGreaterThanOrEqual(0);
         expect(slide.reveal).toBeLessThanOrEqual(3);
       }
     }
+  });
+
+  it('teaches every new lesson with worked text from its own example and no filler lines', () => {
+    const banned = [
+      'Look at the picture first.',
+      'Take it one step at a time.',
+      'Watch the picture show the answer.',
+      'Now you try one like it!',
+    ];
+    const methodWords = [
+      'add',
+      'take',
+      'count',
+      'compare',
+      'split',
+      'share',
+      'divid',
+      'multipl',
+      'double',
+      'round',
+      'rule',
+      'input',
+      'output',
+      'part',
+      'group',
+      'line',
+      'chance',
+      'below',
+      'above',
+      'closer',
+      'more',
+      'less',
+      'even',
+      'repeat',
+      'pattern',
+      'top',
+      'bottom',
+      'equal',
+      'gap',
+      'lower',
+      'colder',
+      'deeper',
+      'greatest',
+      'least',
+      'fewer',
+      'total',
+      'face',
+      'whole',
+      'shape',
+      'change',
+      'writ',
+      'digit',
+      'place',
+      'make',
+      'rise',
+      'up',
+      'down',
+      'mean',
+    ];
+    const errors: string[] = [];
+    for (const lesson of ROUND33_LESSONS) {
+      expect(lesson.teach.map((s) => s.title), lesson.id).toEqual(['What we see', 'How we do it', 'Why']);
+      lesson.teach.forEach((slide, stepIndex) => {
+        const text = slide.lines.join(' ');
+        const label = `${lesson.id} step ${stepIndex + 1} (${slide.problem.variant})`;
+        if (slide.lines.length < 1) errors.push(`${label}: no lines`);
+        for (const line of slide.lines) {
+          if (line.trim().length <= 5) errors.push(`${label}: line too short: ${line}`);
+          for (const filler of banned) if (line.includes(filler)) errors.push(`${label}: filler line: ${line}`);
+          if (line.includes(slide.problem.prompt)) errors.push(`${label}: repeats the question: ${line}`);
+        }
+        if (!/\d/.test(text)) errors.push(`${label} has no number: ${text}`);
+        if (!methodWords.some((word) => text.toLowerCase().includes(word))) errors.push(`${label} has no method word: ${text}`);
+        if (stepIndex === 2 && !text.includes(String(slide.problem.answer))) errors.push(`${label} does not give the answer: ${text}`);
+      });
+    }
+    expect(errors).toEqual([]);
   });
 
   it('does not change the existing 192 math lessons', () => {
@@ -127,6 +204,9 @@ describe('Round 33 exact maths', () => {
     expect(calcRound33('deep', 2, 5, 8, 'order-greatest')).toBe(1);
     expect(calcRound33('deep', 2, 5, 8, 'order-least')).toBe(3);
     expect(formatPrompt('deep', 2, 0, 0, 'line-below')).toBe('How many steps below 0 is −2?');
+    expect(promptRound33('deep', 7, 1, 0, 'quarter-which')).toBe('Which is one quarter: 1/4 or 1/7? Type 1 or 2.');
+    expect(calcRound33('deep', 7, 1, 0, 'quarter-which')).toBe(1);
+    expect(validRound33('ff-quarters', 'deep', 7, 2, 0, 1, 2, 'quarter-which')).toBe(false);
   });
 });
 

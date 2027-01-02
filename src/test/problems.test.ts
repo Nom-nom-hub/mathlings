@@ -214,7 +214,8 @@ describe('worlds and curriculum', () => {
           formatPrompt(slide.problem.kind, slide.problem.a, slide.problem.b, slide.problem.c, slide.problem.variant),
         );
         expect(slide.title.length).toBeGreaterThan(2);
-        expect(slide.lines.length).toBeGreaterThanOrEqual(2);
+        // Round 34 teaches one clear line per step in the five new worlds.
+        expect(slide.lines.length).toBeGreaterThanOrEqual(1);
         expect(slide.reveal).toBeGreaterThanOrEqual(0);
         expect(slide.reveal).toBeLessThanOrEqual(3);
       }
