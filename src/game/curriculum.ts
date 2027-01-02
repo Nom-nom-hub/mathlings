@@ -32,6 +32,7 @@ import { WORLD_TRAIL_WORLDS } from './world-trail-curriculum';
 import { ART_WORLDS } from './art-curriculum';
 import { LIFE_WORLDS } from './life-curriculum';
 import { SUMMIT_WORLDS, SUMMIT_WORLD_IDS } from './curriculum-summit';
+import { ROUND33_WORLDS } from './curriculum-round33';
 import type { Lesson, LessonIcon, LessonId, RegionId, World, WorldId, WorldIcon } from './types';
 
 /* ------------------------------------------------------------------ */
@@ -452,6 +453,20 @@ export const WORLDS: World[] = [
     icon: sw.icon,
     region: 'summit',
     lessons: sw.lessons,
+  })),
+  // Round 33: five deeper maths worlds after Summit.
+  ...ROUND33_WORLDS.map((rw, ri): World => ({
+    id: rw.id,
+    index: 54 + ri,
+    name: rw.name,
+    subtitle: rw.subtitle,
+    blurb: rw.blurb,
+    color: rw.color,
+    colorDark: rw.colorDark,
+    accent: rw.accent,
+    icon: rw.icon,
+    region: 'summit',
+    lessons: rw.lessons,
   })),
 ];
 
