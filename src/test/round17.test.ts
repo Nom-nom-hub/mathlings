@@ -234,11 +234,11 @@ describe('Science Trail stars and pets', () => {
     expect(completedWorlds(all)).toBe(54);
   });
 
-  it('has 58 pets with 6 science pets, one per science world, earned only when that world is finished', () => {
-    expect(PETS).toHaveLength(58);
-    expect(PET_IDS).toHaveLength(58);
-    expect(new Set(PETS.map((p) => p.name)).size).toBe(58);
-    expect(new Set(PETS.map((p) => p.talk.join(','))).size).toBe(58);
+  it('has 82 pets with 6 science pets, one per science world, earned only when that world is finished', () => {
+    expect(PETS).toHaveLength(82);
+    expect(PET_IDS).toHaveLength(82);
+    expect(new Set(PETS.map((p) => p.name)).size).toBe(82);
+    expect(new Set(PETS.map((p) => p.talk.join(','))).size).toBe(82);
     const sciencePets = PETS.slice(30, 36);
     expect(sciencePets).toHaveLength(6);
     expect(

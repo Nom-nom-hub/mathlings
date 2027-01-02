@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LESSONS, WORLDS } from '../game/curriculum';
-import { PETS, PET_IDS, PET_BY_ID, PIP_TALK, isPetId, type PetId } from '../game/pet-data';
+import { PETS, PET_IDS, PET_BY_ID, PIP_TALK, isPetId, type PetId, type PetSubject } from '../game/pet-data';
 import {
   activePetId,
   chooseActivePet,
@@ -52,6 +52,17 @@ function complete(save: SaveState, ids: string[]): SaveState {
 
 const lessonIds = LESSONS.map((l) => l.id);
 const worldLessonIds = (worldId: WorldId) => WORLDS.find((w) => w.id === worldId)!.lessons.map((l) => l.id);
+const SUBJECTS: PetSubject[] = ['math', 'reading', 'science', 'world', 'art', 'life'];
+const subjectOfWorld = (w: (typeof WORLDS)[number]) => (w.subject ?? 'math') as PetSubject;
+const subjectLessonIds = (subject: PetSubject) => WORLDS.filter((w) => subjectOfWorld(w) === subject).flatMap((w) => w.lessons.map((l) => l.id));
+const onePetPerSubject: Record<PetSubject, PetId> = {
+  math: 'taffy',
+  reading: 'wren',
+  science: 'drizzle',
+  world: 'puddle',
+  art: 'crayon',
+  life: 'dot',
+};
 
 describe('the pet collection', () => {
   it('has at least 12 pets, each with its own name, look, line, voice and personality', () => {
@@ -96,29 +107,61 @@ describe('the pet collection', () => {
   it('unlocks every pet by its real milestone, one egg at a time', () => {
     for (const pet of PETS) {
       const m = pet.milestone;
+      let before: SaveState;
+      let at: SaveState;
       if (m.kind === 'lessons') {
         // One lesson short: no egg yet.
-        const before = complete(createDefaultSave(), lessonIds.slice(0, m.count - 1));
-        expect(eggEarned(before, pet.id), `${pet.name} before ${m.count} lessons`).toBe(false);
-        // The real count: the egg is earned.
-        const at = complete(before, [lessonIds[m.count - 1]]);
-        expect(eggEarned(at, pet.id), `${pet.name} at ${m.count} lessons`).toBe(true);
-        expect(pendingEggs(at)).toContain(pet.id);
-      } else {
-        // Every lesson of the world except the last: no egg yet.
+        before = complete(createDefaultSave(), lessonIds.slice(0, m.count - 1));
+        at = complete(before, [lessonIds[m.count - 1]]);
+      } else if (m.kind === 'world') {
         const inWorld = worldLessonIds(m.worldId);
-        const others = lessonIds.filter((id) => !inWorld.includes(id));
-        // Complete just this world's lessons up to the last one.
-        const before = complete(createDefaultSave(), [...others.slice(0, 0), ...inWorld.slice(0, -1)]);
-        expect(eggEarned(before, pet.id), `${pet.name} before world ${m.worldId} is done`).toBe(false);
-        const at = complete(before, [inWorld[inWorld.length - 1]]);
-        expect(eggEarned(at, pet.id), `${pet.name} when world ${m.worldId} is done`).toBe(true);
-        expect(pendingEggs(at)).toContain(pet.id);
+        before = complete(createDefaultSave(), inWorld.slice(0, -1));
+        at = complete(before, [inWorld[inWorld.length - 1]]);
+      } else if (m.kind === 'subjectLessons') {
+        const ids = subjectLessonIds(m.subject);
+        before = complete(createDefaultSave(), ids.slice(0, m.count - 1));
+        at = complete(before, [ids[m.count - 1]]);
+      } else if (m.kind === 'subjectWorlds') {
+        const worlds = WORLDS.filter((w) => subjectOfWorld(w) === m.subject);
+        const doneIds = worlds.slice(0, m.count - 1).flatMap((w) => w.lessons.map((l) => l.id));
+        before = complete(createDefaultSave(), doneIds);
+        const next = worlds[m.count - 1];
+        const almost = complete(before, next.lessons.slice(0, -1).map((l) => l.id));
+        expect(eggEarned(almost, pet.id), `${pet.name} before last lesson of ${next.id}`).toBe(false);
+        at = complete(before, next.lessons.map((l) => l.id));
+      } else if (m.kind === 'allSubjects') {
+        const firstEach = SUBJECTS.map((subject) => subjectLessonIds(subject)[0]);
+        before = complete(createDefaultSave(), firstEach.slice(1));
+        at = complete(before, [firstEach[0]]);
+      } else if (m.kind === 'stars') {
+        // 10 finished worlds give 80 lesson stars + 10 world stars = 90 stars.
+        const base = complete(createDefaultSave(), WORLDS.slice(0, 10).flatMap((w) => w.lessons.map((l) => l.id)));
+        const partial = WORLDS.slice(10, 13);
+        // 9 more lessons (split over 3 worlds so none finishes) = 99 stars.
+        before = complete(base, [
+          ...partial[0].lessons.slice(0, 4).map((l) => l.id),
+          ...partial[1].lessons.slice(0, 4).map((l) => l.id),
+          partial[2].lessons[0].id,
+        ]);
+        at = complete(before, [partial[2].lessons[1].id]);
+      } else {
+        // everySubjectPet: hatch one pet from five subjects; the sixth earns King.
+        const done = complete(createDefaultSave(), lessonIds);
+        let five = done;
+        for (const subject of SUBJECTS.slice(0, 5)) five = hatchPet(five, onePetPerSubject[subject]);
+        expect(eggEarned(five, pet.id), `${pet.name} before the sixth subject pet`).toBe(false);
+        before = five;
+        at = hatchPet(five, onePetPerSubject.life);
       }
+      expect(eggEarned(before, pet.id), `${pet.name} one step before`).toBe(false);
+      expect(milestoneMet(before, m), `${pet.name} milestone one step before`).toBe(false);
+      expect(eggEarned(at, pet.id), `${pet.name} at its milestone`).toBe(true);
+      expect(milestoneMet(at, m), `${pet.name} milestone at its milestone`).toBe(true);
+      expect(pendingEggs(at)).toContain(pet.id);
     }
   });
 
-  it('finishing all lessons earns all 24 eggs (lessons and world ends line up)', () => {
+  it('finishing all lessons earns all subject eggs; King waits for a pet from every subject', () => {
     let save = createDefaultSave();
     const seen: PetId[] = [];
     for (const lesson of LESSONS) {
@@ -127,9 +170,14 @@ describe('the pet collection', () => {
         if (!seen.includes(id)) seen.push(id);
       }
     }
-    expect(seen).toHaveLength(PETS.length);
-    expect([...seen].sort()).toEqual([...PET_IDS].sort());
-    expect(pendingEggs(save)).toHaveLength(PETS.length);
+    expect(seen).toHaveLength(PETS.length - 1);
+    expect([...seen].sort()).toEqual([...PET_IDS.filter((id) => id !== 'king')].sort());
+    expect(pendingEggs(save)).toHaveLength(PETS.length - 1);
+    expect(eggEarned(save, 'king')).toBe(false);
+    let withPets = save;
+    for (const subject of SUBJECTS) withPets = hatchPet(withPets, onePetPerSubject[subject]);
+    expect(eggEarned(withPets, 'king')).toBe(true);
+    expect(pendingEggs(withPets)).toContain('king');
     expect(eggHint('gumdrop')).toBe('Finish Candy Cove');
     expect(eggHint('taffy')).toBe('Finish 5 lessons');
   });
