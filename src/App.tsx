@@ -60,6 +60,7 @@ import {
 import { LessonScreen } from './components/LessonScreen';
 import { DailyScreen } from './components/DailyScreen';
 import { HomeRoomScreen } from './components/HomeRoomScreen';
+import { TeachPipScreen } from './components/TeachPipScreen';
 import { ReadingScreen } from './components/ReadingScreen';
 import { ScienceScreen } from './components/ScienceScreen';
 import { WorldTrailScreen } from './components/WorldTrailScreen';
@@ -81,6 +82,7 @@ type Route =
   | { name: 'quickplay' }
   | { name: 'daily' }
   | { name: 'home-room' }
+  | { name: 'teach-pip' }
   | { name: 'petbook' };
 
 function subjectOfWorld(worldId: WorldId): SubjectId {
@@ -172,6 +174,7 @@ export default function App() {
   }, [active]);
   const openPetBook = useCallback(() => setRoute({ name: 'petbook' }), []);
   const openPipHome = useCallback(() => setRoute({ name: 'home-room' }), []);
+  const openTeachPip = useCallback(() => setRoute({ name: 'teach-pip' }), []);
   const backToHome = useCallback(() => setRoute({ name: 'home' }), []);
 
   const handleBuyHomeDecor = useCallback((id: DecorId) => {
@@ -347,6 +350,16 @@ export default function App() {
         onToggleMute={toggleMute}
       />
     );
+  } else if (route.name === 'teach-pip') {
+    screen = (
+      <TeachPipScreen
+        key={`teach-pip-${active.id}`}
+        save={save}
+        profileId={active.id}
+        onBack={backToHome}
+        onToggleMute={toggleMute}
+      />
+    );
   } else if (route.name === 'home-room') {
     screen = (
       <HomeRoomScreen
@@ -396,6 +409,7 @@ export default function App() {
           onQuickPlay={openQuickPlay}
           onOpenPetBook={openPetBook}
           onOpenPipHome={openPipHome}
+          onOpenTeachPip={openTeachPip}
           onHatchEgg={handleHatchEgg}
           onToggleMute={toggleMute}
         />
@@ -448,6 +462,7 @@ export default function App() {
         onQuickPlay={openQuickPlay}
         onOpenPetBook={openPetBook}
         onOpenPipHome={openPipHome}
+        onOpenTeachPip={openTeachPip}
         onHatchEgg={handleHatchEgg}
         onToggleMute={toggleMute}
       />

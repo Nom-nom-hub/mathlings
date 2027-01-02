@@ -17,6 +17,7 @@ import { LifeDoorScene } from './art/LifeScenes';
 import { WorldScene } from './worldArt';
 import { BerryIcon, BoltIcon, MuteButton, StarIcon, StreakIcon } from './Controls';
 import { HouseIcon } from './art/HomeArt';
+import { TeachPipIcon } from './art/TeachPipArt';
 
 export type SubjectId = 'math' | 'reading' | 'science' | 'world' | 'art' | 'life';
 
@@ -31,6 +32,7 @@ type Props = {
   onQuickPlay: () => void;
   onOpenPetBook: () => void;
   onOpenPipHome: () => void;
+  onOpenTeachPip: () => void;
   onHatchEgg: (petId: PetId) => void;
   onToggleMute: () => void;
 };
@@ -41,7 +43,7 @@ const WORLD_TRAIL_WORLDS = WORLDS.filter((w) => w.region === 'world');
 const ART_WORLDS = WORLDS.filter((w) => w.region === 'art');
 const LIFE_WORLDS = WORLDS.filter((w) => w.region === 'life');
 
-export function HomeScreen({ save, profile, onOpenProfiles, onOpenSubject, dailyDone, dailyStreak, onOpenDaily, onQuickPlay, onOpenPetBook, onOpenPipHome, onHatchEgg, onToggleMute }: Props) {
+export function HomeScreen({ save, profile, onOpenProfiles, onOpenSubject, dailyDone, dailyStreak, onOpenDaily, onQuickPlay, onOpenPetBook, onOpenPipHome, onOpenTeachPip, onHatchEgg, onToggleMute }: Props) {
   const eggs = pendingEggs(save);
   const buddy = activePetId(save);
   const worldsDone = completedWorlds(save);
@@ -135,10 +137,16 @@ export function HomeScreen({ save, profile, onOpenProfiles, onOpenSubject, daily
                 <strong className="bubble__name">{info.title}</strong>
                 <span>{done ? `You did it, ${profile.name}! Pick any trail!` : `Hi, ${profile.name}! Pick a trail.`}</span>
               </div>
-              <button type="button" className="r38-piphome-btn" onClick={onOpenPipHome} data-action="open-pip-home" aria-label="Open Pip's Home">
-                <HouseIcon size={17} />
-                <span>Pip's Home</span>
-              </button>
+              <div className="r39-home-actions">
+                <button type="button" className="r38-piphome-btn" onClick={onOpenPipHome} data-action="open-pip-home" aria-label="Open Pip's Home">
+                  <HouseIcon size={17} />
+                  <span>Pip's Home</span>
+                </button>
+                <button type="button" className="r38-piphome-btn r39-teachpip-btn" onClick={onOpenTeachPip} data-action="open-teach-pip" aria-label="Teach Pip. Answer Pip's questions.">
+                  <TeachPipIcon size={17} />
+                  <span>Teach Pip</span>
+                </button>
+              </div>
             </div>
             <div className={`r14-hello__art ${greet ? 'is-greet' : ''}`}>
               <Mathling stage={stage} pose={done ? 'happy' : 'idle'} feed={feed} title={`${info.title}, your Mathling`} />
