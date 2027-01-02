@@ -31,10 +31,10 @@ function complete(save: SaveState, ids: LessonId[]): SaveState {
 }
 
 describe('round 4 worlds', () => {
-  it('has 24 math worlds on one journey and reading, science, world, art, life and summit regions after them, in ten regions', () => {
-    expect(MATH_WORLDS).toHaveLength(24);
-    expect(WORLDS).toHaveLength(54);
-    expect(WORLDS.map((w) => w.id)).toEqual([...OLD_WORLDS.slice(0, 5), ...NEW_WORLDS, 'mountain', 'powers', 'missing', 'grid', 'lagoon', 'riddle', 'charts', 'letter-sounds', 'rhyme-time', 'sight-words', 'build-a-word', 'word-meanings', 'story-time', 'weather-watch', 'plant-patch', 'my-body', 'light-sound', 'materials-mixing', 'sky-space', 'our-street', 'maps-compass', 'land-water', 'weather-world', 'people-places', 'taking-care', 'colours-shapes', 'drawing-painting', 'cut-fold-build', 'beat-rhythm', 'sing-play', 'look-talk-art', 'all-about-me', 'keeping-clean', 'dressed-ready', 'food-kitchen', 'money-shops', 'getting-along', 'unknown-garden', 'step-by-step', 'chance-and-data', 'big-numbers-patterns']);
+  it('has 29 math worlds on one journey and reading, science, world, art, life and summit regions after them, in ten regions', () => {
+    expect(MATH_WORLDS).toHaveLength(29);
+    expect(WORLDS).toHaveLength(59);
+    expect(WORLDS.map((w) => w.id)).toEqual([...OLD_WORLDS.slice(0, 5), ...NEW_WORLDS, 'mountain', 'powers', 'missing', 'grid', 'lagoon', 'riddle', 'charts', 'letter-sounds', 'rhyme-time', 'sight-words', 'build-a-word', 'word-meanings', 'story-time', 'weather-watch', 'plant-patch', 'my-body', 'light-sound', 'materials-mixing', 'sky-space', 'our-street', 'maps-compass', 'land-water', 'weather-world', 'people-places', 'taking-care', 'colours-shapes', 'drawing-painting', 'cut-fold-build', 'beat-rhythm', 'sing-play', 'look-talk-art', 'all-about-me', 'keeping-clean', 'dressed-ready', 'food-kitchen', 'money-shops', 'getting-along',       'unknown-garden', 'step-by-step', 'chance-and-data', 'big-numbers-patterns', 'fraction-forest', 'decimal-dunes', 'minus-meadow', 'pattern-peak', 'chance-cove']);
     expect(REGIONS.map((r) => r.id)).toEqual(['candy', 'garden', 'mountain', 'shores', 'woods', 'science', 'world', 'art', 'life', 'summit']);
     expect(WORLDS.filter((w) => w.region === 'candy').map((w) => w.id)).toEqual([
       'candy',
@@ -294,6 +294,7 @@ describe('round 4 pets', () => {
     expect(seenAt.slice(0, 3)).toEqual([5, 8, 10]);
     expect(seenAt).toHaveLength(PETS.length - 1);
     expect(seenAt.every((n) => n >= 5 && n <= LESSONS.length)).toBe(true);
-    expect(seenAt[seenAt.length - 1]).toBe(LESSONS.length);
+    // The last pet egg still arrives at the last Summit world; the 40 newer lessons add maths, not pets.
+    expect(seenAt[seenAt.length - 1]).toBe(432);
   });
 });
