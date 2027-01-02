@@ -153,8 +153,8 @@ export function PetGusto({ className = '' }: { className?: string }) {
       <ellipse cx="100" cy="100" rx="32" ry="22" fill="#FFD8C8" stroke="#A8401E" strokeWidth="4" />
       <ellipse cx="88" cy="95" rx="5" ry="7" fill="#A8401E" /><ellipse cx="112" cy="95" rx="5" ry="7" fill="#A8401E" />
       <path d="M76 106 Q100 126 124 106" fill="none" stroke="#A8401E" strokeWidth="4.5" strokeLinecap="round" />
-      <rect x="90" y="108" width="8" height="8" rx="2" fill="#FFF2E8" stroke="#A8401E" strokeWidth="2.4" />
-      <rect x="102" y="108" width="8" height="8" rx="2" fill="#FFF2E8" stroke="#A8401E" strokeWidth="2.4" />
+      <rect x="90" y="108" width="8" height="8" rx="2" fill="#FFFDF6" stroke="#A8401E" strokeWidth="2.4" />
+      <rect x="102" y="108" width="8" height="8" rx="2" fill="#FFFDF6" stroke="#A8401E" strokeWidth="2.4" />
       <Eyes lx={78} rx={122} y={74} r={10} />
       <circle cx="68" cy="90" r="7" fill="#FF8FB0" opacity="0.5" />
       <circle cx="132" cy="90" r="7" fill="#FF8FB0" opacity="0.5" />

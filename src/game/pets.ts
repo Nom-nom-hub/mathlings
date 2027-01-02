@@ -1,13 +1,77 @@
-import { completedCount, isWorldCompleted, type SaveState } from './storage';
-import { PETS, isPetId, type PetId, type PetMilestone } from './pet-data';
+import { LESSONS, WORLDS } from './curriculum';
+import { completedCount, completedWorlds, isWorldCompleted, type SaveState } from './storage';
+import { PETS, PET_SUBJECTS, isPetId, petGroupId, type PetId, type PetMilestone, type PetSubject } from './pet-data';
 
-export type { Pet, PetId, PetMilestone } from './pet-data';
-export { PETS, PET_IDS, PET_BY_ID, PIP_TALK, getPet, isPetId } from './pet-data';
+export type { Pet, PetGroup, PetGroupId, PetId, PetMilestone, PetSubject } from './pet-data';
+export {
+  PETS,
+  PET_GROUPS,
+  PET_IDS,
+  PET_BY_ID,
+  PET_SUBJECTS,
+  PIP_TALK,
+  getPet,
+  isPetId,
+  petGroupId,
+  petsInGroup,
+} from './pet-data';
+
+const WORLD_SUBJECT = new Map<string, PetSubject>();
+for (const world of WORLDS) WORLD_SUBJECT.set(world.id, (world.subject ?? 'math') as PetSubject);
+const LESSON_SUBJECT = new Map<string, PetSubject>();
+for (const lesson of LESSONS) {
+  const subject = lesson.worldId ? WORLD_SUBJECT.get(lesson.worldId) : undefined;
+  if (subject) LESSON_SUBJECT.set(lesson.id, subject);
+}
+
+/** Finished lessons in one subject (Math, Reading, Science, World, Art and Music, Life Skills). */
+export function subjectLessonsDone(save: SaveState, subject: PetSubject): number {
+  let count = 0;
+  for (const [id, s] of LESSON_SUBJECT) {
+    if (s === subject && save.lessons[id]?.completed === true) count += 1;
+  }
+  return count;
+}
+
+/** Finished worlds in one subject. */
+export function subjectWorldsDone(save: SaveState, subject: PetSubject): number {
+  return WORLDS.filter((w) => (w.subject ?? 'math') === subject && isWorldCompleted(save, w.id)).length;
+}
+
+/** One star per finished lesson, plus one bonus star per finished world. */
+export function starCount(save: SaveState): number {
+  return completedCount(save) + completedWorlds(save);
+}
+
+/** True when the kid has finished at least one lesson in every one of the six subjects. */
+export function allSubjectsStarted(save: SaveState): boolean {
+  return PET_SUBJECTS.every((subject) => subjectLessonsDone(save, subject) > 0);
+}
+
+/** True when the kid has collected at least one pet from every one of the six subjects. */
+export function hasPetFromEverySubject(save: SaveState): boolean {
+  const owned = ownedPets(save);
+  return PET_SUBJECTS.every((subject) => owned.some((id) => petGroupId(id) === subject));
+}
 
 /** True when the real milestone for this pet is reached. */
 export function milestoneMet(save: SaveState, milestone: PetMilestone): boolean {
-  if (milestone.kind === 'world') return isWorldCompleted(save, milestone.worldId);
-  return completedCount(save) >= milestone.count;
+  switch (milestone.kind) {
+    case 'world':
+      return isWorldCompleted(save, milestone.worldId);
+    case 'lessons':
+      return completedCount(save) >= milestone.count;
+    case 'subjectLessons':
+      return subjectLessonsDone(save, milestone.subject) >= milestone.count;
+    case 'subjectWorlds':
+      return subjectWorldsDone(save, milestone.subject) >= milestone.count;
+    case 'allSubjects':
+      return allSubjectsStarted(save);
+    case 'stars':
+      return starCount(save) >= milestone.count;
+    case 'everySubjectPet':
+      return hasPetFromEverySubject(save);
+  }
 }
 
 /** True when the kid has earned this pet's egg, hatched or not. */
